@@ -67,7 +67,6 @@ model products {
   supplier_id     Int
   name            String           @db.VarChar(150)
   sku             String           @unique @db.VarChar(50)
-  description     String?
   price           Decimal          @db.Decimal(12, 2)
   stock_quantity  Int              @default(0)
   order_items     order_items[]
