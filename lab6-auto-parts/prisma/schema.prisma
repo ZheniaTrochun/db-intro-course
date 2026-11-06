@@ -74,6 +74,7 @@ model products {
   categories      categories       @relation(fields: [category_id], references: [category_id], onDelete: NoAction, onUpdate: NoAction)
   suppliers       suppliers        @relation(fields: [supplier_id], references: [supplier_id], onDelete: NoAction, onUpdate: NoAction)
   product_details product_details?
+  is_active       Boolean          @default(true)
 }
 
 model suppliers {
