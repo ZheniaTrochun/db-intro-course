@@ -1,0 +1,33 @@
+Loaded Prisma config from prisma.config.ts.
+
+Prisma config detected, skipping environment variable loading.
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "library_migrations", schema "public" at "127.0.0.1:55432"
+
+- Introspecting based on datasource defined in prisma\schema.prisma
+√ Introspected 6 models and wrote them into prisma\schema.prisma in 306ms
+      
+*** WARNING ***
+
+These constraints are not supported by Prisma Client, because Prisma currently does not fully support check constraints. Read more: https://pris.ly/d/check-constraints
+  - Model: "author", constraint: "author_author_id_check"
+  - Model: "author", constraint: "author_family_name_check"
+  - Model: "author", constraint: "author_given_name_check"
+  - Model: "author", constraint: "author_has_name"
+  - Model: "author", constraint: "author_pen_name_check"
+  - Model: "copy", constraint: "copy_inventory_number_check"
+  - Model: "edition", constraint: "edition_edition_id_check"
+  - Model: "edition", constraint: "edition_language_check"
+  - Model: "edition", constraint: "edition_publication_year_check"
+  - Model: "edition", constraint: "edition_publisher_name_check"
+  - Model: "edition", constraint: "edition_title_check"
+  - Model: "loan", constraint: "loan_due_date"
+  - Model: "loan", constraint: "loan_loan_id_check"
+  - Model: "loan", constraint: "loan_return_date"
+  - Model: "reader", constraint: "reader_family_name_check"
+  - Model: "reader", constraint: "reader_given_name_check"
+  - Model: "reader", constraint: "reader_phone_check"
+  - Model: "reader", constraint: "reader_reader_id_check"
+
+Run prisma generate to generate Prisma Client.
+
