@@ -37,7 +37,8 @@ model edition {
   title            String
   language         String
   publication_year Int?
-  publisher_name   String?
+  publisher_id     Int?
+  publisher        publisher? @relation(fields: [publisher_id], references: [publisher_id], onDelete: Restrict, onUpdate: NoAction)
   authorship       authorship[]
   copy             copy[]
 }
@@ -74,4 +75,10 @@ model edition_review {
 
   @@unique([reader_id, edition_id])
   @@index([edition_id])
+}
+
+model publisher {
+  publisher_id Int @id @default(autoincrement())
+  name String @unique
+  editions edition[]
 }
