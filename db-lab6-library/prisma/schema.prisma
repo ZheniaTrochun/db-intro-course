@@ -54,6 +54,7 @@ model loan {
   @@index([reader_id], map: "loan_reader_idx")
 }
 model reader {
+  email       String?
   reviews     edition_review[]
   reader_id   Int              @id @default(autoincrement())
   given_name  String
