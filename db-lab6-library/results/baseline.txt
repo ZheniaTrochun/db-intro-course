@@ -13,4 +13,3 @@ Migration 0_init marked as applied.
 │    npm i --save-dev prisma@latest                       │
 │    npm i @prisma/client@latest                          │
 └─────────────────────────────────────────────────────────┘
-

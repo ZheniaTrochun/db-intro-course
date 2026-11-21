@@ -1,0 +1,4 @@
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "library_review_20261128", schema "public" at "127.0.0.1:55432"
+
+Migration 0_init marked as applied.

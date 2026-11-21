@@ -6,7 +6,7 @@ Datasource "db": PostgreSQL database "library_migrations", schema "public" at "1
 
 - Introspecting based on datasource defined in prisma\schema.prisma
 √ Introspected 6 models and wrote them into prisma\schema.prisma in 306ms
-      
+
 *** WARNING ***
 
 These constraints are not supported by Prisma Client, because Prisma currently does not fully support check constraints. Read more: https://pris.ly/d/check-constraints
@@ -30,4 +30,3 @@ These constraints are not supported by Prisma Client, because Prisma currently d
   - Model: "reader", constraint: "reader_reader_id_check"
 
 Run prisma generate to generate Prisma Client.
-
