@@ -179,3 +179,25 @@ INSERT INTO Dish (CategoryID, Name, Description, Price, IsAvailable, ImageURL) V
 (4, 'Amazon Salad', 'Fresh vegetable salad with feta cheese', 179.00, TRUE, NULL),
 (5, 'Speedy Cheeseburger', 'Cheeseburger with cheddar cheese', 219.00, TRUE, NULL),
 (6, 'Atlantis Shrimp', 'Shrimp served with lemon sauce', 329.00, TRUE, NULL);
+
+INSERT INTO Orders (CustomerID, RestaurantID, AddressID, CourierID, OrderDateTime, Status, TotalAmount) VALUES
+(1, 1, 1, 1, '2026-11-25 12:30:00', 'Delivered', 408.00),
+(2, 2, 2, 2, '2026-11-25 13:15:00', 'Delivered', 89.00),
+(3, 3, 3, 3, '2026-11-26 14:00:00', 'Delivering', 358.00),
+(4, 4, 4, 4, '2026-11-26 18:45:00', 'Preparing', 219.00),
+(5, 5, 5, 5, '2026-11-27 19:20:00', 'Created', 329.00);
+
+INSERT INTO OrderItem (OrderID, DishID, Quantity, UnitPrice) VALUES
+(1, 1, 1, 249.00),
+(1, 2, 1, 159.00),
+(2, 3, 1, 89.00),
+(3, 4, 2, 179.00),
+(4, 5, 1, 219.00),
+(5, 6, 1, 329.00);
+
+INSERT INTO Payment (OrderID, Amount, PaymentMethod, PaymentStatus, PaymentDate) VALUES
+(1, 408.00, 'Card', 'Paid', '2026-11-25 12:35:00'),
+(2, 89.00, 'Cash', 'Paid', '2026-11-25 13:40:00'),
+(3, 358.00, 'Card', 'Pending', NULL),
+(4, 219.00, 'Cash', 'Pending', NULL),
+(5, 329.00, 'Card', 'Pending', NULL);
