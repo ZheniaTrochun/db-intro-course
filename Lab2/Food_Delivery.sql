@@ -156,3 +156,26 @@ INSERT INTO Courier (FirstName, LastName, Phone, VehicleType) VALUES
 ('Millie', 'Bobby-Brown', '+380933334455', 'Car'),
 ('Hal', 'Jordan', '+380934445566', 'Bicycle'),
 ('Oliver', 'Queen', '+380935556677', 'Car');
+
+INSERT INTO Address (CustomerID, AddressDetails) VALUES
+(1, '15 Baker Street, Gotham City'),
+(2, '221B Maple Avenue, Metropolis'),
+(3, '8 Paradise Island, Themyscira'),
+(4, '42 Central Street, Central City'),
+(5, '7 Ocean Drive, Atlantis');
+
+INSERT INTO Category (RestaurantID, Name) VALUES
+(1, 'Main Courses'),
+(1, 'Desserts'),
+(2, 'Drinks'),
+(3, 'Salads'),
+(4, 'Burgers'),
+(5, 'Seafood');
+
+INSERT INTO Dish (CategoryID, Name, Description, Price, IsAvailable, ImageURL) VALUES
+(1, 'Gotham Burger', 'Classic beef burger with fresh vegetables', 249.00, TRUE, NULL),
+(2, 'Chocolate Cake', 'Chocolate dessert with vanilla cream', 159.00, TRUE, NULL),
+(3, 'Planet Coffee', 'Freshly brewed black coffee', 89.00, TRUE, NULL),
+(4, 'Amazon Salad', 'Fresh vegetable salad with feta cheese', 179.00, TRUE, NULL),
+(5, 'Speedy Cheeseburger', 'Cheeseburger with cheddar cheese', 219.00, TRUE, NULL),
+(6, 'Atlantis Shrimp', 'Shrimp served with lemon sauce', 329.00, TRUE, NULL);
