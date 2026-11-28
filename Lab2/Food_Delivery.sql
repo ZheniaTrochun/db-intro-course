@@ -134,3 +134,25 @@ CREATE TABLE Payment (
 
     CHECK (PaymentStatus IN ('Pending', 'Paid', 'Failed'))
 );
+
+
+INSERT INTO Customer (FirstName, LastName, Phone, Email) VALUES
+('Charli', 'XCX', '+380676767676', 'charlixcx@gmail.com'),
+('Sabrina', 'Carpenter', '+380696969696', 'sabrinacarpenter@gmail.com'),
+('Taylor', 'Swift', '+380503334455', 'taylorswift@gmail.com'),
+('Ariana', 'Grande', '+380504675566', 'arianagrande@gmail.com'),
+('Olivia', 'Rodrigo', '+380566776677', 'oliviarodrigo@gmail.com');
+
+INSERT INTO Restaurant (Name, CuisineType, Address, Phone) VALUES
+('Wayne Bistro', 'European', '12 Gotham Street', '+380671112233'),
+('Daily Planet Cafe', 'American', '25 Central Avenue', '+380672223344'),
+('Amazon Kitchen', 'Greek', '8 Paradise Road', '+380673334455'),
+('Speedy Bites', 'Fast Food', '31 Metropolis Avenue', '+380674445566'),
+('Atlantis Seafood', 'Seafood', '5 Ocean Boulevard', '+380675556677');
+
+INSERT INTO Courier (FirstName, LastName, Phone, VehicleType) VALUES
+('Will', 'Byers', '+380931112233', 'Bicycle'),
+('Barbara', 'Gordon', '+380932223344', 'Scooter'),
+('Millie', 'Bobby-Brown', '+380933334455', 'Car'),
+('Hal', 'Jordan', '+380934445566', 'Bicycle'),
+('Oliver', 'Queen', '+380935556677', 'Car');
