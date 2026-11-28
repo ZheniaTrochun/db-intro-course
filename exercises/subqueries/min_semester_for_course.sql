@@ -8,3 +8,29 @@
 --          - мінімальним роком (зростання), потім за назвою курсу
 
 -- Рішення:
+WITH RECURSIVE course_levels AS (
+    SELECT
+        c.course_id,
+        c.name,
+        1 AS level
+    FROM course c
+    LEFT JOIN course_prerequisite cp ON c.course_id = cp.course_id
+    WHERE cp.prerequisite_course_id IS NULL
+
+    UNION ALL
+
+    SELECT
+        c.course_id,
+        c.name,
+        cl.level + 1
+    FROM course_prerequisite cp
+    JOIN course_levels cl ON cp.prerequisite_course_id = cl.course_id
+    JOIN course c ON cp.course_id = c.course_id
+)
+SELECT
+    course_id,
+    name,
+    MAX(level) AS min_year
+FROM course_levels
+GROUP BY course_id, name
+ORDER BY min_year ASC, name ASC;
