@@ -27,7 +27,7 @@ CREATE TABLE RecipeItemQuantity (
 	CategoryID INTEGER NOT NULL,
 	FOREIGN KEY (RecipeID) REFERENCES Recipe(RecipeID),
 	FOREIGN KEY (CategoryID) REFERENCES Category(CategoryID),
-	RecipeItemAmount NUMERIC(8,2) NOT NULL CHECK(RecipeItemAmount > 0)
+	RecipeItemAmount NUMERIC(8,3) NOT NULL CHECK(RecipeItemAmount > 0)
 );
 
 CREATE TABLE RecipeTaste (
