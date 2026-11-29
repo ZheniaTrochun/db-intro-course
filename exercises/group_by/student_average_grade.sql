@@ -22,4 +22,4 @@ JOIN student_group_assignment sga ON s.student_id = sga.student_id
 JOIN student_group sg ON sga.group_id = sg.group_id
 LEFT JOIN enrolment e ON s.student_id = e.student_id
 GROUP BY s.student_id, p.first_name, p.last_name, sg.group_id, sg.group_name
-ORDER BY group_name ASC, full_name ASC;
+ORDER BY group_name ASC, full_name ASC, s.student_id ASC;

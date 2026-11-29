@@ -29,5 +29,5 @@ JOIN professor pr ON ct.professor_id = pr.professor_id
 JOIN person lp ON pr.person_id = lp.person_id
 WHERE e.grade IS NOT NULL
   AND e.grade < 60
-  AND ct.professor_role = 'lecturer'
+  AND ct.professor_role IN ('lecturer', 'full_ownership')
 ORDER BY e.grade ASC, group_name ASC, student_name ASC, course_name ASC;
