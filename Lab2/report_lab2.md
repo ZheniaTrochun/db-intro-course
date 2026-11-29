@@ -217,6 +217,40 @@ SELECT * FROM subscriptions ORDER BY subscription_id;
 
 ---
 
+## Скріншоти виконання
+
+Нижче наведено результати реального виконання SQL-коду в PostgreSQL.
+
+### Створення таблиць
+
+<img src="screenshots/01_create_tables.png" style="width: 100%; max-width: 800px;">
+
+### Додавання тестових даних
+
+<img src="screenshots/02_insert_data.png" style="width: 100%; max-width: 800px;">
+
+### Перевірка таблиці users
+
+<img src="screenshots/03_select_users.png" style="width: 100%; max-width: 800px;">
+
+### Перевірка таблиці videos
+
+<img src="screenshots/04_select_videos.png" style="width: 100%; max-width: 800px;">
+
+### Перевірка таблиці comments
+
+<img src="screenshots/05_select_comments.png" style="width: 100%; max-width: 800px;">
+
+### Перевірка таблиці video_likes
+
+<img src="screenshots/06_select_video_likes.png" style="width: 100%; max-width: 800px;">
+
+### Перевірка таблиці subscriptions
+
+<img src="screenshots/07_select_subscriptions.png" style="width: 100%; max-width: 800px;">
+
+---
+
 ## Висновок
 
 ER-модель VideoHub перетворено на реляційну схему PostgreSQL. Для всіх таблиць визначено первинні ключі, зовнішні ключі та змістовні обмеження `NOT NULL`, `UNIQUE`, `CHECK` і `DEFAULT`. Тестові дані узгоджені зі зв'язками та можуть використовуватися в Lab 3-4.
