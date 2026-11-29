@@ -3,7 +3,7 @@ CREATE TABLE costumer (
     full_name VARCHAR(120) NOT NULL,
     email VARCHAR(255) NOT NULL UNIQUE,
     phone VARCHAR(30),
-    registered_at TIMESTAMPT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    registered_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE category (
@@ -18,14 +18,14 @@ CREATE TABLE product (
     name VARCHAR(180) NOT NULL,
     description TEXT,
     current_price NUMERIC(10,2) NOT NULL CHECK (current_price >= 0),
-    stock_quantity INTEGER NOT NULL CHECK (stock_quantity >= 0)
+    stock_quantity INTEGER NOT NULL CHECK (stock_quantity >= 0),
     is_active BOOLEAN NOT NULL DEFAULT TRUE
 );
 
 CREATE TABLE costumer_order (
     order_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     costumer_id INTEGER NOT NULL REFERENCES costumer(costumer_id),
-    ordered_at TIMESTAMPT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    ordered_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     status VARCHAR(20) NOT NULL DEFAULT 'new'
         CHECK (status IN ('new', 'paid', 'shipped', 'delivered', 'cancelled')),
     delivery_address VARCHAR(255) NOT NULL,
@@ -54,7 +54,7 @@ CREATE TABLE payment (
         CHECK (method IN ('card', 'bank_transfer', 'cash_on_delivery')),
     status VARCHAR(20) NOT NULL
         CHECK (status IN ('pending', 'failed', 'completed')),
-    paid_at TIMESTAMPT,
+    paid_at TIMESTAMPTZ,
     CHECK (status <> 'completed' OR paid_at IS NOT NULL)
 );
 
@@ -65,8 +65,8 @@ CREATE TABLE shipment (
     tracking_number VARCHAR(100) UNIQUE,
     status VARCHAR(20) NOT NULL
         CHECK (status IN ('created', 'shipped', 'delivered')),
-    shipped_at TIMESTAMPT,
-    delivered_at TIMESTAMPT,
+    shipped_at TIMESTAMPTZ,
+    delivered_at TIMESTAMPTZ,
     CHECK (delivered_at IS NULL OR shipped_at IS NOT NULL),
     CHECK (delivered_at IS NULL OR delivered_at >= shipped_at),
     CHECK (status <> 'delivered' OR delivered_at IS NOT NULL)
