@@ -1,0 +1,29 @@
+{
+  "name": "db-labs",
+  "version": "1.0.0",
+  "description": "Цей репозиторій містить ресурси та налаштування середовища для курсу по базам даних.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "prisma:validate": "prisma validate",
+    "prisma:studio": "prisma studio"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Cammp3r/db-intro-course.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Cammp3r/db-intro-course/issues"
+  },
+  "homepage": "https://github.com/Cammp3r/db-intro-course#readme",
+  "devDependencies": {
+    "dotenv": "^16.4.7",
+    "prisma": "^7.10.1"
+  },
+  "dependencies": {
+    "@prisma/client": "^7.10.1"
+  }
+}
