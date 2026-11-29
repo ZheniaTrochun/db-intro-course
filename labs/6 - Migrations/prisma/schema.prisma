@@ -23,7 +23,6 @@ model address {
 model category {
   category_id Int               @id @default(autoincrement())
   name        String            @unique @db.VarChar(100)
-  description String?
   product     product[]
   details     category_details?
 }
