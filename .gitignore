@@ -1,5 +1,10 @@
 .idea/
 *.iml
+**/node_modules/
+.env
+.env.*
+!.env.example
+**/generated/
 data/
 **/test_results
 dumps/*
