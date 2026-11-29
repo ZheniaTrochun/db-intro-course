@@ -10,11 +10,11 @@
 
 -- Рішення:
 SELECT
-    start_year AS student_year,
+    EXTRACT(YEAR FROM created_at)::int AS enrolment_year,
     COUNT(DISTINCT course_id) AS number_of_courses,
     COUNT(*) AS number_of_enrolments,
-    COUNT(grade) AS number_of_students_with_grade
+    COUNT(grade) AS number_of_graded_enrolments
 FROM enrolment
-GROUP BY start_year
-ORDER BY student_year ASC;
+GROUP BY enrolment_year
+ORDER BY enrolment_year ASC;
 

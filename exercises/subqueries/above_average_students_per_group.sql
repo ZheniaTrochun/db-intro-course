@@ -15,24 +15,25 @@ WITH student_avg AS (
     SELECT
         s.student_id,
         p.first_name || ' ' || p.last_name AS full_name,
-        s.group_id,
+        sga.group_id,
         ROUND(AVG(e.grade), 2) AS avg_student_grade
     FROM student s
     JOIN person p ON s.person_id = p.person_id
+    JOIN student_group_assignment sga ON s.student_id = sga.student_id
     JOIN enrolment e ON s.student_id = e.student_id
     WHERE e.grade IS NOT NULL
-    GROUP BY s.student_id, p.first_name, p.last_name, s.group_id
+    GROUP BY s.student_id, p.first_name, p.last_name, sga.group_id
 ),
 group_avg AS (
     SELECT
         sg.group_id,
-        sg.name AS group_name,
+        sg.group_name,
         ROUND(AVG(e.grade), 2) AS avg_group_grade
     FROM student_group sg
-    JOIN student s ON sg.group_id = s.group_id
-    JOIN enrolment e ON s.student_id = e.student_id
+    JOIN student_group_assignment sga ON sg.group_id = sga.group_id
+    JOIN enrolment e ON sga.student_id = e.student_id
     WHERE e.grade IS NOT NULL
-    GROUP BY sg.group_id, sg.name
+    GROUP BY sg.group_id, sg.group_name
 )
 SELECT
     sa.student_id,
