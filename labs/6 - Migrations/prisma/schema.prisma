@@ -21,10 +21,11 @@ model address {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model category {
-  category_id Int       @id @default(autoincrement())
-  name        String    @unique @db.VarChar(100)
+  category_id Int               @id @default(autoincrement())
+  name        String            @unique @db.VarChar(100)
   description String?
   product     product[]
+  details     category_details?
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -84,6 +85,7 @@ model product {
   order_item  order_item[]
   category    category     @relation(fields: [category_id], references: [category_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_product_category")
   review      review[]
+  is_active   Boolean      @default(true)
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -98,4 +100,10 @@ model review {
   product     product  @relation(fields: [product_id], references: [product_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_review_product")
 
   @@unique([customer_id, product_id], map: "uq_review_customer_product")
+}
+
+model category_details {
+  category_id Int      @id
+  description String
+  category    category @relation(fields: [category_id], references: [category_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_category_details_category")
 }
