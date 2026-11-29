@@ -1,0 +1,17 @@
+{
+  "name": "shop-lab6-migrations",
+  "version": "1.0.0",
+  "description": "Міграції PostgreSQL для ЛР №6",
+  "license": "ISC",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.0"
+  },
+  "devDependencies": {
+    "prisma": "6.19.0"
+  },
+  "scripts": { "verify": "node verify.cjs" }
+}
