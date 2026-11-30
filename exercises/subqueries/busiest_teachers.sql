@@ -11,16 +11,16 @@
 with professor_credits as (
     select pr.professor_id,
            p.first_name || ' ' || p.last_name as full_name,
-           coalesce(sum(c.credits), 0)        as total_credits
+           sum(c.credits)                     as total_credits
     from professor pr
-    join person p               on p.person_id = pr.person_id
-    left join course_teacher ct on ct.professor_id = pr.professor_id
-    left join course c          on c.course_id = ct.course_id
+    join person p         on p.person_id = pr.person_id
+    join course_teacher ct on ct.professor_id = pr.professor_id
+    join course c          on c.course_id = ct.course_id
     group by pr.professor_id, p.first_name, p.last_name
 )
 select full_name,
        total_credits,
-       round(avg(total_credits) over (), 2) as avg_total_credits
+       round(avg(total_credits) over (), 2)::float8 as avg_total_credits
 from professor_credits
 order by total_credits desc,
          full_name
