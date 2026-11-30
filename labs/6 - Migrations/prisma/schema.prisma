@@ -117,7 +117,6 @@ model students {
   group_id        Int
   last_name       String          @db.VarChar(50)
   first_name      String          @db.VarChar(50)
-  middle_name     String?         @db.VarChar(50)
   email           String          @unique @db.VarChar(100)
   is_budget Boolean @default(true)
   enrollments     enrollments[]
