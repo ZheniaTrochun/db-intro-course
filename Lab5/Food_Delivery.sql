@@ -32,3 +32,32 @@ FROM Orders o
 JOIN Payment p
     ON o.OrderID = p.OrderID
 ORDER BY o.OrderID;
+
+
+SELECT OrderID, DishID,
+    COUNT(*) AS RepeatedCount
+FROM OrderItem
+GROUP BY OrderID, DishID
+HAVING COUNT(*) > 1;
+
+
+SELECT r.Name AS RestaurantName, c.Name AS CategoryName, d.Name AS DishName
+FROM Restaurant r
+JOIN Category c
+    ON r.RestaurantID = c.RestaurantID
+JOIN Dish d
+    ON c.CategoryID = d.CategoryID
+ORDER BY r.Name, c.Name, d.Name;
+
+
+SELECT c.CustomerID, c.FirstName, c.LastName, a.AddressID, a.AddressDetails
+FROM Customer c
+JOIN Address a
+    ON c.CustomerID = a.CustomerID
+ORDER BY c.CustomerID, a.AddressID;
+
+SELECT o.OrderID, p.PaymentID, p.PaymentMethod, p.PaymentStatus
+FROM Orders o
+FULL OUTER JOIN Payment p
+    ON o.OrderID = p.OrderID
+ORDER BY o.OrderID;
