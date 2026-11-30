@@ -20,9 +20,10 @@ with student_avg as (
 ),
 group_avg as (
     select sga.group_id,
-           avg(sa.avg_grade) as avg_grade
+           avg(e.grade) as avg_grade
     from student_group_assignment sga
-    join student_avg sa on sa.student_id = sga.student_id
+    join enrolment e on e.student_id = sga.student_id
+    where e.grade is not null
     group by sga.group_id
 )
 select s.student_id,
