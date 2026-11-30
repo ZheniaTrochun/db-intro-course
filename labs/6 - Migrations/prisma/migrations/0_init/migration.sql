@@ -1,0 +1,212 @@
+-- Baseline migration: initial schema from Lab 5
+
+-- CreateTable
+CREATE TABLE "academic_groups" (
+    "group_id" SERIAL NOT NULL,
+    "specialty_id" INTEGER NOT NULL,
+    "group_name" VARCHAR(20) NOT NULL,
+    "admission_year" INTEGER NOT NULL,
+
+    CONSTRAINT "academic_groups_pkey" PRIMARY KEY ("group_id")
+);
+
+-- CreateTable
+CREATE TABLE "academic_ranks" (
+    "rank_id" SERIAL NOT NULL,
+    "rank_name" VARCHAR(50) NOT NULL,
+
+    CONSTRAINT "academic_ranks_pkey" PRIMARY KEY ("rank_id")
+);
+
+-- CreateTable
+CREATE TABLE "assignment_roles" (
+    "role_id" SERIAL NOT NULL,
+    "role_name" VARCHAR(50) NOT NULL,
+
+    CONSTRAINT "assignment_roles_pkey" PRIMARY KEY ("role_id")
+);
+
+-- CreateTable
+CREATE TABLE "course_assignments" (
+    "assignment_id" SERIAL NOT NULL,
+    "teacher_id" INTEGER NOT NULL,
+    "course_id" INTEGER NOT NULL,
+    "role_id" INTEGER NOT NULL,
+    "academic_year" INTEGER NOT NULL,
+
+    CONSTRAINT "course_assignments_pkey" PRIMARY KEY ("assignment_id")
+);
+
+-- CreateTable
+CREATE TABLE "courses" (
+    "course_id" SERIAL NOT NULL,
+    "department_id" INTEGER NOT NULL,
+    "course_name" VARCHAR(150) NOT NULL,
+    "ects_credits" INTEGER NOT NULL,
+
+    CONSTRAINT "courses_pkey" PRIMARY KEY ("course_id")
+);
+
+-- CreateTable
+CREATE TABLE "departments" (
+    "department_id" SERIAL NOT NULL,
+    "faculty_id" INTEGER NOT NULL,
+    "department_name" VARCHAR(150) NOT NULL,
+    "building_number" VARCHAR(20) NOT NULL,
+    "room_number" VARCHAR(20) NOT NULL,
+
+    CONSTRAINT "departments_pkey" PRIMARY KEY ("department_id")
+);
+
+-- CreateTable
+CREATE TABLE "enrollments" (
+    "enrollment_id" SERIAL NOT NULL,
+    "student_id" INTEGER NOT NULL,
+    "course_id" INTEGER NOT NULL,
+    "semester" INTEGER NOT NULL,
+    "final_grade" INTEGER,
+    "status" VARCHAR(20) NOT NULL DEFAULT 'Active',
+
+    CONSTRAINT "enrollments_pkey" PRIMARY KEY ("enrollment_id")
+);
+
+-- CreateTable
+CREATE TABLE "faculties" (
+    "faculty_id" SERIAL NOT NULL,
+    "faculty_name" VARCHAR(100) NOT NULL,
+    "building_number" VARCHAR(20) NOT NULL,
+
+    CONSTRAINT "faculties_pkey" PRIMARY KEY ("faculty_id")
+);
+
+-- CreateTable
+CREATE TABLE "grade_records" (
+    "grade_id" SERIAL NOT NULL,
+    "enrollment_id" INTEGER NOT NULL,
+    "teacher_id" INTEGER NOT NULL,
+    "work_type_id" INTEGER NOT NULL,
+    "score" INTEGER NOT NULL,
+    "grade_date" DATE NOT NULL DEFAULT CURRENT_DATE,
+
+    CONSTRAINT "grade_records_pkey" PRIMARY KEY ("grade_id")
+);
+
+-- CreateTable
+CREATE TABLE "specialties" (
+    "specialty_id" SERIAL NOT NULL,
+    "faculty_id" INTEGER NOT NULL,
+    "specialty_name" VARCHAR(150) NOT NULL,
+    "specialty_code" VARCHAR(20) NOT NULL,
+
+    CONSTRAINT "specialties_pkey" PRIMARY KEY ("specialty_id")
+);
+
+-- CreateTable
+CREATE TABLE "students" (
+    "student_id" SERIAL NOT NULL,
+    "group_id" INTEGER NOT NULL,
+    "last_name" VARCHAR(50) NOT NULL,
+    "first_name" VARCHAR(50) NOT NULL,
+    "middle_name" VARCHAR(50),
+    "email" VARCHAR(100) NOT NULL,
+
+    CONSTRAINT "students_pkey" PRIMARY KEY ("student_id")
+);
+
+-- CreateTable
+CREATE TABLE "teachers" (
+    "teacher_id" SERIAL NOT NULL,
+    "department_id" INTEGER NOT NULL,
+    "rank_id" INTEGER NOT NULL,
+    "last_name" VARCHAR(50) NOT NULL,
+    "first_name" VARCHAR(50) NOT NULL,
+    "middle_name" VARCHAR(50),
+    "email" VARCHAR(100) NOT NULL,
+
+    CONSTRAINT "teachers_pkey" PRIMARY KEY ("teacher_id")
+);
+
+-- CreateTable
+CREATE TABLE "work_types" (
+    "work_type_id" SERIAL NOT NULL,
+    "work_type_name" VARCHAR(100) NOT NULL,
+    "max_score" INTEGER NOT NULL DEFAULT 100,
+
+    CONSTRAINT "work_types_pkey" PRIMARY KEY ("work_type_id")
+);
+
+-- CreateIndex
+CREATE UNIQUE INDEX "academic_groups_group_name_key" ON "academic_groups"("group_name");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "academic_ranks_rank_name_key" ON "academic_ranks"("rank_name");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "assignment_roles_role_name_key" ON "assignment_roles"("role_name");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "unique_teacher_course_assignment" ON "course_assignments"("teacher_id", "course_id", "academic_year", "role_id");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "unique_student_course_semester" ON "enrollments"("student_id", "course_id", "semester");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "faculties_faculty_name_key" ON "faculties"("faculty_name");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "specialties_specialty_code_key" ON "specialties"("specialty_code");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "students_email_key" ON "students"("email");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "teachers_email_key" ON "teachers"("email");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "work_types_work_type_name_key" ON "work_types"("work_type_name");
+
+-- AddForeignKey
+ALTER TABLE "academic_groups" ADD CONSTRAINT "academic_groups_specialty_id_fkey" FOREIGN KEY ("specialty_id") REFERENCES "specialties"("specialty_id") ON DELETE RESTRICT ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE "course_assignments" ADD CONSTRAINT "course_assignments_course_id_fkey" FOREIGN KEY ("course_id") REFERENCES "courses"("course_id") ON DELETE RESTRICT ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE "course_assignments" ADD CONSTRAINT "course_assignments_role_id_fkey" FOREIGN KEY ("role_id") REFERENCES "assignment_roles"("role_id") ON DELETE RESTRICT ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE "course_assignments" ADD CONSTRAINT "course_assignments_teacher_id_fkey" FOREIGN KEY ("teacher_id") REFERENCES "teachers"("teacher_id") ON DELETE RESTRICT ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE "courses" ADD CONSTRAINT "courses_department_id_fkey" FOREIGN KEY ("department_id") REFERENCES "departments"("department_id") ON DELETE RESTRICT ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE "departments" ADD CONSTRAINT "departments_faculty_id_fkey" FOREIGN KEY ("faculty_id") REFERENCES "faculties"("faculty_id") ON DELETE RESTRICT ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE "enrollments" ADD CONSTRAINT "enrollments_course_id_fkey" FOREIGN KEY ("course_id") REFERENCES "courses"("course_id") ON DELETE RESTRICT ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE "enrollments" ADD CONSTRAINT "enrollments_student_id_fkey" FOREIGN KEY ("student_id") REFERENCES "students"("student_id") ON DELETE RESTRICT ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE "grade_records" ADD CONSTRAINT "grade_records_enrollment_id_fkey" FOREIGN KEY ("enrollment_id") REFERENCES "enrollments"("enrollment_id") ON DELETE RESTRICT ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE "grade_records" ADD CONSTRAINT "grade_records_teacher_id_fkey" FOREIGN KEY ("teacher_id") REFERENCES "teachers"("teacher_id") ON DELETE RESTRICT ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE "grade_records" ADD CONSTRAINT "grade_records_work_type_id_fkey" FOREIGN KEY ("work_type_id") REFERENCES "work_types"("work_type_id") ON DELETE RESTRICT ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE "specialties" ADD CONSTRAINT "specialties_faculty_id_fkey" FOREIGN KEY ("faculty_id") REFERENCES "faculties"("faculty_id") ON DELETE RESTRICT ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE "students" ADD CONSTRAINT "students_group_id_fkey" FOREIGN KEY ("group_id") REFERENCES "academic_groups"("group_id") ON DELETE RESTRICT ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE "teachers" ADD CONSTRAINT "teachers_department_id_fkey" FOREIGN KEY ("department_id") REFERENCES "departments"("department_id") ON DELETE RESTRICT ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE "teachers" ADD CONSTRAINT "teachers_rank_id_fkey" FOREIGN KEY ("rank_id") REFERENCES "academic_ranks"("rank_id") ON DELETE RESTRICT ON UPDATE NO ACTION;
+

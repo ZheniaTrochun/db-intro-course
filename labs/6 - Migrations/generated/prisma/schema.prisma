@@ -1,0 +1,161 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model academic_groups {
+  group_id       Int         @id @default(autoincrement())
+  specialty_id   Int
+  group_name     String      @unique @db.VarChar(20)
+  admission_year Int
+  specialties    specialties @relation(fields: [specialty_id], references: [specialty_id], onUpdate: NoAction)
+  students       students[]
+}
+
+model academic_ranks {
+  rank_id   Int        @id @default(autoincrement())
+  rank_name String     @unique @db.VarChar(50)
+  teachers  teachers[]
+}
+
+model assignment_roles {
+  role_id            Int                  @id @default(autoincrement())
+  role_name          String               @unique @db.VarChar(50)
+  course_assignments course_assignments[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model course_assignments {
+  assignment_id    Int              @id @default(autoincrement())
+  teacher_id       Int
+  course_id        Int
+  role_id          Int
+  academic_year    Int
+  courses          courses          @relation(fields: [course_id], references: [course_id], onUpdate: NoAction)
+  assignment_roles assignment_roles @relation(fields: [role_id], references: [role_id], onUpdate: NoAction)
+  teachers         teachers         @relation(fields: [teacher_id], references: [teacher_id], onUpdate: NoAction)
+
+  @@unique([teacher_id, course_id, academic_year, role_id], map: "unique_teacher_course_assignment")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model courses {
+  course_id          Int                  @id @default(autoincrement())
+  department_id      Int
+  course_name        String               @db.VarChar(150)
+  ects_credits       Int
+  course_assignments course_assignments[]
+  departments        departments          @relation(fields: [department_id], references: [department_id], onUpdate: NoAction)
+  enrollments        enrollments[]
+  course_reviews     course_reviews[]
+}
+
+model departments {
+  department_id   Int        @id @default(autoincrement())
+  faculty_id      Int
+  department_name String     @db.VarChar(150)
+  building_number String     @db.VarChar(20)
+  room_number     String     @db.VarChar(20)
+  courses         courses[]
+  faculties       faculties  @relation(fields: [faculty_id], references: [faculty_id], onUpdate: NoAction)
+  teachers        teachers[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model enrollments {
+  enrollment_id Int             @id @default(autoincrement())
+  student_id    Int
+  course_id     Int
+  semester      Int
+  final_grade   Int?
+  status        String          @default("Active") @db.VarChar(20)
+  courses       courses         @relation(fields: [course_id], references: [course_id], onUpdate: NoAction)
+  students      students        @relation(fields: [student_id], references: [student_id], onUpdate: NoAction)
+  grade_records grade_records[]
+
+  @@unique([student_id, course_id, semester], map: "unique_student_course_semester")
+}
+
+model faculties {
+  faculty_id      Int           @id @default(autoincrement())
+  faculty_name    String        @unique @db.VarChar(100)
+  building_number String        @db.VarChar(20)
+  departments     departments[]
+  specialties     specialties[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model grade_records {
+  grade_id      Int         @id @default(autoincrement())
+  enrollment_id Int
+  teacher_id    Int
+  work_type_id  Int
+  score         Int
+  grade_date    DateTime    @default(dbgenerated("CURRENT_DATE")) @db.Date
+  enrollments   enrollments @relation(fields: [enrollment_id], references: [enrollment_id], onUpdate: NoAction)
+  teachers      teachers    @relation(fields: [teacher_id], references: [teacher_id], onUpdate: NoAction)
+  work_types    work_types  @relation(fields: [work_type_id], references: [work_type_id], onUpdate: NoAction)
+}
+
+model specialties {
+  specialty_id    Int               @id @default(autoincrement())
+  faculty_id      Int
+  specialty_name  String            @db.VarChar(150)
+  specialty_code  String            @unique @db.VarChar(20)
+  academic_groups academic_groups[]
+  faculties       faculties         @relation(fields: [faculty_id], references: [faculty_id], onUpdate: NoAction)
+}
+
+model students {
+  student_id      Int              @id @default(autoincrement())
+  group_id        Int
+  last_name       String           @db.VarChar(50)
+  first_name      String           @db.VarChar(50)
+  email           String           @unique @db.VarChar(100)
+  is_budget       Boolean          @default(true)
+  enrollments     enrollments[]
+  course_reviews  course_reviews[]
+  academic_groups academic_groups  @relation(fields: [group_id], references: [group_id], onUpdate: NoAction)
+}
+
+model teachers {
+  teacher_id         Int                  @id @default(autoincrement())
+  department_id      Int
+  rank_id            Int
+  last_name          String               @db.VarChar(50)
+  first_name         String               @db.VarChar(50)
+  middle_name        String?              @db.VarChar(50)
+  email              String               @unique @db.VarChar(100)
+  course_assignments course_assignments[]
+  grade_records      grade_records[]
+  departments        departments          @relation(fields: [department_id], references: [department_id], onUpdate: NoAction)
+  academic_ranks     academic_ranks       @relation(fields: [rank_id], references: [rank_id], onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model work_types {
+  work_type_id   Int             @id @default(autoincrement())
+  work_type_name String          @unique @db.VarChar(100)
+  max_score      Int             @default(100)
+  grade_records  grade_records[]
+}
+
+model course_reviews {
+  review_id  Int      @id @default(autoincrement())
+  rating     Int
+  comment    String?
+  created_at DateTime @default(now()) @db.Timestamp(6)
+  student_id Int
+  course_id  Int
+
+  students students @relation(fields: [student_id], references: [student_id], onDelete: Cascade)
+  courses  courses  @relation(fields: [course_id], references: [course_id], onDelete: Cascade)
+
+  @@unique([student_id, course_id], map: "unique_student_course_review")
+}
