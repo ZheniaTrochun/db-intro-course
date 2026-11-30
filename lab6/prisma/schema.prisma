@@ -104,6 +104,7 @@ model ParkingSlot {
   dorm          Dorm   @relation(fields: [dormId], references: [dormId])
 
   @@unique([dormId, slotNumber])
+  @@unique([userId, dormId])
   @@map("parking_slots")
 }
 
@@ -166,7 +167,7 @@ model Report {
   studentId   Int          @map("student_id")
   roomId      Int          @map("room_id")
   issueType   String       @map("issue_type") @db.VarChar(100)
-  description String
+  description String       @db.VarChar(10000)
   createdAt   DateTime     @default(dbgenerated("CURRENT_DATE")) @map("created_at") @db.Date
   status      ReportStatus @default(submitted)
   room        Room         @relation(fields: [roomId], references: [roomId])
