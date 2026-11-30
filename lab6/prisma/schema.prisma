@@ -59,18 +59,32 @@ model Room {
 }
 
 model Student {
-  studentId      Int           @id @default(autoincrement()) @map("student_id")
-  enrollmentYear Int?          @map("enrollment_year")
-  roomId         Int?          @map("room_id")
-  status         StudentStatus @default(enrolled)
-  userId         Int           @unique @map("user_id")
-  applications   Application[]
-  enrollments    Enrollment[]
-  reports        Report[]
-  room           Room?         @relation(fields: [roomId], references: [roomId], onDelete: Restrict)
-  user           User          @relation(fields: [userId], references: [userId])
+  studentId           Int           @id @default(autoincrement()) @map("student_id")
+  enrollmentYear      Int?          @map("enrollment_year")
+  roomId              Int?          @map("room_id")
+  status              StudentStatus @default(enrolled)
+  isScholarshipHolder Boolean       @default(false) @map("is_scholarship_holder")
+  userId              Int           @unique @map("user_id")
+  applications        Application[]
+  enrollments         Enrollment[]
+  reports             Report[]
+  room                Room?         @relation(fields: [roomId], references: [roomId], onDelete: Restrict)
+  user                User          @relation(fields: [userId], references: [userId])
+  visitors            Visitor[]
 
   @@map("students")
+}
+
+model Visitor {
+  visitorId   Int       @id @default(autoincrement()) @map("visitor_id")
+  visitorName String    @map("visitor_name") @db.VarChar(100)
+  studentId   Int       @map("student_id")
+  checkIn     DateTime  @default(now()) @map("check_in") @db.Timestamptz(0)
+  checkOut    DateTime? @map("check_out") @db.Timestamptz(0)
+  student     Student   @relation(fields: [studentId], references: [studentId])
+
+  @@index([studentId, checkIn])
+  @@map("visitors")
 }
 
 model DormAdmin {
