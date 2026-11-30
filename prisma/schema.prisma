@@ -16,6 +16,7 @@ model album_tracks {
   tracks    tracks @relation(fields: [track_id, artist_id], references: [track_id, track_artist_id], onDelete: NoAction, onUpdate: NoAction)
 
   @@id([track_id, album_id])
+  @@unique([track_id, artist_id])
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -78,12 +79,6 @@ model playlists {
   users            users              @relation(fields: [playlist_user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
 }
 
-model students {
-  id   Int    @id @default(autoincrement())
-  name String @db.VarChar(100)
-  age  Int?
-}
-
 model track_features {
   artist_id BigInt
   track_id  BigInt
@@ -116,7 +111,7 @@ model users {
   user_password_hash String      @db.VarChar(100)
   registered_at      DateTime    @default(now()) @db.Timestamp(6)
   artists            artists?
-  playlists          playlists[]
+  playlists          playlists[]	
 }
 
 enum playlist_view_enum {
