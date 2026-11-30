@@ -180,8 +180,51 @@ WHERE comment_id = '21000000-0000-0000-0000-000000000001';
 
 ## Скріншоти виконання
 
-Після запуску в pgAdmin зробіть скріншоти з `screenshots/README.md`. Особливо важливі пари «до/після» для INSERT, UPDATE та DELETE.
+Нижче наведено результати реального виконання OLTP-запитів у PostgreSQL.
 
+### SELECT 1 — публічні відео тривалістю понад 480 секунд
+
+<img src="screenshots/01_select_public_videos.png" style="width: 100%; max-width: 800px;">
+
+### SELECT 2 — користувачі з доменом example.com
+
+<img src="screenshots/02_select_users_email.png" style="width: 100%; max-width: 800px;">
+
+### SELECT 3 — відео з SQL у назві
+
+<img src="screenshots/03_select_sql_videos.png" style="width: 100%; max-width: 800px;">
+
+### SELECT 4 — коментарі до вибраного відео
+
+<img src="screenshots/04_select_comments.png" style="width: 100%; max-width: 800px;">
+
+### SELECT 5 — підписки на канал
+
+<img src="screenshots/05_select_subscriptions.png" style="width: 100%; max-width: 800px;">
+
+### INSERT — стан до додавання користувача
+
+<img src="screenshots/06_insert_before.png" style="width: 100%; max-width: 800px;">
+
+### INSERT — стан після додавання користувача
+
+<img src="screenshots/07_insert_after.png" style="width: 100%; max-width: 800px;">
+
+### UPDATE — стан до зміни відео
+
+<img src="screenshots/08_update_before.png" style="width: 100%; max-width: 800px;">
+
+### UPDATE — стан після зміни відео
+
+<img src="screenshots/09_update_after.png" style="width: 100%; max-width: 800px;">
+
+### DELETE — стан до видалення коментаря
+
+<img src="screenshots/10_delete_before.png" style="width: 100%; max-width: 800px;">
+
+### DELETE — стан після видалення коментаря
+
+<img src="screenshots/11_delete_after.png" style="width: 100%; max-width: 800px;">
 ---
 
 ## Висновок
