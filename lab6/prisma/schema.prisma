@@ -7,6 +7,176 @@ datasource db {
   provider = "postgresql"
 }
 
+model Dorm {
+  dormId        Int            @id @default(autoincrement()) @map("dorm_id")
+  dormNumber    Int            @unique @map("dorm_number")
+  address       String         @unique @db.VarChar(150)
+  announcements Announcement[]
+  parkingSlots  ParkingSlot[]
+  rooms         Room[]
+  users         User[]
+
+  @@map("dorms")
+}
+
+model User {
+  userId           Int          @id @default(autoincrement()) @map("user_id")
+  firstName        String       @map("first_name") @db.VarChar(50)
+  lastName         String       @map("last_name") @db.VarChar(50)
+  email            String       @unique @db.VarChar(150)
+  dateOfBirth      DateTime?    @map("date_of_birth") @db.Date
+  registrationDate DateTime?    @default(dbgenerated("CURRENT_DATE")) @map("registration_date") @db.Date
+  status           UserStatus   @default(active)
+  dormId           Int?         @map("dorm_id")
+  dormAdmin        DormAdmin?
+  parkingSlots     ParkingSlot? @relation("ParkingSlotUser")
+  student          Student?
+  dorm             Dorm?        @relation(fields: [dormId], references: [dormId], onDelete: Restrict)
+
+  @@unique([userId, dormId])
+  @@map("users")
+}
+
+model Department {
+  departmentId   Int      @id @default(autoincrement()) @map("department_id")
+  departmentName String   @map("department_name") @db.VarChar(100)
+  courses        Course[]
+
+  @@map("departments")
+}
+
+model Room {
+  roomId     Int       @id @default(autoincrement()) @map("room_id")
+  dormId     Int       @map("dorm_id")
+  roomNumber String    @map("room_number") @db.VarChar(10)
+  floor      Int?
+  reports    Report[]
+  dorm       Dorm      @relation(fields: [dormId], references: [dormId])
+  students   Student[]
+
+  @@unique([dormId, roomNumber])
+  @@map("rooms")
+}
+
+model Student {
+  studentId      Int           @id @default(autoincrement()) @map("student_id")
+  enrollmentYear Int?          @map("enrollment_year")
+  roomId         Int?          @map("room_id")
+  status         StudentStatus @default(enrolled)
+  userId         Int           @unique @map("user_id")
+  applications   Application[]
+  enrollments    Enrollment[]
+  reports        Report[]
+  room           Room?         @relation(fields: [roomId], references: [roomId], onDelete: Restrict)
+  user           User          @relation(fields: [userId], references: [userId])
+
+  @@map("students")
+}
+
+model DormAdmin {
+  adminId Int  @id @default(autoincrement()) @map("admin_id")
+  userId  Int  @unique @map("user_id")
+  user    User @relation(fields: [userId], references: [userId])
+
+  @@map("dorm_admins")
+}
+
+model ParkingSlot {
+  parkingSlotId Int    @id @default(autoincrement()) @map("parking_slot_id")
+  dormId        Int    @map("dorm_id")
+  userId        Int?   @unique @map("user_id")
+  slotNumber    String @map("slot_number") @db.VarChar(10)
+  user          User?  @relation("ParkingSlotUser", fields: [userId, dormId], references: [userId, dormId], onDelete: SetNull, map: "fk_parking_user_same_dorm")
+  dorm          Dorm   @relation(fields: [dormId], references: [dormId])
+
+  @@unique([dormId, slotNumber])
+  @@map("parking_slots")
+}
+
+model Course {
+  courseId     Int          @id @default(autoincrement()) @map("course_id")
+  departmentId Int          @map("department_id")
+  courseTitle  String       @map("course_title") @db.VarChar(100)
+  department   Department   @relation(fields: [departmentId], references: [departmentId])
+  enrollments  Enrollment[]
+
+  @@map("courses")
+}
+
+model Enrollment {
+  enrollmentId   Int       @id @default(autoincrement()) @map("enrollment_id")
+  studentId      Int       @map("student_id")
+  courseId       Int       @map("course_id")
+  enrollmentDate DateTime? @default(dbgenerated("CURRENT_DATE")) @map("enrollment_date") @db.Date
+  grade          Decimal?
+  course         Course    @relation(fields: [courseId], references: [courseId], onDelete: Cascade)
+  student        Student   @relation(fields: [studentId], references: [studentId], onDelete: Cascade)
+
+  @@unique([studentId, courseId])
+  @@map("enrollments")
+}
+
+model Company {
+  companyId   Int       @id @default(autoincrement()) @map("company_id")
+  companyName String    @unique @map("company_name") @db.VarChar(100)
+  vacancies   Vacancy[]
+
+  @@map("companies")
+}
+
+model Vacancy {
+  vacancyId    Int           @id @default(autoincrement()) @map("vacancy_id")
+  companyId    Int           @map("company_id")
+  jobName      String        @map("job_name") @db.VarChar(100)
+  applications Application[]
+  company      Company       @relation(fields: [companyId], references: [companyId])
+
+  @@map("vacancies")
+}
+
+model Application {
+  applicationId   Int               @id @default(autoincrement()) @map("application_id")
+  studentId       Int               @map("student_id")
+  vacancyId       Int               @map("vacancy_id")
+  applicationDate DateTime?         @default(dbgenerated("CURRENT_DATE")) @map("application_date") @db.Date
+  status          ApplicationStatus @default(submitted)
+  student         Student           @relation(fields: [studentId], references: [studentId], onDelete: Cascade)
+  vacancy         Vacancy           @relation(fields: [vacancyId], references: [vacancyId], onDelete: Cascade)
+
+  @@unique([studentId, vacancyId])
+  @@map("applications")
+}
+
+model Report {
+  reportId    Int          @id @default(autoincrement()) @map("report_id")
+  studentId   Int          @map("student_id")
+  roomId      Int          @map("room_id")
+  issueType   String       @map("issue_type") @db.VarChar(100)
+  description String
+  createdAt   DateTime     @default(dbgenerated("CURRENT_DATE")) @map("created_at") @db.Date
+  status      ReportStatus @default(submitted)
+  room        Room         @relation(fields: [roomId], references: [roomId])
+  student     Student      @relation(fields: [studentId], references: [studentId])
+
+  @@index([studentId])
+  @@index([roomId])
+  @@index([status])
+  @@map("reports")
+}
+
+model Announcement {
+  announcementId Int      @id @default(autoincrement()) @map("announcement_id")
+  dormId         Int      @map("dorm_id")
+  title          String   @db.VarChar(150)
+  content        String   @db.VarChar(10000)
+  isPinned       Boolean  @default(false) @map("is_pinned")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(0)
+  dorm           Dorm     @relation(fields: [dormId], references: [dormId])
+
+  @@index([dormId])
+  @@map("announcements")
+}
+
 enum StudentStatus {
   enrolled
   on_leave
@@ -37,160 +207,4 @@ enum ReportStatus {
   resolved
 
   @@map("report_status")
-}
-
-model Dorm {
-  dormId       Int           @id @default(autoincrement()) @map("dorm_id")
-  dormNumber   Int           @unique @map("dorm_number")
-  address      String        @unique @db.VarChar(150)
-  users        User[]
-  rooms        Room[]
-  parkingSlots ParkingSlot[]
-
-  @@map("dorms")
-}
-
-model User {
-  userId           Int           @id @default(autoincrement()) @map("user_id")
-  firstName        String        @map("first_name") @db.VarChar(50)
-  lastName         String        @map("last_name") @db.VarChar(50)
-  email            String        @unique @db.VarChar(150)
-  dateOfBirth      DateTime?     @map("date_of_birth") @db.Date
-  registrationDate DateTime?     @default(dbgenerated("CURRENT_DATE")) @map("registration_date") @db.Date
-  status           UserStatus    @default(active)
-  dormId           Int?          @map("dorm_id")
-  dorm             Dorm?         @relation(fields: [dormId], references: [dormId], onDelete: Restrict)
-  student          Student?
-  dormAdmin        DormAdmin?
-  parkingSlots     ParkingSlot[] @relation("ParkingSlotUser")
-
-  @@unique([userId, dormId])
-  @@map("users")
-}
-
-model Department {
-  departmentId   Int      @id @default(autoincrement()) @map("department_id")
-  departmentName String   @map("department_name") @db.VarChar(100)
-  courses        Course[]
-
-  @@map("departments")
-}
-
-model Room {
-  roomId     Int       @id @default(autoincrement()) @map("room_id")
-  dormId     Int       @map("dorm_id")
-  roomNumber String    @map("room_number") @db.VarChar(10)
-  floor      Int?
-  dorm       Dorm      @relation(fields: [dormId], references: [dormId], onDelete: Restrict)
-  students   Student[]
-  reports    Report[]
-
-  @@unique([dormId, roomNumber])
-  @@map("rooms")
-}
-
-model Student {
-  studentId      Int           @id @default(autoincrement()) @map("student_id")
-  enrollmentYear Int?          @map("enrollment_year")
-  roomId         Int?          @map("room_id")
-  status         StudentStatus @default(enrolled)
-  userId         Int           @unique @map("user_id")
-  room           Room?         @relation(fields: [roomId], references: [roomId], onDelete: Restrict)
-  user           User          @relation(fields: [userId], references: [userId], onDelete: Restrict)
-  enrollments    Enrollment[]
-  applications   Application[]
-  reports        Report[]
-
-  @@map("students")
-}
-
-model DormAdmin {
-  adminId Int  @id @default(autoincrement()) @map("admin_id")
-  userId  Int  @unique @map("user_id")
-  user    User @relation(fields: [userId], references: [userId], onDelete: Restrict)
-
-  @@map("dorm_admins")
-}
-
-model ParkingSlot {
-  parkingSlotId Int    @id @default(autoincrement()) @map("parking_slot_id")
-  dormId        Int    @map("dorm_id")
-  userId        Int?   @unique @map("user_id")
-  slotNumber    String @map("slot_number") @db.VarChar(10)
-  dorm          Dorm   @relation(fields: [dormId], references: [dormId], onDelete: Restrict)
-  user          User?  @relation("ParkingSlotUser", fields: [userId, dormId], references: [userId, dormId], onDelete: SetNull, map: "fk_parking_user_same_dorm")
-
-  @@unique([dormId, slotNumber])
-  @@map("parking_slots")
-}
-
-model Course {
-  courseId     Int          @id @default(autoincrement()) @map("course_id")
-  departmentId Int          @map("department_id")
-  courseTitle  String       @map("course_title") @db.VarChar(100)
-  department   Department   @relation(fields: [departmentId], references: [departmentId], onDelete: Restrict)
-  enrollments  Enrollment[]
-
-  @@map("courses")
-}
-
-model Enrollment {
-  enrollmentId   Int       @id @default(autoincrement()) @map("enrollment_id")
-  studentId      Int       @map("student_id")
-  courseId       Int       @map("course_id")
-  enrollmentDate DateTime? @default(dbgenerated("CURRENT_DATE")) @map("enrollment_date") @db.Date
-  grade          Decimal?
-  student        Student   @relation(fields: [studentId], references: [studentId], onDelete: Cascade)
-  course         Course    @relation(fields: [courseId], references: [courseId], onDelete: Cascade)
-
-  @@unique([studentId, courseId])
-  @@map("enrollments")
-}
-
-model Company {
-  companyId   Int       @id @default(autoincrement()) @map("company_id")
-  companyName String    @unique @map("company_name") @db.VarChar(100)
-  vacancies   Vacancy[]
-
-  @@map("companies")
-}
-
-model Vacancy {
-  vacancyId    Int           @id @default(autoincrement()) @map("vacancy_id")
-  companyId    Int           @map("company_id")
-  jobName      String        @map("job_name") @db.VarChar(100)
-  company      Company       @relation(fields: [companyId], references: [companyId], onDelete: Restrict)
-  applications Application[]
-
-  @@map("vacancies")
-}
-
-model Application {
-  applicationId   Int               @id @default(autoincrement()) @map("application_id")
-  studentId       Int               @map("student_id")
-  vacancyId       Int               @map("vacancy_id")
-  applicationDate DateTime?         @default(dbgenerated("CURRENT_DATE")) @map("application_date") @db.Date
-  status          ApplicationStatus @default(submitted)
-  student         Student           @relation(fields: [studentId], references: [studentId], onDelete: Cascade)
-  vacancy         Vacancy           @relation(fields: [vacancyId], references: [vacancyId], onDelete: Cascade)
-
-  @@unique([studentId, vacancyId])
-  @@map("applications")
-}
-
-model Report {
-  reportId    Int          @id @default(autoincrement()) @map("report_id")
-  studentId   Int          @map("student_id")
-  roomId      Int          @map("room_id")
-  issueType   String       @map("issue_type") @db.VarChar(100)
-  description String       @db.Text
-  createdAt   DateTime     @default(dbgenerated("CURRENT_DATE")) @map("created_at") @db.Date
-  status      ReportStatus @default(submitted)
-  student     Student      @relation(fields: [studentId], references: [studentId], onDelete: Restrict)
-  room        Room         @relation(fields: [roomId], references: [roomId], onDelete: Restrict)
-
-  @@index([studentId])
-  @@index([roomId])
-  @@index([status])
-  @@map("reports")
 }
