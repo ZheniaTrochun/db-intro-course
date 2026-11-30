@@ -1,0 +1,20 @@
+{
+  "name": "lab6-auto-parts",
+  "version": "1.0.0",
+  "description": "",
+  "main": "test-client.js",
+  "scripts": {
+    "test": "node test-client.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "prisma": "6.19.3"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.3",
+    "dotenv": "18.0.10"
+  }
+}

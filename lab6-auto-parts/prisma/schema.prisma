@@ -1,0 +1,91 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model categories {
+  category_id Int        @id @default(autoincrement())
+  name        String     @db.VarChar(100)
+  description String?
+  products    products[]
+}
+
+model customers {
+  customer_id Int      @id @default(autoincrement())
+  first_name  String   @db.VarChar(60)
+  last_name   String   @db.VarChar(60)
+  email       String   @unique @db.VarChar(150)
+  phone       String?  @db.VarChar(30)
+  created_at  DateTime @default(now()) @db.Timestamp(6)
+  orders      orders[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model order_items {
+  order_item_id Int      @id @default(autoincrement())
+  order_id      Int
+  product_id    Int
+  quantity      Int
+  unit_price    Decimal  @db.Decimal(12, 2)
+  orders        orders   @relation(fields: [order_id], references: [order_id], onDelete: NoAction, onUpdate: NoAction)
+  products      products @relation(fields: [product_id], references: [product_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([order_id, product_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model orders {
+  order_id    Int           @id @default(autoincrement())
+  customer_id Int
+  order_date  DateTime      @default(now()) @db.Timestamp(6)
+  status      String        @default("pending") @db.VarChar(20)
+  order_items order_items[]
+  customers   customers     @relation(fields: [customer_id], references: [customer_id], onDelete: NoAction, onUpdate: NoAction)
+  payments    payments[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model payments {
+  payment_id   Int      @id @default(autoincrement())
+  order_id     Int
+  amount       Decimal  @db.Decimal(12, 2)
+  payment_date DateTime @default(now()) @db.Timestamp(6)
+  method       String   @db.VarChar(20)
+  status       String   @default("pending") @db.VarChar(20)
+  orders       orders   @relation(fields: [order_id], references: [order_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model products {
+  product_id      Int              @id @default(autoincrement())
+  category_id     Int
+  supplier_id     Int
+  name            String           @db.VarChar(150)
+  sku             String           @unique @db.VarChar(50)
+  price           Decimal          @db.Decimal(12, 2)
+  stock_quantity  Int              @default(0)
+  order_items     order_items[]
+  categories      categories       @relation(fields: [category_id], references: [category_id], onDelete: NoAction, onUpdate: NoAction)
+  suppliers       suppliers        @relation(fields: [supplier_id], references: [supplier_id], onDelete: NoAction, onUpdate: NoAction)
+  product_details product_details?
+  is_active       Boolean          @default(true)
+}
+
+model suppliers {
+  supplier_id Int        @id @default(autoincrement())
+  name        String     @db.VarChar(120)
+  email       String?    @db.VarChar(150)
+  phone       String?    @db.VarChar(30)
+  products    products[]
+}
+
+model product_details {
+  product_id  Int      @id
+  description String?
+  products    products @relation(fields: [product_id], references: [product_id], onDelete: Cascade, onUpdate: NoAction)
+}
