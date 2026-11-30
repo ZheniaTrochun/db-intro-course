@@ -56,8 +56,16 @@ JOIN Address a
     ON c.CustomerID = a.CustomerID
 ORDER BY c.CustomerID, a.AddressID;
 
+
 SELECT o.OrderID, p.PaymentID, p.PaymentMethod, p.PaymentStatus
 FROM Orders o
 FULL OUTER JOIN Payment p
     ON o.OrderID = p.OrderID
 ORDER BY o.OrderID;
+
+
+SELECT o.OrderID, o.CustomerID AS OrderCustomerID, a.CustomerID AS AddressCustomerID, o.AddressID
+FROM Orders o
+JOIN Address a
+    ON o.AddressID = a.AddressID
+WHERE o.CustomerID <> a.CustomerID;
