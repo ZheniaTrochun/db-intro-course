@@ -63,8 +63,8 @@ model Student {
   enrollmentYear      Int?          @map("enrollment_year")
   roomId              Int?          @map("room_id")
   status              StudentStatus @default(enrolled)
-  isScholarshipHolder Boolean       @default(false) @map("is_scholarship_holder")
   userId              Int           @unique @map("user_id")
+  isScholarshipHolder Boolean       @default(false) @map("is_scholarship_holder")
   applications        Application[]
   enrollments         Enrollment[]
   reports             Report[]
@@ -184,8 +184,8 @@ model Announcement {
   dormId         Int      @map("dorm_id")
   title          String   @db.VarChar(150)
   content        String   @db.VarChar(10000)
-  isPinned       Boolean  @default(false) @map("is_pinned")
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(0)
+  isPinned       Boolean  @default(false) @map("is_pinned")
   dorm           Dorm     @relation(fields: [dormId], references: [dormId])
 
   @@index([dormId])
