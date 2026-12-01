@@ -54,6 +54,48 @@
 - Email і телефон клієнта — унікальні.
 
 ## 3. Сутності та атрибути
+
+Позначення: **PK** — первинний ключ, **FK** — зовнішній ключ, **UQ** — унікальне значення.
+
+### 3.1. Club (Клуб)
+| Атрибут | Тип | Обмеження |
+|---|---|---|
+| club_id | int | PK |
+| name | varchar(100) | NOT NULL |
+| address | varchar(200) | NOT NULL |
+| phone | varchar(20) | NOT NULL |
+
+### 3.2. Client (Клієнт)
+| Атрибут | Тип | Обмеження |
+|---|---|---|
+| client_id | int | PK |
+| first_name | varchar(50) | NOT NULL |
+| last_name | varchar(50) | NOT NULL |
+| phone | varchar(20) | NOT NULL, UQ |
+| email | varchar(100) | NOT NULL, UQ |
+| birth_date | date | NULL |
+| registration_date | date | NOT NULL, за замовчуванням — поточна дата |
+
+### 3.3. Membership (Абонемент)
+| Атрибут | Тип | Обмеження |
+|---|---|---|
+| membership_id | int | PK |
+| client_id | int | FK → Client, NOT NULL |
+| club_id | int | FK → Club, NOT NULL |
+| type | varchar(20) | NOT NULL (monthly / quarterly / yearly) |
+| price | numeric(8,2) | NOT NULL, > 0 |
+| start_date | date | NOT NULL |
+| end_date | date | NOT NULL, > start_date |
+
+### 3.4. Payment (Оплата)
+| Атрибут | Тип | Обмеження |
+|---|---|---|
+| payment_id | int | PK |
+| membership_id | int | FK → Membership, NOT NULL |
+| amount | numeric(8,2) | NOT NULL, > 0 |
+| payment_date | date | NOT NULL |
+| method | varchar(10) | NOT NULL (cash / card) |
+
 ## 4. Зв'язки
 ## 5. ER-діаграма
 ## 6. Припущення та обмеження
