@@ -39,11 +39,11 @@ WHERE name LIKE '%Spigen%';
 
 -- 2.2. Додавання нового покупця
 INSERT INTO customers (full_name, email, phone)
-VALUES ('Коваленко Олена Ігорівна', 'o.kovalenko@example.com', '+380671112233');
+VALUES ('Фалінський Констянтин Павлович', 'f.konstantin@example.com', '+380671234567');
 
 SELECT customer_id, full_name, email, phone, created_at
 FROM customers
-WHERE email = 'o.kovalenko@example.com';
+WHERE email = 'f.konstantin@example.com';
 
 -- 2.3. Оформлення нового замовлення в межах однієї транзакції
 BEGIN;
