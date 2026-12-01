@@ -1,6 +1,9 @@
 DROP TABLE IF EXISTS
-"categories", "languages", "users", "sources",
-"articles", "revisions", "article_category", "article_sources";
+"article_category", "article_source", "categories", "languages", "users", "sources",
+"revisions", "articles";
+
+DROP TABLE IF EXISTS "article_sources";
+DROP TABLE IF EXISTS "sources"; 
 
 CREATE TABLE categories (
     name VARCHAR(100) PRIMARY KEY
@@ -20,7 +23,7 @@ CREATE TABLE articles (
     name VARCHAR(100) NOT NULL,
     language VARCHAR(100) REFERENCES languages(name)
 );
-# Відображає історію ревізій
+-- Відображає історію ревізій
 CREATE TABLE revisions (
     article_id INT REFERENCES articles(id),
     relative_id INT NOT NULL CHECK (relative_id >= 1),
@@ -29,22 +32,22 @@ CREATE TABLE revisions (
     content TEXT,
     PRIMARY KEY(article_id, relative_id)
 );
-# junction tables(таблиці сполучення)
-# категорії
+-- junction tables(таблиці сполучення)
+-- категорії
 CREATE TABLE article_category (
     article_id INT,
     category VARCHAR(100) REFERENCES categories(name),
 
     PRIMARY KEY(article_id, category)
 );
-# джерела
+-- джерела
 CREATE TABLE article_source (
     article_id INT REFERENCES articles(id),
     source_url VARCHAR(1000) REFERENCES sources(url),
 
     PRIMARY KEY(article_id, source_url)
 );
-# INSERTS
+-- INSERTS
 INSERT INTO categories(name) 
 VALUES
 ('Science'),

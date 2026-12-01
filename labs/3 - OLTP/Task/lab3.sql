@@ -2,7 +2,7 @@ SELECT articles.name, articles.id, articles.language,
 revisions.relative_id as "revision number", revisions.content
 FROM articles
 JOIN revisions ON articles.id = revisions.article_id
-WHERE articles.id = 3;
+WHERE articles.id = 1;
 
 INSERT INTO 
 revisions(article_id, relative_id, "user", date, content)
@@ -17,3 +17,7 @@ WHERE name = 'scientific technolodgy 34';
 
 DELETE FROM revisions
 WHERE article_id = 3 AND relative_id = 3;
+
+SELECT *
+FROM articles
+WHERE articles.name LIKE '%e%';
