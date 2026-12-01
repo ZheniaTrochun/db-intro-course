@@ -16,6 +16,6 @@ FROM student_group sg
 JOIN student_group_assignment sga ON sg.group_id = sga.group_id
 JOIN enrolment e ON sga.student_id = e.student_id
 WHERE e.grade IS NOT NULL
-GROUP BY sg.group_name
+GROUP BY sg.group_id, sg.group_name
 HAVING ROUND(AVG(e.grade), 2) > 75
 ORDER BY avg_grade DESC, sg.group_name;
