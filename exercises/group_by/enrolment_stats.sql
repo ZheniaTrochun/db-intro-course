@@ -9,3 +9,11 @@
 --          - роком навчання (зростання)
 
 -- Рішення:
+select e.start_year as student_year, 
+count(distinct e.course_id) as number_of_courses,
+count(*) as number_of_enrolments, 
+count(distinct s.student_id) as number_of_students_with_grade
+from student as s
+inner join enrolment as e on e.student_id = s.student_id
+group by (student_year)
+order by student_year asc
