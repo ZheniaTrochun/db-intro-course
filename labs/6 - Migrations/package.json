@@ -1,0 +1,6 @@
+{
+  "devDependencies": {
+    "@prisma/client": "^7.10.1",
+    "@prisma/prisma7": "^7.10.1"
+  }
+}

@@ -1,0 +1,97 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model application_status {
+  status_id       Int               @id @default(autoincrement())
+  status_name     String            @unique @db.VarChar(20)
+  new_application new_application[]
+}
+
+model city {
+  city_id      Int            @id @default(autoincrement())
+  city_name    String         @unique @db.VarChar(50)
+  new_property new_property[]
+}
+
+model new_application {
+  application_id     Int                @id(map: "application_pkey") @default(autoincrement())
+  tenant_id          Int
+  property_id        Int
+  submission_date    DateTime           @db.Date
+  status_id          Int
+  new_property       new_property       @relation(fields: [property_id], references: [property_id], onDelete: NoAction, onUpdate: NoAction, map: "application_property_id_fkey")
+  new_tenant         new_tenant         @relation(fields: [tenant_id], references: [tenant_id], onDelete: NoAction, onUpdate: NoAction, map: "application_tenant_id_fkey")
+  application_status application_status @relation(fields: [status_id], references: [status_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_application_status")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model new_lease_agreement {
+  lease_id      Int          @id(map: "lease_agreement_pkey") @default(autoincrement())
+  property_id   Int
+  tenant_id     Int
+  realtor_id    Int?
+  start_date    DateTime     @db.Date
+  end_date      DateTime     @db.Date
+  rental_amount Decimal      @db.Decimal(12, 2)
+  new_property  new_property @relation(fields: [property_id], references: [property_id], onDelete: NoAction, onUpdate: NoAction, map: "lease_agreement_property_id_fkey")
+  new_realtor   new_realtor? @relation(fields: [realtor_id], references: [realtor_id], onDelete: NoAction, onUpdate: NoAction, map: "lease_agreement_realtor_id_fkey")
+  new_tenant    new_tenant   @relation(fields: [tenant_id], references: [tenant_id], onDelete: NoAction, onUpdate: NoAction, map: "lease_agreement_tenant_id_fkey")
+}
+
+model new_property {
+  property_id         Int                   @id(map: "property_pkey") @default(autoincrement())
+  owner_id            Int
+  city_id             Int
+  street              String                @db.VarChar(80)
+  building_number     String                @db.VarChar(15)
+  apartment_number    String?               @db.VarChar(15)
+  new_application     new_application[]
+  new_lease_agreement new_lease_agreement[]
+  city                city                  @relation(fields: [city_id], references: [city_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_property_city")
+  new_property_owner  new_property_owner    @relation(fields: [owner_id], references: [owner_id], onDelete: NoAction, onUpdate: NoAction, map: "property_owner_id_fkey")
+
+  @@unique([city_id, street, building_number, apartment_number], map: "uq_property_address")
+}
+
+model new_property_owner {
+  owner_id      Int            @id(map: "property_owner_pkey") @default(autoincrement())
+  phone_number  String         @unique(map: "property_owner_phone_number_key") @db.VarChar(20)
+  passport_data String         @unique(map: "property_owner_passport_data_key") @db.VarChar(20)
+  last_name     String         @db.VarChar(40)
+  first_name    String         @db.VarChar(40)
+  middle_name   String         @db.VarChar(40)
+  new_property  new_property[]
+
+  @@unique([last_name, first_name, middle_name], map: "uq_property_owner_fio")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model new_realtor {
+  realtor_id          Int                   @id(map: "realtor_pkey") @default(autoincrement())
+  phone_number        String                @unique(map: "realtor_phone_number_key") @db.VarChar(20)
+  commission_rate     Decimal               @db.Decimal(4, 2)
+  last_name           String                @db.VarChar(40)
+  first_name          String                @db.VarChar(40)
+  middle_name         String                @db.VarChar(40)
+  new_lease_agreement new_lease_agreement[]
+
+  @@unique([last_name, first_name, middle_name], map: "uq_realtor_fio")
+}
+
+model new_tenant {
+  tenant_id           Int                   @id(map: "tenant_pkey") @default(autoincrement())
+  phone_number        String                @unique(map: "tenant_phone_number_key") @db.VarChar(20)
+  last_name           String                @db.VarChar(40)
+  first_name          String                @db.VarChar(40)
+  middle_name         String                @db.VarChar(40)
+  new_application     new_application[]
+  new_lease_agreement new_lease_agreement[]
+
+  @@unique([last_name, first_name, middle_name], map: "uq_tenant_fio")
+}

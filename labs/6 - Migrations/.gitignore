@@ -1,0 +1,8 @@
+node_modules/
+.env
+
+# Службові папки та lock-файли агентів/CLI
+.agents/
+.claude/
+.windsurf/
+skills-lock.json
