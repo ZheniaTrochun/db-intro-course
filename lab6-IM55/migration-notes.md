@@ -44,3 +44,68 @@ model address {
 ```sql
 ALTER TABLE "address" ADD COLUMN "is_active" BOOLEAN NOT NULL DEFAULT true;
 ```
+
+## Міграція 2: 20261201194436_add_review_table (Поліщук Анна)
+
+Я додала нову таблицю `review` для відгуків покупців про книги. Кожен відгук пов'язаний з книгою (`book_id`) і з клієнтом, який його залишив (`customer_id`). Оцінка `rating` зберігається як ціле число від 1 до 5, текст відгуку `comment` необов'язковий, а `created_at` автоматично заповнюється часом створення.
+
+Додаткові обмеження:
+
+- `@@unique([book_id, customer_id])`: один клієнт може залишити лише один відгук на одну книгу;
+- `ON DELETE CASCADE` для обох зовнішніх ключів: якщо видалити книгу або клієнта, їхні відгуки теж видаляться, бо без книги чи автора відгук не має сенсу;
+- `CHECK ("rating" BETWEEN 1 AND 5)`: Prisma не вміє описувати CHECK-обмеження в `schema.prisma`, тому міграцію я створила з `npx prisma migrate dev --create-only --name add_review_table` і дописала цей рядок у `migration.sql` вручну, а потім застосувала через `npx prisma migrate dev`.
+
+Перед міграцією я виконала `git pull`, `npm install` і `npx prisma migrate deploy`, щоб у моїй локальній базі вже були міграції `0_init` і `add_is_active_to_address`.
+
+**До:** таблиці `review` не було, а в моделях `book` і `customer` не було зворотних зв'язків.
+
+**Після:**
+
+```prisma
+model book {
+  // ...наявні поля без змін
+  review         review[]
+}
+
+model customer {
+  // ...наявні поля без змін
+  review     review[]
+}
+
+model review {
+  id          Int      @id @default(autoincrement())
+  book_id     Int
+  customer_id Int
+  rating      Int      @db.SmallInt
+  comment     String?
+  created_at  DateTime @default(now()) @db.Timestamp(6)
+  book        book     @relation(fields: [book_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  customer    customer @relation(fields: [customer_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([book_id, customer_id])
+}
+```
+
+**SQL міграції:**
+
+```sql
+CREATE TABLE "review" (
+    "id" SERIAL NOT NULL,
+    "book_id" INTEGER NOT NULL,
+    "customer_id" INTEGER NOT NULL,
+    "rating" SMALLINT NOT NULL,
+    "comment" TEXT,
+    "created_at" TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "review_pkey" PRIMARY KEY ("id")
+);
+
+CREATE UNIQUE INDEX "review_book_id_customer_id_key" ON "review"("book_id", "customer_id");
+
+ALTER TABLE "review" ADD CONSTRAINT "review_book_id_fkey" FOREIGN KEY ("book_id") REFERENCES "book"("id") ON DELETE CASCADE ON UPDATE NO ACTION;
+ALTER TABLE "review" ADD CONSTRAINT "review_customer_id_fkey" FOREIGN KEY ("customer_id") REFERENCES "customer"("id") ON DELETE CASCADE ON UPDATE NO ACTION;
+
+-- додано вручну
+ALTER TABLE "review" ADD CONSTRAINT "review_rating_check" CHECK ("rating" BETWEEN 1 AND 5);
+```
+
+**Перевірка:** відгук з `rating = 5` створюється разом зі зв'язками на книгу й клієнта; `rating = 6` база відхиляє (порушення `review_rating_check`); другий відгук того самого клієнта на ту саму книгу відхиляється з помилкою Prisma `P2002` (унікальність).
