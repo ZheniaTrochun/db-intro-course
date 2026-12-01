@@ -96,6 +96,37 @@
 | payment_date | date | NOT NULL |
 | method | varchar(10) | NOT NULL (cash / card) |
 
+### 3.5. Trainer (Тренер)
+| Атрибут | Тип | Обмеження |
+|---|---|---|
+| trainer_id | int | PK |
+| club_id | int | FK → Club, NOT NULL |
+| first_name | varchar(50) | NOT NULL |
+| last_name | varchar(50) | NOT NULL |
+| specialization | varchar(50) | NOT NULL (yoga, crossfit, pilates…) |
+| phone | varchar(20) | NOT NULL, UQ |
+
+### 3.6. GroupClass (Групове заняття)
+| Атрибут | Тип | Обмеження |
+|---|---|---|
+| class_id | int | PK |
+| club_id | int | FK → Club, NOT NULL |
+| trainer_id | int | FK → Trainer, NOT NULL |
+| name | varchar(50) | NOT NULL |
+| start_time | timestamp | NOT NULL |
+| duration_minutes | smallint | NOT NULL, > 0 |
+| max_participants | smallint | NOT NULL, > 0 |
+
+### 3.7. Booking (Запис на заняття)
+| Атрибут | Тип | Обмеження |
+|---|---|---|
+| booking_id | int | PK |
+| client_id | int | FK → Client, NOT NULL |
+| class_id | int | FK → GroupClass, NOT NULL |
+| booked_at | timestamp | NOT NULL, за замовчуванням — поточний час |
+| status | varchar(10) | NOT NULL (booked / attended / cancelled) |
+| | | UQ (client_id, class_id) |
+
 ## 4. Зв'язки
 ## 5. ER-діаграма
 ## 6. Припущення та обмеження
