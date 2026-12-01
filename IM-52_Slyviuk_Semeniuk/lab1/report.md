@@ -71,8 +71,8 @@
 | client_id | int | PK |
 | first_name | varchar(50) | NOT NULL |
 | last_name | varchar(50) | NOT NULL |
-| phone | varchar(20) | NOT NULL, UQ |
-| email | varchar(100) | NOT NULL, UQ |
+| phone | varchar(20) | NOT NULL, UK |
+| email | varchar(100) | NOT NULL, UK |
 | birth_date | date | NULL |
 | registration_date | date | NOT NULL, за замовчуванням — поточна дата |
 
@@ -104,7 +104,7 @@
 | first_name | varchar(50) | NOT NULL |
 | last_name | varchar(50) | NOT NULL |
 | specialization | varchar(50) | NOT NULL (yoga, crossfit, pilates…) |
-| phone | varchar(20) | NOT NULL, UQ |
+| phone | varchar(20) | NOT NULL, UK |
 
 ### 3.6. GroupClass (Групове заняття)
 | Атрибут | Тип | Обмеження |
@@ -125,7 +125,7 @@
 | class_id | int | FK → GroupClass, NOT NULL |
 | booked_at | timestamp | NOT NULL, за замовчуванням — поточний час |
 | status | varchar(10) | NOT NULL (booked / attended / cancelled) |
-| | | UQ (client_id, class_id) |
+| | | UK (client_id, class_id) |
 
 ## 4. Зв'язки
 
