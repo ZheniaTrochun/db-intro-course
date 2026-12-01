@@ -109,3 +109,24 @@ ALTER TABLE "review" ADD CONSTRAINT "review_rating_check" CHECK ("rating" BETWEE
 ```
 
 **Перевірка:** відгук з `rating = 5` створюється разом зі зв'язками на книгу й клієнта; `rating = 6` база відхиляє (порушення `review_rating_check`); другий відгук того самого клієнта на ту саму книгу відхиляється з помилкою Prisma `P2002` (унікальність).
+
+## Міграції 3 і 4: add_payment_note та drop_payment_note (Сітковська Аліна)
+
+Моє завдання було показати видалення стовпця. Щоб не видаляти справжні дані таблиці payment (method, date, amount, status), я спочатку додала тестовий стовпець note, а потім його видалила. Це дві окремі міграції.
+
+**Міграція 3: add_payment_note**
+
+До: у моделі payment було 6 полів (id, order_id, amount, date, method, status).
+Після: додано `note String? @db.VarChar(100)`. Поле необов'язкове, щоб старі рядки не зламались.
+
+```sql
+ALTER TABLE "payment" ADD COLUMN "note" VARCHAR(100);
+```
+
+**Міграція 4: drop_payment_note**
+
+Поле note видалено зі схеми. Prisma попередила, що дані стовпця пропадуть, але він був порожній.
+
+```sql
+ALTER TABLE "payment" DROP COLUMN "note";
+```
