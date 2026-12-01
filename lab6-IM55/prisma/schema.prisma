@@ -1,0 +1,96 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model address {
+  id          Int      @id @default(autoincrement())
+  customer_id Int
+  country     String   @db.VarChar(100)
+  city        String   @db.VarChar(100)
+  street      String   @db.VarChar(255)
+  postal_code String?  @db.VarChar(20)
+  customer    customer @relation(fields: [customer_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  orders      orders[]
+}
+
+model author {
+  id         Int    @id @default(autoincrement())
+  first_name String @db.VarChar(100)
+  last_name  String @db.VarChar(100)
+  book       book[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model book {
+  id             Int             @id @default(autoincrement())
+  author_id      Int
+  title          String          @db.VarChar(200)
+  published_year Int?
+  price          Decimal         @db.Decimal(10, 2)
+  author         author          @relation(fields: [author_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  book_category  book_category[]
+  order_item     order_item[]
+}
+
+model book_category {
+  book_id     Int
+  category_id Int
+  book        book     @relation(fields: [book_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  category    category @relation(fields: [category_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([book_id, category_id])
+}
+
+model category {
+  id            Int             @id @default(autoincrement())
+  category_name String          @unique @db.VarChar(60)
+  book_category book_category[]
+}
+
+model customer {
+  id         Int       @id @default(autoincrement())
+  first_name String    @db.VarChar(100)
+  last_name  String    @db.VarChar(100)
+  email      String    @unique @db.VarChar(255)
+  phone      String    @unique @db.VarChar(20)
+  address    address[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model order_item {
+  order_id   Int
+  book_id    Int
+  quantity   Int
+  unit_price Decimal @db.Decimal(10, 2)
+  book       book    @relation(fields: [book_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  orders     orders  @relation(fields: [order_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([order_id, book_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model orders {
+  id         Int          @id @default(autoincrement())
+  address_id Int
+  date       DateTime     @default(dbgenerated("CURRENT_DATE")) @db.Date
+  status     String       @default("нове") @db.VarChar(20)
+  order_item order_item[]
+  address    address      @relation(fields: [address_id], references: [id], onUpdate: NoAction)
+  payment    payment?
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model payment {
+  id       Int      @id @default(autoincrement())
+  order_id Int      @unique
+  amount   Decimal  @db.Decimal(10, 2)
+  date     DateTime @default(dbgenerated("CURRENT_DATE")) @db.Date
+  method   String   @db.VarChar(20)
+  status   String   @default("очікує") @db.VarChar(20)
+  orders   orders   @relation(fields: [order_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
