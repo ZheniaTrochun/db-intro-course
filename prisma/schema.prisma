@@ -88,6 +88,19 @@ model track_features {
   @@id([artist_id, track_id])
 }
 
+model track_reviews {
+  review_id  BigInt   @id @default(autoincrement())
+  track_id   BigInt
+  user_id    BigInt
+  rating     Int
+  comment    String?  @db.VarChar(500)
+  created_at DateTime @default(now()) @db.Timestamp(6)
+  tracks     tracks   @relation(fields: [track_id], references: [track_id], onDelete: Cascade, onUpdate: NoAction)
+  users      users    @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([track_id, user_id])
+}
+
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model tracks {
   track_id                    BigInt            @id @default(autoincrement())
@@ -99,6 +112,7 @@ model tracks {
   album_tracks                album_tracks?
   playlist_tracks             playlist_tracks[]
   track_features              track_features[]
+  track_reviews               track_reviews[]
   artists                     artists           @relation(fields: [track_artist_id], references: [artist_id], onDelete: Cascade, onUpdate: NoAction)
 
   @@unique([track_id, track_artist_id], map: "unique_track_artist_id")
@@ -106,12 +120,13 @@ model tracks {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model users {
-  user_id            BigInt      @id @default(autoincrement())
-  user_email         String      @unique @db.VarChar(100)
-  user_password_hash String      @db.VarChar(100)
-  registered_at      DateTime    @default(now()) @db.Timestamp(6)
+  user_id            BigInt          @id @default(autoincrement())
+  user_email         String          @unique @db.VarChar(100)
+  user_password_hash String          @db.VarChar(100)
+  registered_at      DateTime        @default(now()) @db.Timestamp(6)
   artists            artists?
-  playlists          playlists[]	
+  playlists          playlists[]
+  track_reviews      track_reviews[]
 }
 
 enum playlist_view_enum {
