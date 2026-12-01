@@ -55,3 +55,74 @@
 - 'rating', 'review_comment', 'created_at' залежать від пари '(ride_id, author_type)' повністю: оцінка та коментар належать конкретному відгуку конкретного автора до конкретної поїздки.
 - жоден із цих атрибутів не визначається самим 'ride_id' або самим 'author_type'.
 - первинним ключем обрано review_id, тому часткових залежностей бути не може. 
+
+## 5. Перевірка на 3NF
+Таблиця знаходиться в 3NF, якщо вона знаходиться в 2NF і жоден неключовий атрибут не залежить від іншого неключового атрибута, тобто немає транзитивних залежностей.
+Passenger, Driver, Car_class, Payment, Review вже задовольняють 3NF: у кожній з них усі детермінанти є ключами-кандидатами, а неключові атрибути залежать лише від ключа. Ride також формально у 3NF: 'price' фіксується в момент замовлення як знімок вартості, а 'driver_id' не визначає 'car_id', тому що один водій може їздити на багатьох машинах.
+*Порушення 3NF у таблиці Car*: car_id -> model, model -> make, де model і make це неключові атрибути.Тобто транзитивно car_id -> make.
+Аномалії: 
+*Надлишковість*: Toyota записана двічі (Corolla, Camry), Skoda так само.
+*Аномалія оновлення*: якщо в одному рядку написати 'Škoda', а в іншому 'Skoda', то по суті Octavia належить двом різним виробникам.
+*Аномалія вставки*: не можна зберегти модель, поки немає жодного авто цієї моделі.
+*Аномалія видалення*: якщо видалити останнє авто якоїсь моделі, інформація про існування цієї моделі зникне.
+
+### 1. Виділення Car_make і Car_model
+*Було*: Car(car_id PK, car_class_id FK, license_plate UK, make, model, color)
+*Стало*: Car_make (make_id PK, make_name UK)
+Car_model (model_id PK, make_id FK -> Car_make, model_name, UK(make_id, model_name))
+Car (car_id PK, car_class_id FK -> Car_class, model_id FK -> Car_model, license_plate UK, color)
+### 2. Усунення дублювання локацій
+*Було*: Ride(ride_id PK, ..., pickup_location, dropoff_location, ...)
+*Стало*: Location(location_id PK, address UK)
+Ride(ride_id PK, ..., pickup_location_id FK -> Location, dropoff_location_id FK -> Location, ...)
+Це не порушення 3NF, а просто усунення надлишковості, тому що однакова адреса до цього могла сто разів записуватись по новому, а зараз буде один запис в таблиці Location, на який буде FK.
+### Результат
+Тепер усі таблиці знаходяться в 3NF.
+
+## 6. Альтери і створення нових таблиць
+
+### все що пов'язано з Car
+create table Car_make (
+    make_id int generated always as identity primary key,
+    make_name varchar(50) unique not null
+);
+create table Car_model (
+    model_id int generated always as identity primary key,
+    model_name varchar(50) not null,
+    make_id int not null references Car_make(make_id),
+    unique(make_id, model_name)
+);
+insert into Car_make(make_name) select distinct make from Car;
+insert into Car_model(make_id, model_name) select distinct m.make_id, c.model from Car c join Car_make m on m.make_name = c.make;
+alter table Car add column model_id int references Car_model(model_id);
+update Car c set model_id = cm.model_id 
+from Car_model cm join Car_make mk on mk.make_id = cm.make_id
+where mk.make_name = c.make and cm.model_name = c.model;
+alter table Car alter column model_id set not null;
+alter table Car drop column make, drop column model;
+
+### все що пов'язано з Ride
+create table Location (
+    location_id int generated always as identity primary key,
+    address text unique not null
+);
+insert into Location(address) select pickup_location from Ride union select dropoff_location from Ride;
+alter table Ride add column pickup_location_id int references Location(location_id),
+add column dropoff_location_id int references Location(location_id);
+update Ride r set pickup_location_id = l.location_id from Location l
+where l.address = r.pickup_location;
+update Ride r set dropoff_location_id = l.location_id from Location l
+where l.address = r.dropoff_location;
+alter table Ride alter column pickup_location_id set not null,
+alter column dropoff_location_id set not null;
+alter table Ride drop column pickup_location, drop column dropoff_location;
+
+## нова ER-діаграма
+![нова діаграма](newDiagram.png)
+
+## 7. Що залишено свідомо
+Passenger.rating, Driver.rating — кеш середнього рейтингу з Review (швидке читання; оновлюється застосунком/тригером).
+Ride.price — знімок вартості на момент замовлення (тарифи в Car_class можуть змінюватися).
+Ride.status — кінцевий автомат, узгоджений із часовими мітками через CHECK.
+
+Подальша декомпозиція погіршила б продуктивність без користі для цілісності, тому схема зупиняється на 3NF.
