@@ -1,0 +1,1 @@
+ALTER TABLE "review" RENAME COLUMN "comment" TO "review_text";

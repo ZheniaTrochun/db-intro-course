@@ -1,0 +1,105 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model category {
+  category_id      Int                @id @default(autoincrement())
+  name             String             @unique @db.VarChar(100)
+  description      String?
+  product_category product_category[]
+}
+
+model costumer {
+  costumer_id    Int              @id(map: "customer_pkey") @default(autoincrement())
+  full_name      String           @db.VarChar(120)
+  email          String           @unique(map: "customer_email_key") @db.VarChar(255)
+  registered_at  DateTime         @default(now()) @db.Timestamptz(6)
+  costumer_order costumer_order[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model costumer_order {
+  order_id         Int          @id(map: "customer_order_pkey") @default(autoincrement())
+  costumer_id      Int
+  ordered_at       DateTime     @default(now()) @db.Timestamptz(6)
+  status           String       @default("new") @db.VarChar(20)
+  delivery_address String       @db.VarChar(255)
+  delivery_city    String       @db.VarChar(100)
+  costumer         costumer     @relation(fields: [costumer_id], references: [costumer_id], onDelete: NoAction, onUpdate: NoAction, map: "customer_order_customer_id_fkey")
+  order_item       order_item[]
+  payment          payment[]
+  shipment         shipment?
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model order_item {
+  order_id       Int
+  product_id     Int
+  quantity       Int
+  unit_price     Decimal        @db.Decimal(10, 2)
+  costumer_order costumer_order @relation(fields: [order_id], references: [order_id], onDelete: NoAction, onUpdate: NoAction)
+  product        product        @relation(fields: [product_id], references: [product_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([order_id, product_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model payment {
+  payment_id     Int            @id @default(autoincrement())
+  order_id       Int
+  amount         Decimal        @db.Decimal(10, 2)
+  method         String         @db.VarChar(30)
+  status         String         @db.VarChar(20)
+  paid_at        DateTime?      @db.Timestamptz(6)
+  costumer_order costumer_order @relation(fields: [order_id], references: [order_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model product {
+  product_id       Int                @id @default(autoincrement())
+  sku              String             @unique @db.VarChar(40)
+  name             String             @db.VarChar(180)
+  description      String?
+  current_price    Decimal            @db.Decimal(10, 2)
+  stock_quantity   Int                @default(0)
+  is_active        Boolean            @default(true)
+  order_item       order_item[]
+  product_category product_category[]
+  reviews          review[]
+  is_available     Boolean            @default(true)
+}
+
+model product_category {
+  product_id  Int
+  category_id Int
+  category    category @relation(fields: [category_id], references: [category_id], onDelete: NoAction, onUpdate: NoAction)
+  product     product  @relation(fields: [product_id], references: [product_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([product_id, category_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model shipment {
+  shipment_id     Int            @id @default(autoincrement())
+  order_id        Int            @unique
+  carrier         String         @db.VarChar(100)
+  tracking_number String?        @unique @db.VarChar(100)
+  status          String         @db.VarChar(20)
+  shipped_at      DateTime?      @db.Timestamptz(6)
+  delivered_at    DateTime?      @db.Timestamptz(6)
+  costumer_order  costumer_order @relation(fields: [order_id], references: [order_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model review {
+  review_id   Int     @id @default(autoincrement())
+  product_id  Int
+  rating      Int
+  review_text String?
+  product     product @relation(fields: [product_id], references: [product_id])
+}
