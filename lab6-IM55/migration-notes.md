@@ -183,3 +183,137 @@ ALTER TABLE "orders" RENAME COLUMN "date" TO "order_date";
 - виводить замовлення з полем `order_date` - дати збереглися після перейменування.
 
 Запуск: `node test-prisma.js`
+
+Адреси (is_active):
+[
+  {
+    id: 1,
+    city: 'Київ',
+    street: 'вул. Борщагівська 14',
+    is_active: true
+  },
+  {
+    id: 2,
+    city: 'Київ',
+    street: 'просп. Берестейський 25',
+    is_active: true
+  },
+  { id: 3, city: 'Нью-Йорк', street: 'вул. Зодчих 5', is_active: tru
+e },
+  {
+    id: 4,
+    city: 'Одеса',
+    street: 'вул. Дерибасівська 12',
+    is_active: true
+  },
+  { id: 5, city: 'Харків', street: 'вул. Соборна 3А', is_active: tru
+e },
+  {
+    id: 6,
+    city: 'Житомир',
+    street: 'просп. Перемоги 2',
+    is_active: true
+  }
+]
+Книги з відгуками:
+[
+  {
+    "id": 1,
+    "title": "Гаррі Поттер і філософський камінь",
+    "review": [
+      {
+        "rating": 5,
+        "comment": "Чудова книга",
+        "customer_id": 1
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "title": "Бійцівський клуб",
+    "review": []
+  },
+  {
+    "id": 3,
+    "title": "Воно",
+    "review": []
+  },
+  {
+    "id": 4,
+    "title": "Маруся Чурай",
+    "review": []
+  },
+  {
+    "id": 5,
+    "title": "Кобзар",
+    "review": []
+  },
+  {
+    "id": 6,
+    "title": "Вбивство у Східному експресі",
+    "review": []
+  },
+  {
+    "id": 7,
+    "title": "Переслідування Аделіни",
+    "review": []
+  }
+]
+Платежі (стовпця note немає):
+[
+  {
+    id: 1,
+    order_id: 1,
+    amount: 350,
+    date: 2025-09-02T00:00:00.000Z,
+    method: 'картка',
+    status: 'оплачено'
+  },
+  {
+    id: 2,
+    order_id: 2,
+    amount: 600,
+    date: 2025-09-16T00:00:00.000Z,
+    method: 'готівка',
+    status: 'оплачено'
+  },
+  {
+    id: 3,
+    order_id: 3,
+    amount: 200,
+    date: 2025-09-20T00:00:00.000Z,
+    method: 'картка',
+    status: 'очікує'
+  },
+  {
+    id: 4,
+    order_id: 4,
+    amount: 260,
+    date: 2025-10-01T00:00:00.000Z,
+    method: 'готівка',
+    status: 'очікує'
+  },
+  {
+    id: 5,
+    order_id: 5,
+    amount: 860,
+    date: 2025-10-03T00:00:00.000Z,
+    method: 'картка',
+    status: 'очікує'
+  }
+]
+Замовлення (order_date):
+[
+  { id: 1, order_date: 2025-09-01T00:00:00.000Z, status: 'отримано'
+},
+  {
+    id: 2,
+    order_date: 2025-09-15T00:00:00.000Z,
+    status: 'відправлено'
+  },
+  { id: 3, order_date: 2025-09-20T00:00:00.000Z, status: 'збирається
+' },
+  { id: 4, order_date: 2025-10-01T00:00:00.000Z, status: 'нове' },
+  { id: 5, order_date: 2025-10-03T00:00:00.000Z, status: 'скасовано'
+ }
+]
