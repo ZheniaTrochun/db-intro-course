@@ -19,9 +19,11 @@ inner join student_group_assignment sga using (student_id)
 inner join enrolment e using (student_id)
 group by s.student_id, full_name, sga.group_id ),
   
-group_avg as ( select group_id, avg(avg_grade) as avg_grade
-from student_avg
-group by group_id )
+group_avg as (
+select sga.group_id, avg(e.grade) as avg_grade
+from student_group_assignment sga
+inner join enrolment e using (student_id)
+group by sga.group_id )
   
 select sa.student_id, sa.full_name, sg.group_name, round(sa.avg_grade, 2) as avg_student_grade, round(ga.avg_grade, 2) as avg_group_grade
 from student_avg sa
