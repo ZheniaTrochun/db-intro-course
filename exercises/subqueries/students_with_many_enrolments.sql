@@ -21,4 +21,4 @@ select sc.student_id, sc.full_name, sc.course_number,
     round((select avg(course_number) from student_courses), 2) as avg_number
 from student_courses sc
 where sc.course_number > (select avg(course_number) from student_courses)
-order by sc.course_number desc, sc.first_name asc, sc.last_name asc, sc.student_id asc;
+order by sc.course_number desc, sc.full_name asc, sc.student_id asc;
