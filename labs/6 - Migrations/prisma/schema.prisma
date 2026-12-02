@@ -91,6 +91,7 @@ model products {
   name           String        @db.VarChar(150)
   price          Decimal       @db.Decimal(10, 2)
   stock_quantity Int           @default(0)
+  is_available   Boolean       @default(true)
   order_items    order_items[]
   categories     categories    @relation(fields: [category_id], references: [category_id], onUpdate: NoAction)
   reviews        reviews[]
