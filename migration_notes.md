@@ -151,7 +151,47 @@ ALTER TABLE "artists" DROP COLUMN "artist_bio";
 Оскільки в поточній базі даних не було записів у `artist_bio` (`NULL`) то Prisma не видав попередження про втрату даних.
 
 ## Перевірка через Prisma Client
-Скрипт `verify.ts`:
+Додано скрипт `verify.ts`. Його результат:
+```bash
+=== tracks + track_reviews + explicit ===
+[
+  {
+    "track_name": "Verify Track",
+    "explicit": true,
+    "track_reviews": [
+      {
+        "review_id": "1",
+        "track_id": "12",
+        "user_id": "4",
+        "rating": 5,
+        "comment": "Great!",
+        "created_at": "2026-12-02T12:01:34.192Z"
+      }
+    ]
+  }
+]
+
+=== artists (без artist_bio) ===
+[
+  {
+    "artist_id": "1",
+    "artist_user_id": "1",
+    "artist_name": "Eminem"
+  },
+  {
+    "artist_id": "2",
+    "artist_user_id": "2",
+    "artist_name": "Rihanna"
+  },
+  {
+    "artist_id": "8",
+    "artist_user_id": "3",
+    "artist_name": "Artist Without Tracks"
+  }
+]
+
+CHECK спрацював, рейтинг 6 відхилено (очікувана помилка).
+```
 
 Підтверджено: вставка в `track_reviews`, читання через `include`, нове поле `explicit` у `tracks`, відсутність `artist_bio` в `artists`.
 Остаточний стан: `npx prisma migrate status` → `4 migrations found`, `Database schema is up to date!`
