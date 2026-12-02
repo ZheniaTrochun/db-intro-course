@@ -1,0 +1,96 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model author {
+  author_id   Int           @id @default(autoincrement())
+  author_name String        @db.VarChar(150)
+  book_author book_author[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model book {
+  book_id          Int           @id @default(autoincrement())
+  title            String        @db.VarChar(255)
+  isbn             String        @unique @db.VarChar(20)
+  publication_year Int
+  category_id      Int
+  category         category      @relation(fields: [category_id], references: [category_id], onUpdate: NoAction)
+  book_author      book_author[]
+  bookcopy         bookcopy[]
+  reviews Review[]
+}
+
+model book_author {
+  book_id   Int
+  author_id Int
+  author    author @relation(fields: [author_id], references: [author_id], onDelete: Cascade, onUpdate: NoAction)
+  book      book   @relation(fields: [book_id], references: [book_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([book_id, author_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model bookcopy {
+  copy_id Int    @id @default(autoincrement())
+  book_id Int
+  status  String @default("available") @db.VarChar(20)
+  book    book   @relation(fields: [book_id], references: [book_id], onDelete: Cascade, onUpdate: NoAction)
+  loan    loan[]
+}
+
+model category {
+  category_id   Int    @id @default(autoincrement())
+  category_name String @unique @db.VarChar(100)
+  book          book[]
+}
+
+model copystatus {
+  status_id   Int    @id @default(autoincrement())
+  status_name String @unique @db.VarChar(30)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model loan {
+  loan_id     Int       @id @default(autoincrement())
+  reader_id   Int
+  copy_id     Int
+  issue_date  DateTime  @default(dbgenerated("CURRENT_DATE")) @db.Date
+  due_date    DateTime  @db.Date
+  return_date DateTime? @db.Date
+  bookcopy    bookcopy  @relation(fields: [copy_id], references: [copy_id], onUpdate: NoAction)
+  reader      reader    @relation(fields: [reader_id], references: [reader_id], onUpdate: NoAction)
+}
+
+model publisher {
+  publisher_id      Int    @id @default(autoincrement())
+  publisher_name    String @unique @db.VarChar(150)
+  publisher_country String @db.VarChar(100)
+}
+
+model reader {
+  reader_id Int    @id @default(autoincrement())
+  full_name String @db.VarChar(150)
+  email     String @unique @db.VarChar(150)
+  phone     String @unique @db.VarChar(20)
+  loan      loan[]
+  reviews Review[]
+  is_active Boolean @default(true)
+}
+
+model Review {
+  review_id  Int      @id @default(autoincrement())
+  rating     Int
+  comment    String?
+  created_at DateTime @default(now()) @db.Date
+  book_id    Int
+  reader_id  Int
+
+  book       book     @relation(fields: [book_id], references: [book_id], onDelete: Cascade)
+  reader     reader   @relation(fields: [reader_id], references: [reader_id], onDelete: Cascade)
+}
