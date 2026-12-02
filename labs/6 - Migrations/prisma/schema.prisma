@@ -10,7 +10,6 @@ datasource db {
 model categories {
   category_id Int        @id @default(autoincrement())
   name        String     @unique @db.VarChar(100)
-  description String?
   products    products[]
 }
 
