@@ -1,0 +1,56 @@
+-- ЛР2, частина 2: Trainer, GroupClass, Booking. Запускати другим.
+
+DROP TABLE IF EXISTS Booking CASCADE;
+DROP TABLE IF EXISTS GroupClass CASCADE;
+DROP TABLE IF EXISTS Trainer CASCADE;
+
+CREATE TABLE Trainer (
+    trainer_id     SERIAL PRIMARY KEY,
+    club_id        INTEGER NOT NULL REFERENCES Club(club_id),
+    first_name     VARCHAR(50) NOT NULL,
+    last_name      VARCHAR(50) NOT NULL,
+    specialization VARCHAR(50) NOT NULL,
+    phone          VARCHAR(20) NOT NULL UNIQUE
+);
+
+CREATE TABLE GroupClass (
+    class_id         SERIAL PRIMARY KEY,
+    club_id          INTEGER NOT NULL REFERENCES Club(club_id),
+    trainer_id       INTEGER NOT NULL REFERENCES Trainer(trainer_id),
+    name             VARCHAR(50) NOT NULL,
+    start_time       TIMESTAMP NOT NULL,
+    duration_minutes SMALLINT NOT NULL CHECK (duration_minutes > 0),
+    max_participants SMALLINT NOT NULL CHECK (max_participants > 0)
+);
+
+
+CREATE TABLE Booking (
+    booking_id SERIAL PRIMARY KEY,
+    client_id  INTEGER NOT NULL REFERENCES Client(client_id),
+    class_id   INTEGER NOT NULL REFERENCES GroupClass(class_id),
+    booked_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    status     VARCHAR(10) NOT NULL CHECK (status IN ('booked', 'attended', 'cancelled')),
+    UNIQUE (client_id, class_id)
+);
+
+INSERT INTO Trainer (club_id, first_name, last_name, specialization, phone) VALUES
+    (1, 'Анна',  'Мельник',   'yoga',     '+380501234567'),
+    (1, 'Олег',  'Кравченко', 'crossfit', '+380671234567'),
+    (2, 'Софія', 'Литвин',    'pilates',  '+380931234567');
+
+INSERT INTO GroupClass (club_id, trainer_id, name, start_time, duration_minutes, max_participants) VALUES
+    (1, 1, 'Йога для початківців', '2026-12-08 09:00', 60, 15),
+    (1, 2, 'Кросфіт',              '2026-12-08 18:00', 45, 10),
+    (2, 3, 'Пілатес',              '2026-12-09 10:00', 50, 12),
+    (1, 1, 'Вечірня йога',         '2026-12-09 19:00', 60, 15);
+
+INSERT INTO Booking (client_id, class_id, status) VALUES
+    (1, 1, 'attended'),
+    (2, 2, 'booked'),
+    (3, 1, 'booked'),
+    (3, 3, 'cancelled'),
+    (4, 2, 'booked');
+
+SELECT * FROM Trainer;
+SELECT * FROM GroupClass;
+SELECT * FROM Booking;
