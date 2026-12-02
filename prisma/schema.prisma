@@ -46,7 +46,6 @@ model artists {
   artist_id            BigInt                 @id @default(autoincrement())
   artist_user_id       BigInt                 @unique
   artist_name          String                 @db.VarChar(100)
-  artist_bio           String?                @db.VarChar(500)
   albums               albums[]
   artist_monthly_stats artist_monthly_stats[]
   users                users                  @relation(fields: [artist_user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
@@ -109,6 +108,7 @@ model tracks {
   track_duration_milliseconds Int
   track_audio_url             String            @unique @db.VarChar(100)
   released_at                 DateTime          @default(now()) @db.Timestamp(6)
+  explicit                    Boolean           @default(false)
   album_tracks                album_tracks?
   playlist_tracks             playlist_tracks[]
   track_features              track_features[]
