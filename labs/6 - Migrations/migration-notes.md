@@ -81,7 +81,7 @@ model reviews {
 }
 ```
 
-**Згенерований SQL (`migration.sql`):**
+**Згенерований SQL (`prisma/migrations/20261202151625_add_reviews_table/migration.sql`):**
 ```sql
 -- CreateTable
 CREATE TABLE "reviews" (
@@ -136,7 +136,7 @@ model products {
 }
 ```
 
-**Згенерований SQL (`migration.sql`):**
+**Згенерований SQL (`prisma/migrations/20261202152149_add_is_available_to_products/migration.sql`):**
 ```sql
 -- AlterTable
 ALTER TABLE "products" ADD COLUMN     "is_available" BOOLEAN NOT NULL DEFAULT true;
@@ -166,7 +166,7 @@ model categories {
 }
 ```
 
-**Згенерований SQL (`migration.sql`):**
+**Згенерований SQL (`prisma/migrations/20261202152349_drop_category_description/migration.sql`):**
 ```sql
 -- AlterTable
 ALTER TABLE "categories" DROP COLUMN "description";
@@ -174,11 +174,51 @@ ALTER TABLE "categories" DROP COLUMN "description";
 
 ---
 
-## 3. Перевірка міграцій через Prisma Client
+## 3. Звірка назв таблиць, полів і запитів
 
-Для перевірки працездатності оновленої схеми створено скрипт `test-migrations.js`, який виконує вставку запису до нової таблиці `reviews`, вибірку товару разом із полем `is_available` та пов'язаними відгуками, а також перевірку структури таблиці `categories`.
+Усі назви моделей, стовпців та методів у звіті узгоджені з файлами `prisma/schema.prisma`, SQL-міграціями у `prisma/migrations/` та перевірочним скриптом `test-migrations.js`:
 
-**Код тестового скрипту (`test-migrations.js`):**
+| Об'єкт / операція | Назва таблиці (БД та `schema.prisma`) | Поля таблиці | Метод у `test-migrations.js` |
+| :--- | :--- | :--- | :--- |
+| **Нова таблиця відгуків** | `reviews` | `review_id`, `product_id`, `customer_id`, `rating`, `comment`, `created_at` | `prisma.reviews.create(...)` |
+| **Оновлена таблиця товарів** | `products` | `product_id`, `category_id`, `name`, `price`, `stock_quantity`, **`is_available`** | `prisma.products.findFirst()`, `prisma.products.findUnique(...)` |
+| **Оновлена таблиця категорій** | `categories` | `category_id`, `name` *(стовпець `description` видалено)* | `prisma.categories.findMany()` |
+| **Таблиця клієнтів (FK)** | `customers` | `customer_id`, `last_name`, `first_name`, `middle_name`, `email`, `phone`, `created_at` | `prisma.customers.findFirst()` |
+
+---
+
+## 4. Порядок запуску файлів та перевірки
+
+Для відтворення та перевірки міграцій у директорії `labs/6 - Migrations/` файли та команди запускаються у такій послідовності:
+
+1. **`package.json` та `package-lock.json`** — встановлення пакетів `prisma` і `@prisma/client`:
+   ```bash
+   npm install
+   ```
+2. **`.env`** — налаштування рядка підключення до PostgreSQL:
+   ```env
+   DATABASE_URL="postgresql://postgres:PASSWORD@localhost:5432/postgres?schema=public"
+   ```
+3. **`prisma/schema.prisma` та `prisma/migrations/*/migration.sql`** — застосування всіх міграцій до бази даних та генерація Prisma Client:
+   ```bash
+   npx prisma migrate deploy
+   npx prisma generate
+   ```
+4. **`test-migrations.js`** — виконання вставки у `reviews` та перевірочних вибірок із `products` і `categories`:
+   ```bash
+   node test-migrations.js
+   ```
+5. **Prisma Studio (опціонально для візуального перегляду таблиць):**
+   ```bash
+   npx prisma studio
+   ```
+
+---
+
+## 5. Результати перевірки через Prisma Client та Prisma Studio
+
+### 5.1. Виконання скрипту `test-migrations.js`
+
 ```javascript
 const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
@@ -228,7 +268,7 @@ main()
   });
 ```
 
-**Результат виконання `node test-migrations.js`:**
+**Вивід терміналу після `node test-migrations.js`:**
 ```text
 1. Створений відгук: {
   review_id: 1,
@@ -263,8 +303,19 @@ main()
 ]
 ```
 
+### 5.2. Візуальна перевірка таблиць у Prisma Studio
+
+1. **Нова таблиця `reviews` із доданим тестовим відгуком:**
+   ![Таблиця reviews у Prisma Studio](./studio-1-reviews.png)
+
+2. **Оновлена таблиця `products` із новим стовпцем `is_available = true`:**
+   ![Таблиця products у Prisma Studio](./studio-2-products.png)
+
+3. **Оновлена таблиця `categories` після видалення стовпця `description`:**
+   ![Таблиця categories у Prisma Studio](./studio-3-categories.png)
+
 ---
 
-## 4. Висновки
+## 6. Висновки
 
-У ході виконання лабораторної роботи №6 я налаштував версіонування схеми бази даних PostgreSQL за допомогою **Prisma ORM**, виконав baseline-фіксацію існуючої структури з ЛР №5 та провів три ізольовані міграції: створення таблиці `reviews`, додавання поля `is_available` у `products` та видалення стовпця `description` із `categories`. Усі міграції успішно зафіксовані в системній таблиці `_prisma_migrations` та підтверджені запитами через типізований клієнт `@prisma/client` без втрати основних даних.
+У ході виконання лабораторної роботи №6 я налаштував версіонування схеми бази даних PostgreSQL за допомогою **Prisma ORM**, виконав baseline-фіксацію існуючої структури з ЛР №5 та провів три ізольовані міграції: створення таблиці `reviews`, додавання поля `is_available` у `products` та видалення стовпця `description` із `categories`. Усі міграції успішно зафіксовані в системній таблиці `_prisma_migrations` та підтверджені як програмно через `@prisma/client`, так і візуально у **Prisma Studio** без втрати основних даних.
