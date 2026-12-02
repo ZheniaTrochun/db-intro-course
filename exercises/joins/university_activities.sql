@@ -23,7 +23,7 @@ join course c on c.course_id = e.course_id
 where c.course_status = 'active'
 union all
 select
-    p.first_name ||''|| p.last_name as full_name,
+    p.first_name || ' ' || p.last_name as full_name,
     c.course_name,
     'викладання курсу' as activity_type
 from course_teacher ct
