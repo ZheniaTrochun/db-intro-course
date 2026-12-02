@@ -19,9 +19,11 @@
   },
   "homepage": "https://github.com/Na3aR5/db-intro-course#readme",
   "devDependencies": {
-    "prisma": "^6.19.3"
+    "prisma": "^6.19.3",
+    "tsx": "^4.23.15"
   },
   "dependencies": {
+    "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^6.19.3"
   }
 }
