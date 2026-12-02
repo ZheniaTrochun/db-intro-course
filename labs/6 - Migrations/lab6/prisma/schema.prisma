@@ -1,6 +1,5 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
@@ -78,12 +77,13 @@ model payment_data {
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model product {
   product_id     Int             @id @default(autoincrement())
+  sku            String?         @unique @db.VarChar(64)
   name           String          @db.VarChar(255)
-  description    String?
   price          Decimal         @db.Decimal(12, 2)
   stock_quantity Int             @default(0)
   deleted_at     DateTime?       @db.Timestamp(6)
   order_product  order_product[]
+  review         review[]
 }
 
 enum card_type_enum {
@@ -104,4 +104,13 @@ enum shipping_method_enum {
   UKRPOSHTA   @map("Укрпошта")
   PICKUP      @map("Самовивіз")
   COURIER     @map("Кур'єр")
+}
+
+model review {
+  review_id  Int      @id @default(autoincrement())
+  rating     Int
+  comment    String?
+  created_at DateTime @default(now()) @db.Timestamp(6)
+  product_id Int
+  product    product  @relation(fields: [product_id], references: [product_id], onDelete: Cascade)
 }
