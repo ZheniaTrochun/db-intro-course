@@ -1,0 +1,135 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model album_tracks {
+  track_id  BigInt @unique(map: "at_most_one_album_track")
+  album_id  BigInt
+  artist_id BigInt
+  albums    albums @relation(fields: [album_id, artist_id], references: [album_id, album_artist_id], onDelete: NoAction, onUpdate: NoAction)
+  tracks    tracks @relation(fields: [track_id, artist_id], references: [track_id, track_artist_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([track_id, album_id])
+  @@unique([track_id, artist_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model albums {
+  album_id        BigInt         @id @default(autoincrement())
+  album_artist_id BigInt
+  album_name      String         @db.VarChar(100)
+  released_at     DateTime       @default(now()) @db.Timestamp(6)
+  album_tracks    album_tracks[]
+  artists         artists        @relation(fields: [album_artist_id], references: [artist_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([album_id, album_artist_id], map: "unique_album_artist_id")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model artist_monthly_stats {
+  stats_artist_id  BigInt
+  stats_month      DateTime @db.Date
+  stats_play_count Int
+  artists          artists  @relation(fields: [stats_artist_id], references: [artist_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([stats_artist_id, stats_month])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model artists {
+  artist_id            BigInt                 @id @default(autoincrement())
+  artist_user_id       BigInt                 @unique
+  artist_name          String                 @db.VarChar(100)
+  albums               albums[]
+  artist_monthly_stats artist_monthly_stats[]
+  users                users                  @relation(fields: [artist_user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
+  track_features       track_features[]
+  tracks               tracks[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model playlist_tracks {
+  playlist_id    BigInt
+  track_id       BigInt
+  track_position Int
+  added_at       DateTime  @default(now()) @db.Timestamp(6)
+  playlists      playlists @relation(fields: [playlist_id], references: [playlist_id], onDelete: Cascade, onUpdate: NoAction)
+  tracks         tracks    @relation(fields: [track_id], references: [track_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([playlist_id, track_id])
+  @@unique([playlist_id, track_position], map: "unique_track_position")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model playlists {
+  playlist_id      BigInt             @id @default(autoincrement())
+  playlist_user_id BigInt
+  playlist_name    String             @default("New Playlist") @db.VarChar(100)
+  playlist_view    playlist_view_enum @default(private)
+  created_at       DateTime           @default(now()) @db.Timestamp(6)
+  playlist_tracks  playlist_tracks[]
+  users            users              @relation(fields: [playlist_user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model track_features {
+  artist_id BigInt
+  track_id  BigInt
+  artists   artists @relation(fields: [artist_id], references: [artist_id], onDelete: Cascade, onUpdate: NoAction)
+  tracks    tracks  @relation(fields: [track_id], references: [track_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([artist_id, track_id])
+}
+
+model track_reviews {
+  review_id  BigInt   @id @default(autoincrement())
+  track_id   BigInt
+  user_id    BigInt
+  rating     Int
+  comment    String?  @db.VarChar(500)
+  created_at DateTime @default(now()) @db.Timestamp(6)
+  tracks     tracks   @relation(fields: [track_id], references: [track_id], onDelete: Cascade, onUpdate: NoAction)
+  users      users    @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([track_id, user_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model tracks {
+  track_id                    BigInt            @id @default(autoincrement())
+  track_artist_id             BigInt
+  track_name                  String            @db.VarChar(100)
+  track_duration_milliseconds Int
+  track_audio_url             String            @unique @db.VarChar(100)
+  released_at                 DateTime          @default(now()) @db.Timestamp(6)
+  explicit                    Boolean           @default(false)
+  album_tracks                album_tracks?
+  playlist_tracks             playlist_tracks[]
+  track_features              track_features[]
+  track_reviews               track_reviews[]
+  artists                     artists           @relation(fields: [track_artist_id], references: [artist_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([track_id, track_artist_id], map: "unique_track_artist_id")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model users {
+  user_id            BigInt          @id @default(autoincrement())
+  user_email         String          @unique @db.VarChar(100)
+  user_password_hash String          @db.VarChar(100)
+  registered_at      DateTime        @default(now()) @db.Timestamp(6)
+  artists            artists?
+  playlists          playlists[]
+  track_reviews      track_reviews[]
+}
+
+enum playlist_view_enum {
+  private
+  public
+}

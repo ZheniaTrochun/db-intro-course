@@ -1,0 +1,164 @@
+-- CreateSchema
+CREATE SCHEMA IF NOT EXISTS "public";
+
+-- CreateEnum
+CREATE TYPE "playlist_view_enum" AS ENUM ('private', 'public');
+
+-- CreateTable
+CREATE TABLE "album_tracks" (
+    "track_id" BIGINT NOT NULL,
+    "album_id" BIGINT NOT NULL,
+    "artist_id" BIGINT NOT NULL,
+
+    CONSTRAINT "album_tracks_pkey" PRIMARY KEY ("track_id","album_id")
+);
+
+-- CreateTable
+CREATE TABLE "albums" (
+    "album_id" BIGSERIAL NOT NULL,
+    "album_artist_id" BIGINT NOT NULL,
+    "album_name" VARCHAR(100) NOT NULL,
+    "released_at" TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "albums_pkey" PRIMARY KEY ("album_id")
+);
+
+-- CreateTable
+CREATE TABLE "artist_monthly_stats" (
+    "stats_artist_id" BIGINT NOT NULL,
+    "stats_month" DATE NOT NULL,
+    "stats_play_count" INTEGER NOT NULL,
+
+    CONSTRAINT "artist_monthly_stats_pkey" PRIMARY KEY ("stats_artist_id","stats_month")
+);
+
+-- CreateTable
+CREATE TABLE "artists" (
+    "artist_id" BIGSERIAL NOT NULL,
+    "artist_user_id" BIGINT NOT NULL,
+    "artist_name" VARCHAR(100) NOT NULL,
+    "artist_bio" VARCHAR(500),
+
+    CONSTRAINT "artists_pkey" PRIMARY KEY ("artist_id")
+);
+
+-- CreateTable
+CREATE TABLE "playlist_tracks" (
+    "playlist_id" BIGINT NOT NULL,
+    "track_id" BIGINT NOT NULL,
+    "track_position" INTEGER NOT NULL,
+    "added_at" TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "playlist_tracks_pkey" PRIMARY KEY ("playlist_id","track_id")
+);
+
+-- CreateTable
+CREATE TABLE "playlists" (
+    "playlist_id" BIGSERIAL NOT NULL,
+    "playlist_user_id" BIGINT NOT NULL,
+    "playlist_name" VARCHAR(100) NOT NULL DEFAULT 'New Playlist',
+    "playlist_view" "playlist_view_enum" NOT NULL DEFAULT 'private',
+    "created_at" TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "playlists_pkey" PRIMARY KEY ("playlist_id")
+);
+
+-- CreateTable
+CREATE TABLE "track_features" (
+    "artist_id" BIGINT NOT NULL,
+    "track_id" BIGINT NOT NULL,
+
+    CONSTRAINT "track_features_pkey" PRIMARY KEY ("artist_id","track_id")
+);
+
+-- CreateTable
+CREATE TABLE "tracks" (
+    "track_id" BIGSERIAL NOT NULL,
+    "track_artist_id" BIGINT NOT NULL,
+    "track_name" VARCHAR(100) NOT NULL,
+    "track_duration_milliseconds" INTEGER NOT NULL,
+    "track_audio_url" VARCHAR(100) NOT NULL,
+    "released_at" TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "tracks_pkey" PRIMARY KEY ("track_id")
+);
+
+-- CreateTable
+CREATE TABLE "users" (
+    "user_id" BIGSERIAL NOT NULL,
+    "user_email" VARCHAR(100) NOT NULL,
+    "user_password_hash" VARCHAR(100) NOT NULL,
+    "registered_at" TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "users_pkey" PRIMARY KEY ("user_id")
+);
+
+-- CreateIndex
+CREATE UNIQUE INDEX "at_most_one_album_track" ON "album_tracks"("track_id");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "album_tracks_track_id_artist_id_key" ON "album_tracks"("track_id", "artist_id");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "unique_album_artist_id" ON "albums"("album_id", "album_artist_id");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "artists_artist_user_id_key" ON "artists"("artist_user_id");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "tracks_track_audio_url_key" ON "tracks"("track_audio_url");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "unique_track_artist_id" ON "tracks"("track_id", "track_artist_id");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "users_user_email_key" ON "users"("user_email");
+
+ALTER TABLE "playlist_tracks" ADD CONSTRAINT "unique_track_position" UNIQUE ("playlist_id", "track_position") DEFERRABLE INITIALLY DEFERRED;
+
+-- AddForeignKey
+ALTER TABLE "album_tracks" ADD CONSTRAINT "album_tracks_album_id_artist_id_fkey" FOREIGN KEY ("album_id", "artist_id") REFERENCES "albums"("album_id", "album_artist_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE "album_tracks" ADD CONSTRAINT "album_tracks_track_id_artist_id_fkey" FOREIGN KEY ("track_id", "artist_id") REFERENCES "tracks"("track_id", "track_artist_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE "albums" ADD CONSTRAINT "albums_album_artist_id_fkey" FOREIGN KEY ("album_artist_id") REFERENCES "artists"("artist_id") ON DELETE CASCADE ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE "artist_monthly_stats" ADD CONSTRAINT "artist_monthly_stats_stats_artist_id_fkey" FOREIGN KEY ("stats_artist_id") REFERENCES "artists"("artist_id") ON DELETE CASCADE ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE "artists" ADD CONSTRAINT "artists_artist_user_id_fkey" FOREIGN KEY ("artist_user_id") REFERENCES "users"("user_id") ON DELETE CASCADE ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE "playlist_tracks" ADD CONSTRAINT "playlist_tracks_playlist_id_fkey" FOREIGN KEY ("playlist_id") REFERENCES "playlists"("playlist_id") ON DELETE CASCADE ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE "playlist_tracks" ADD CONSTRAINT "playlist_tracks_track_id_fkey" FOREIGN KEY ("track_id") REFERENCES "tracks"("track_id") ON DELETE CASCADE ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE "playlists" ADD CONSTRAINT "playlists_playlist_user_id_fkey" FOREIGN KEY ("playlist_user_id") REFERENCES "users"("user_id") ON DELETE CASCADE ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE "track_features" ADD CONSTRAINT "track_features_artist_id_fkey" FOREIGN KEY ("artist_id") REFERENCES "artists"("artist_id") ON DELETE CASCADE ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE "track_features" ADD CONSTRAINT "track_features_track_id_fkey" FOREIGN KEY ("track_id") REFERENCES "tracks"("track_id") ON DELETE CASCADE ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE "tracks" ADD CONSTRAINT "tracks_track_artist_id_fkey" FOREIGN KEY ("track_artist_id") REFERENCES "artists"("artist_id") ON DELETE CASCADE ON UPDATE NO ACTION;
+
+ALTER TABLE "albums" ADD CONSTRAINT "album_name_not_empty" CHECK (btrim("album_name") <> '');
+
+ALTER TABLE "artist_monthly_stats" ADD CONSTRAINT "stats_count_not_negative" CHECK ("stats_play_count" >= 0);
+ALTER TABLE "artist_monthly_stats" ADD CONSTRAINT "is_valid_stats_month" CHECK (EXTRACT(DAY FROM stats_month) = 1);
+
+ALTER TABLE "artists" ADD CONSTRAINT "artist_name_not_empty" CHECK (btrim(artist_name) <> '');
+
+ALTER TABLE "playlist_tracks" ADD CONSTRAINT "track_position_is_positive" CHECK (track_position >= 1);
+
+ALTER TABLE "playlists" ADD CONSTRAINT "playlist_name_not_empty" CHECK (btrim(playlist_name) <> '');
+
+ALTER TABLE "tracks" ADD CONSTRAINT "track_name_not_empty" CHECK (btrim(track_name) <> '');
+ALTER TABLE "tracks" ADD CONSTRAINT "track_duration_check" CHECK (track_duration_milliseconds >= 1 AND track_duration_milliseconds <= 900000);
