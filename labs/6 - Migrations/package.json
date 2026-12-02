@@ -1,0 +1,16 @@
+{
+  "name": "library_db",
+  "version": "1.0.0",
+  "description": "test migration",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "Kozoroh, Hlazkova",
+  "license": "ISC",
+  "devDependencies": {
+    "@prisma/client": "^5.22.0",
+    "prisma": "^5.22.0"
+  }
+}
