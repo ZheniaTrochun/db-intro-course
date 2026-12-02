@@ -53,6 +53,7 @@ model new_property {
   apartment_number    String?               @db.VarChar(15)
   new_application     new_application[]
   new_lease_agreement new_lease_agreement[]
+  property_review     property_review[]
   city                city                  @relation(fields: [city_id], references: [city_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_property_city")
   new_property_owner  new_property_owner    @relation(fields: [owner_id], references: [owner_id], onDelete: NoAction, onUpdate: NoAction, map: "property_owner_id_fkey")
 
@@ -92,6 +93,21 @@ model new_tenant {
   middle_name         String                @db.VarChar(40)
   new_application     new_application[]
   new_lease_agreement new_lease_agreement[]
+  property_review     property_review[]
 
   @@unique([last_name, first_name, middle_name], map: "uq_tenant_fio")
+}
+
+model property_review {
+  review_id    Int          @id(map: "property_review_pkey") @default(autoincrement())
+  property_id  Int
+  tenant_id    Int?
+  rating       Int
+  comment      String?      @db.Text
+  created_at   DateTime     @default(now()) @db.Timestamp(6)
+  new_property new_property @relation(fields: [property_id], references: [property_id], onDelete: NoAction, onUpdate: NoAction, map: "property_review_property_id_fkey")
+  new_tenant   new_tenant?  @relation(fields: [tenant_id], references: [tenant_id], onDelete: NoAction, onUpdate: NoAction, map: "property_review_tenant_id_fkey")
+
+  @@index([property_id], map: "idx_property_review_property_id")
+  @@index([tenant_id], map: "idx_property_review_tenant_id")
 }
