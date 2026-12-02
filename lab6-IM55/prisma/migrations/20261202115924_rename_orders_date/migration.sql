@@ -1,0 +1,1 @@
+ALTER TABLE "orders" RENAME COLUMN "date" TO "order_date";

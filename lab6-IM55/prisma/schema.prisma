@@ -80,7 +80,7 @@ model order_item {
 model orders {
   id         Int          @id @default(autoincrement())
   address_id Int
-  date       DateTime     @default(dbgenerated("CURRENT_DATE")) @db.Date
+  order_date DateTime     @default(dbgenerated("CURRENT_DATE")) @db.Date
   status     String       @default("нове") @db.VarChar(20)
   order_item order_item[]
   address    address      @relation(fields: [address_id], references: [id], onUpdate: NoAction)

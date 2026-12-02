@@ -130,3 +130,44 @@ ALTER TABLE "payment" ADD COLUMN "note" VARCHAR(100);
 ```sql
 ALTER TABLE "payment" DROP COLUMN "note";
 ```
+## Міграція 5: 20261202115924_rename_orders_date (Лобода Аліна)
+
+Я перейменувала стовпець `date` у таблиці `orders` на `order_date`. Назва `date` занадто загальна, а `order_date` одразу показує, що це дата замовлення.
+
+**До:**
+
+```prisma
+date       DateTime     @default(dbgenerated("CURRENT_DATE")) @db.Date
+```
+
+**Після:**
+
+```prisma
+order_date DateTime     @default(dbgenerated("CURRENT_DATE")) @db.Date
+```
+
+Prisma не розпізнає перейменування: вона бачить, що поле `date` зникло, а `order_date` з'явилося, тому генерує видалення і додавання стовпця. При створенні міграції вона попередила: `You are about to drop the column date on the orders table, which still contains 5 non-null values`.
+
+**SQL, який згенерувала Prisma** (дати всіх замовлень було б втрачено):
+
+```sql
+/*
+  Warnings:
+
+  - You are about to drop the column `date` on the `orders` table.
+
+*/
+-- AlterTable
+ALTER TABLE "orders" DROP COLUMN "date",
+ADD COLUMN     "order_date" DATE NOT NULL DEFAULT CURRENT_DATE;
+```
+
+Тому я створила міграцію з `npx prisma migrate dev --name rename_orders_date --create-only`, замінила SQL вручну і застосувала через `npx prisma migrate dev`.
+
+**SQL міграції після виправлення:**
+
+```sql
+ALTER TABLE "orders" RENAME COLUMN "date" TO "order_date";
+```
+
+**Перевірка:** після міграції всі 5 замовлень мають свої початкові дати (2025-09-01 … 2025-10-03), тобто дані збереглися.
