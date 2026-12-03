@@ -1,0 +1,132 @@
+erDiagram
+    stations {
+        uuid station_id PK
+        varchar station_name
+        varchar city
+    }
+    users {
+        uuid user_id PK
+        varchar user_name
+        varchar hashed_password
+        varchar email
+        user_role user_role
+    }
+    passengers {
+        uuid passenger_id PK
+        uuid user_id FK
+        varchar passenger_lastname
+        varchar passenger_name
+    }
+    carriage_type_list {
+        uuid carriage_type_id PK
+        carriage_type carriage_type
+        int carriage_type_price_multiplier
+    }
+    routes {
+        uuid route_id PK
+        varchar route_name
+        int base_segment_price
+        varchar route_number
+        route_status route_status
+        train_type train_type
+    }
+    route_days {
+        uuid route_id PK,FK
+        day_of_week day_of_week PK
+    }
+    carriages {
+        uuid carriage_id PK
+        uuid carriage_type_id FK
+        uuid route_id FK
+        int carriage_number
+    }
+    seat_templates_list {
+        uuid seat_id PK
+        uuid carriage_type_id FK
+        int seat_number
+        boolean is_side
+        tier_type tier_type
+    }
+    trips {
+        uuid trip_id PK
+        uuid route_id FK
+        timestamptz departure_time
+        trip_status trip_status
+        int delay_minutes
+    }
+    stops {
+        uuid stop_id PK
+        uuid route_id FK
+        uuid station_id FK
+        int arrival_offset_minutes
+        int departure_offset_minutes
+        int stop_order
+    }
+    orders {
+        uuid order_id PK
+        uuid user_id FK
+        int total_price
+        text payment_transaction_id
+        timestamptz created_at
+        timestamptz hold_expires_at
+        timestamptz paid_at
+    }
+    ticket_segment {
+        uuid ticket_id PK
+        uuid order_id FK
+        uuid passenger_id FK
+        uuid trip_id FK
+        uuid carriage_id FK
+        uuid seat_id FK
+        uuid from_stop_id FK
+        uuid to_stop_id FK
+        ticket_status ticket_status
+        int price
+        timestamptz cancelled_at
+        timestamptz boarded_at
+        text pdf_url
+    }
+    ticket_snapshot {
+        uuid ticket_id PK,FK
+        varchar passenger_lastname
+        varchar passenger_name
+        varchar from_station_name
+        varchar to_station_name
+        timestamptz departure_time
+        timestamptz arrival_time
+    }
+    refunds {
+        uuid refund_id PK
+        uuid ticket_id FK
+        int amount
+        varchar reason
+        refund_status refund_status
+        timestamptz created_at
+    }
+    system_logs {
+        uuid log_id PK
+        uuid user_id FK
+        varchar action
+        jsonb metadata
+        timestamptz created_at
+    }
+
+    users ||--o{ passengers : "має"
+    users ||--o{ orders : "оформлює"
+    users ||--o{ system_logs : "ініціює"
+    orders ||--|{ ticket_segment : "містить"
+    passengers ||--o{ ticket_segment : "подорожує"
+    carriage_type_list ||--o{ carriages : "класифікує"
+    carriage_type_list ||--|{ seat_templates_list : "визначає"
+    routes ||--|{ route_days : "курсує у"
+    routes ||--|{ stops : "містить"
+    routes ||--o{ carriages : "має"
+    routes ||--o{ trips : "генерує"
+    stations ||--o{ stops : "входить до"
+    stops ||--o{ ticket_segment : "посадка"
+    stops ||--o{ ticket_segment : "висадка"
+    trips ||--o{ ticket_segment : "бронюється"
+    carriages ||--o{ ticket_segment : "містить"
+    seat_templates_list ||--o{ ticket_segment : "резервується"
+    ticket_segment ||--o| ticket_snapshot : "фіксує"
+    ticket_segment ||--o| refunds : "повертається"
