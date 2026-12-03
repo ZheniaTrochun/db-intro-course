@@ -1,0 +1,217 @@
+WITH matched_trips AS MATERIALIZED (
+    SELECT
+        t.trip_id,
+        r.route_id,
+        r.route_number,
+        r.route_name,
+        r.train_type,
+        r.base_segment_price,
+        from_s.station_name AS from_station,
+        to_s.station_name AS to_station,
+        from_st.stop_order AS from_stop_order,
+        to_st.stop_order AS to_stop_order,
+        t.departure_time + make_interval(mins => from_st.departure_offset_minutes) AS segment_departure,
+        t.departure_time + make_interval(mins => to_st.arrival_offset_minutes) AS segment_arrival
+    FROM routes r
+    INNER JOIN trips t ON t.route_id = r.route_id
+    INNER JOIN stops from_st ON from_st.route_id = r.route_id
+    INNER JOIN stations from_s ON from_s.station_id = from_st.station_id
+    INNER JOIN stops to_st ON to_st.route_id = r.route_id
+    INNER JOIN stations to_s ON to_s.station_id = to_st.station_id
+    WHERE r.route_status = 'ACTIVE'
+      AND t.trip_status = 'SCHEDULED'
+      AND from_s.station_name = 'Ковель'
+      AND to_s.station_name = 'Київ-Пасажирський'
+      AND from_st.stop_order < to_st.stop_order
+	  AND (t.departure_time + make_interval(mins => from_st.departure_offset_minutes))::date = '2026-11-01'
+),
+
+route_carriages AS (
+	SELECT 
+		c.route_id,
+        c_type.carriage_type_id,
+        c_type.carriage_type,
+        c_type.carriage_type_price_multiplier,
+        COUNT(s_type.seat_id) AS total_seats
+	FROM (SELECT DISTINCT route_id FROM matched_trips ) r
+	INNER JOIN carriages c ON c.route_id = r.route_id
+	INNER JOIN carriage_type_list c_type ON c_type.carriage_type_id = c.carriage_type_id
+	INNER JOIN seat_templates_list s_type ON s_type.carriage_type_id = c_type.carriage_type_id
+	GROUP BY
+        c.route_id,
+        c_type.carriage_type_id,
+        c_type.carriage_type,
+        c_type.carriage_type_price_multiplier
+),
+
+count_occupied_seats AS (
+	SELECT
+	COUNT(DISTINCT (ticket.carriage_id, ticket.seat_id)) AS booked_seats_count,
+	ctl.carriage_type,
+	trip.trip_id
+	FROM matched_trips trip
+	INNER JOIN ticket_segment ticket ON ticket.trip_id = trip.trip_id
+	INNER JOIN carriages c ON c.carriage_id = ticket.carriage_id
+    INNER JOIN carriage_type_list ctl ON ctl.carriage_type_id = c.carriage_type_id
+		WHERE  trip.to_stop_order > ticket.from_stop_order
+		AND trip.from_stop_order < ticket.to_stop_order
+		AND (ticket.ticket_status = 'PAID' 
+				OR (ticket.ticket_status = 'HELD'
+					AND ticket.hold_expires_at > NOW()))
+		GROUP BY ctl.carriage_type, trip.trip_id
+)
+
+SELECT 
+	trip.trip_id,
+	trip.route_number,
+	trip.route_name,
+	trip.train_type,
+	trip.base_segment_price,
+	trip.from_station,
+	trip.to_station,
+	trip.segment_departure,
+	trip.segment_arrival,
+	trip.from_stop_order,
+	trip.to_stop_order,
+	route.carriage_type_id,
+	route.carriage_type,
+	route.carriage_type_price_multiplier,
+	route.total_seats,
+	COALESCE(seat.booked_seats_count, 0) AS booked_seats_count
+FROM matched_trips trip
+	INNER JOIN route_carriages route ON route.route_id = trip.route_id
+	LEFT JOIN count_occupied_seats seat 
+		ON seat.trip_id = trip.trip_id 
+		AND seat.carriage_type = route.carriage_type 
+	ORDER BY trip.segment_departure ASC;	
+
+
+-- Query 1:
+WITH route_segments AS (
+	SELECT route_id, (MAX(stop_order)-1) as count_segments
+	FROM stops
+	GROUP BY route_id
+),
+route_tariffs AS (
+	SELECT r.route_id, r.route_number, r.route_name, r.train_type, r.base_segment_price,
+			ctl.carriage_type_id, ctl.carriage_type, ctl.carriage_type_price_multiplier,
+			rs.count_segments,
+			COUNT(c.carriage_id) AS carriage_count,
+			(r.base_segment_price * ctl.carriage_type_price_multiplier) / 100 AS segment_price,
+			(r.base_segment_price * ctl.carriage_type_price_multiplier * rs.count_segments) / 100 AS full_route_price
+	FROM routes r
+	INNER JOIN carriages c ON c.route_id=r.route_id
+	INNER JOIN carriage_type_list ctl ON ctl.carriage_type_id=c.carriage_type_id
+	INNER JOIN route_segments rs ON rs.route_id=r.route_id
+	WHERE r.route_status = 'ACTIVE' AND rs.count_segments>0
+	GROUP BY r.route_id, r.route_number, r.route_name, r.train_type, r.base_segment_price, 
+			ctl.carriage_type_id, ctl.carriage_type, ctl.carriage_type_price_multiplier, 
+			rs.count_segments)
+
+SELECT *, 
+		DENSE_RANK() OVER(PARTITION BY route_id ORDER BY segment_price ASC) AS route_price_rank,
+		DENSE_RANK() OVER(ORDER BY segment_price ASC) AS global_price_rank,
+		DENSE_RANK() OVER (ORDER BY full_route_price ASC) AS global_full_route_price_rank
+		
+FROM route_tariffs rt
+ORDER BY global_full_route_price_rank ASC, route_number ASC;
+
+
+-- Query 2:
+
+WITH trip_stats AS (
+		SELECT t.trip_id, r.route_number, r.route_name, t.departure_time, t.trip_status,
+				COUNT(ts.ticket_id) AS total_tickets,
+				COUNT(ts.ticket_id) FILTER (WHERE ts.ticket_status='PAID') AS paid_count,
+				COUNT(ts.ticket_id) FILTER(WHERE ts.ticket_status='HELD') AS held_count,
+				COUNT(ts.ticket_id) FILTER(WHERE ts.ticket_status='RETURNED') AS returned_count,
+				COALESCE(SUM(ts.price) FILTER (WHERE ts.ticket_status='PAID'), 0) AS paid_revenue,
+				COALESCE(SUM(ts.price) FILTER (WHERE ts.ticket_status='RETURNED'), 0) AS returned_ticket_value,
+				COALESCE(SUM(rf.amount) FILTER (WHERE rf.refund_status = 'COMPLETED'), 0) AS actual_refunded_amount				
+		
+		FROM trips t
+		INNER JOIN routes r ON r.route_id=t.route_id
+		LEFT JOIN ticket_segment ts ON ts.trip_id=t.trip_id
+		LEFT JOIN refunds rf ON rf.ticket_id=ts.ticket_id
+		GROUP BY t.trip_id, r.route_number, r.route_name,
+				 t.departure_time, t.trip_status
+		HAVING COUNT(ts.ticket_id) >= 2
+)
+
+SELECT *, 
+		COALESCE(ROUND((returned_count * 100.0)/(
+		NULLIF(paid_count+returned_count,0)), 2), 0) AS return_rate_pct
+FROM trip_stats 
+ORDER BY paid_revenue DESC, departure_time ASC;
+
+-- Query 3:
+
+WITH route_capacity AS(
+	SELECT c.route_id, COUNT(c.carriage_id) AS carriage_count, SUM(ctl.number_of_seats) AS total_seats 
+	FROM carriages c
+	INNER JOIN carriage_type_list ctl ON c.carriage_type_id=ctl.carriage_type_id
+	GROUP BY route_id
+)
+
+SELECT t.trip_id, r.route_number, r.route_name, r.train_type, t.trip_status, t.delay_minutes, rc.carriage_count, rc.total_seats,
+	   st.stop_order, s.station_name, s.city,
+	   t.departure_time + MAKE_INTERVAL(mins => st.arrival_offset_minutes + t.delay_minutes) AS actual_arrival_time,
+	   t.departure_time + MAKE_INTERVAL(mins => st.departure_offset_minutes + t.delay_minutes) AS actual_departure_time,
+	   st.departure_offset_minutes - st.arrival_offset_minutes AS stop_duration_minutes
+FROM trips t
+INNER JOIN routes r ON r.route_id=t.route_id
+INNER JOIN stops st ON st.route_id=r.route_id
+INNER JOIN stations s ON st.station_id=s.station_id
+INNER JOIN route_capacity rc ON r.route_id=rc.route_id
+
+WHERE t.trip_status = 'SCHEDULED'
+ORDER BY t.departure_time ASC, r.route_number ASC, t.trip_id ASC, st.stop_order ASC;
+
+-- Query 4:
+
+WITH route_capacity AS(
+	SELECT c.route_id, SUM(ctl.number_of_seats) AS total_seats 
+	FROM carriages c
+	INNER JOIN carriage_type_list ctl ON c.carriage_type_id=ctl.carriage_type_id
+	GROUP BY route_id
+),
+route_segments AS (
+	SELECT route_id, (MAX(stop_order)-1) AS segment_count
+	FROM stops
+	GROUP BY route_id
+	HAVING MAX(stop_order) > 1
+),
+trip_tickets AS (
+	SELECT trip_id, 
+		   COUNT(ticket_id) FILTER (WHERE ticket_status='PAID') AS paid_tickets,
+		   COUNT(ticket_id) FILTER (WHERE ticket_status = 'HELD' AND hold_expires_at > NOW()) AS held_tickets,
+		   COALESCE(SUM(to_stop_order - from_stop_order) FILTER (WHERE ticket_status='PAID'), 0) AS paid_segments,
+		   COALESCE(SUM(to_stop_order - from_stop_order) FILTER (WHERE ticket_status = 'PAID' OR (ticket_status = 'HELD' AND hold_expires_at > NOW())), 0) AS active_segments
+	FROM ticket_segment
+	GROUP BY trip_id
+),
+trip_occupancy AS (
+	SELECT t.trip_id, r.route_number, r.route_name, t.departure_time, t.trip_status, rc.total_seats, rs.segment_count, 
+		   (rc.total_seats * rs.segment_count) AS total_seat_segments,
+		   COALESCE(tt.paid_tickets, 0) AS paid_tickets, COALESCE(tt.held_tickets, 0) AS held_tickets, 
+		   COALESCE(tt.paid_segments, 0) AS paid_segments, COALESCE(tt.active_segments, 0) AS active_segments,
+		   ROUND((COALESCE(tt.paid_tickets, 0) * 100.0) / NULLIF(rc.total_seats, 0), 2) AS simple_paid_occupancy_pct,
+		   ROUND((COALESCE(tt.paid_segments, 0) * 100.0) / NULLIF(rc.total_seats * rs.segment_count, 0), 2) AS paid_segment_occupancy_pct,
+		   ROUND((COALESCE(tt.active_segments, 0) * 100.0) / NULLIF(rc.total_seats * rs.segment_count, 0), 2) AS active_segment_occupancy_pct
+	FROM trips t
+	INNER JOIN routes r ON r.route_id=t.route_id
+	INNER JOIN route_capacity rc ON rc.route_id=r.route_id
+	INNER JOIN route_segments rs ON rs.route_id = r.route_id
+	LEFT JOIN trip_tickets tt ON tt.trip_id = t.trip_id
+)
+
+SELECT *,
+	   CASE 
+	   		WHEN active_segment_occupancy_pct = 0 THEN 'EMPTY'
+			WHEN active_segment_occupancy_pct < 25 THEN 'LOW'
+			WHEN active_segment_occupancy_pct <= 75 THEN 'MEDIUM'
+			ELSE 'HIGH'
+		END AS occupancy_level,
+		DENSE_RANK() OVER (ORDER BY active_segment_occupancy_pct DESC, paid_tickets DESC) AS occupancy_rank
+FROM trip_occupancy
+ORDER BY occupancy_rank ASC, departure_time ASC;
