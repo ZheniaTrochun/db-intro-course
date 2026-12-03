@@ -67,7 +67,7 @@ model court {
   court_id     Int       @id @default(autoincrement())
   court_name   String    @db.VarChar(100)
   surface_type String    @db.VarChar(20)
-  is_indoor    Boolean   @default(false)
+  is_active    Boolean   @default(true)
   hourly_rate  Decimal   @db.Decimal(10, 2)
   booking      booking[]
   review       review[]
