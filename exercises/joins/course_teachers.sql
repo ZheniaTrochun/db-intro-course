@@ -9,12 +9,3 @@
 --          - назвою курсу, потім за роллю викладача
 
 -- Рішення:
-SELECT
-    c.course_name,
-    COUNT(*) AS student_count,
-    ROUND(AVG(e.grade), 2) AS avg_grade
-FROM course c
-JOIN enrolment e ON e.course_id = c.course_id
-GROUP BY c.course_id, c.course_name
-HAVING COUNT(*) > 100
-ORDER BY student_count DESC, c.course_name;
