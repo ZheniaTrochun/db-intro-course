@@ -104,6 +104,74 @@ ORDER BY trip.segment_departure ASC;
 
 ![Запит 1 Влад](screenshots/olap_vlad.png)
 
+### Запит 2. Ефективність маршрутів: аналіз виручки та проблемних повернень
+Аналіз фінансової ефективності маршрутів із рейсами за останні 90 днів: підрахунок кількості проданих квитків (`PAID`), загальної виручки, середньої, мінімальної та максимальної ціни у гривнях (`COUNT`, `SUM`, `AVG`, `MIN`, `MAX`), а також виявлення проблемних маршрутів, де кількість повернень (`RETURNED`) перевищує середнє по мережі.  
+Використано CTE (`route_sales`, `high_return_routes`), `FULL JOIN` (щоб зберегти маршрути, де були лише повернення без жодного продажу), підзапит у `HAVING` (порівняння із середнім числом повернень), підзапит у `WHERE` (фільтрація за останні 90 днів), підзапит у `SELECT` (частка маршруту в загальній виручці), `COALESCE`, `NULLIF` та прапорець `is_problematic`.
+
+```sql
+WITH route_sales AS (
+    SELECT
+        t.route_id,
+        COUNT(ts.ticket_id) AS tickets_sold,
+        SUM(ts.price) AS revenue_kop,
+        AVG(ts.price) AS avg_price_kop,
+        MIN(ts.price) AS min_price_kop,
+        MAX(ts.price) AS max_price_kop
+    FROM ticket_segment ts
+    INNER JOIN trips t ON t.trip_id = ts.trip_id
+    WHERE ts.ticket_status = 'PAID'
+    GROUP BY t.route_id
+),
+
+high_return_routes AS (
+    SELECT
+        t.route_id,
+        COUNT(ts.ticket_id) AS returned_tickets
+    FROM ticket_segment ts
+    INNER JOIN trips t ON t.trip_id = ts.trip_id
+    WHERE ts.ticket_status = 'RETURNED'
+    GROUP BY t.route_id
+    HAVING COUNT(ts.ticket_id) > (
+        SELECT AVG(route_returns)
+        FROM (
+            SELECT COUNT(*) AS route_returns
+            FROM ticket_segment ts2
+            INNER JOIN trips t2 ON t2.trip_id = ts2.trip_id
+            WHERE ts2.ticket_status = 'RETURNED'
+            GROUP BY t2.route_id
+        ) AS avg_calc
+    )
+)
+SELECT
+    r.route_number,
+    r.route_name,
+    r.train_type,
+    COALESCE(s.tickets_sold, 0) AS tickets_sold,
+    ROUND(COALESCE(s.revenue_kop, 0) / 100.0, 2) AS revenue_uah,
+    ROUND(COALESCE(s.avg_price_kop, 0) / 100.0, 2) AS avg_price_uah,
+    ROUND(COALESCE(s.min_price_kop, 0) / 100.0, 2) AS min_price_uah,
+    ROUND(COALESCE(s.max_price_kop, 0) / 100.0, 2) AS max_price_uah,
+    COALESCE(hr.returned_tickets, 0) AS returned_tickets,
+    ROUND( 100.0 * COALESCE(hr.returned_tickets, 0)
+        / NULLIF(COALESCE(s.tickets_sold, 0) + COALESCE(hr.returned_tickets, 0), 0),
+        1) AS return_rate_pct,
+    ROUND( 100.0 * COALESCE(s.revenue_kop, 0)
+        / NULLIF((SELECT SUM(price) FROM ticket_segment WHERE ticket_status = 'PAID'), 0),
+        1) AS revenue_share_pct,
+    (hr.route_id IS NOT NULL) AS is_problematic
+FROM route_sales s
+FULL JOIN high_return_routes hr ON hr.route_id = s.route_id
+INNER JOIN routes r ON r.route_id = COALESCE(s.route_id, hr.route_id)
+WHERE r.route_id IN (
+    SELECT tr.route_id
+    FROM trips tr
+    WHERE tr.departure_time >= NOW() - INTERVAL '90 days'
+)
+ORDER BY revenue_uah DESC, returned_tickets DESC;
+```
+
+![Запит 2 Влад](screenshots/olap2_vlad.png)
+
 ---
 
 ## Діма
