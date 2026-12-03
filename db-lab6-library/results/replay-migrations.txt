@@ -1,0 +1,20 @@
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "library_review_20261128", schema "public" at "127.0.0.1:55432"
+
+4 migrations found in prisma/migrations
+
+Applying migration `20261120220018_add_edition_review`
+Applying migration `20261121214725_add_reader_email`
+Applying migration `20261121214830_move_publisher_drop_old_column`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261120220018_add_edition_review/
+    └─ migration.sql
+  └─ 20261121214725_add_reader_email/
+    └─ migration.sql
+  └─ 20261121214830_move_publisher_drop_old_column/
+    └─ migration.sql
+
+All migrations have been successfully applied.

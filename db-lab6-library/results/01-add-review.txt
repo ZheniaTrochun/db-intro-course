@@ -1,0 +1,13 @@
+Environment variables loaded from .env
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "library_migrations", schema "public" at "127.0.0.1:55432"
+
+Applying migration `20261120220018_add_edition_review`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261120220018_add_edition_review/
+    └─ migration.sql
+
+Your database is now in sync with your schema.

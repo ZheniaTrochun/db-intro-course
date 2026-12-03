@@ -1,0 +1,13 @@
+Environment variables loaded from .env
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "library_migrations", schema "public" at "127.0.0.1:55432"
+
+Applying migration `20261121214725_add_reader_email`
+
+The following migration(s) have been created and applied from new schema changes:
+
+prisma\migrations/
+  └─ 20261121214725_add_reader_email/
+    └─ migration.sql
+
+Your database is now in sync with your schema.
