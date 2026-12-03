@@ -1,0 +1,223 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model encounter {
+  id                    String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tournament_id         String                  @db.Uuid
+  stage                 String                  @db.VarChar(15)
+  next_encounter_id     String?                 @db.Uuid
+  max_matches           Int                     @db.SmallInt
+  status                encounter_status        @default(scheduled)
+  encounter             encounter?              @relation("encounterToencounter", fields: [next_encounter_id], references: [id], onUpdate: NoAction)
+  other_encounter       encounter[]             @relation("encounterToencounter")
+  tournament            tournament              @relation(fields: [tournament_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  encounter_participant encounter_participant[]
+  match                 match[]
+}
+
+model encounter_participant {
+  encounter_id              String                 @db.Uuid
+  tournament_application_id String                 @db.Uuid
+  is_winner                 Boolean                @default(false)
+  encounter                 encounter              @relation(fields: [encounter_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  tournament_application    tournament_application @relation(fields: [tournament_application_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([encounter_id, tournament_application_id])
+}
+
+model game {
+  id           String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  game_name    String         @unique @db.VarChar(30)
+  game_account game_account[]
+  tournament   tournament[]
+}
+
+model game_account {
+  user_id         String @db.Uuid
+  game_id         String @db.Uuid
+  game_account_id String @unique
+  game            game   @relation(fields: [game_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  user            user   @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([user_id, game_id])
+}
+
+model match {
+  id                               String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  match_game_id                    String
+  encounter_id                     String                  @db.Uuid
+  map_order                        Int                     @db.SmallInt
+  winner_tournament_application_id String?                 @db.Uuid
+  encounter                        encounter               @relation(fields: [encounter_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  tournament_application           tournament_application? @relation(fields: [winner_tournament_application_id], references: [id], onUpdate: NoAction)
+  player_statistic                 player_statistic[]
+
+  @@unique([encounter_id, map_order])
+}
+
+model player_statistic {
+  match_id String @db.Uuid
+  user_id  String @db.Uuid
+  kills    Int?   @db.SmallInt
+  deaths   Int?   @db.SmallInt
+  assists  Int?   @db.SmallInt
+  match    match  @relation(fields: [match_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  user     user   @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([match_id, user_id])
+}
+
+model team {
+  id                     String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                   String                   @unique @db.VarChar(20)
+  avatar_url             String?
+  created_at             DateTime                 @default(now()) @db.Timestamp(6)
+  max_team_players       Int?                     @db.SmallInt
+  status                 team_status              @default(active)
+  team_member            team_member[]
+  tournament_application tournament_application[]
+}
+
+model team_member {
+  id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  team_id          String             @db.Uuid
+  user_id          String             @db.Uuid
+  joined_at        DateTime           @default(now()) @db.Timestamp(6)
+  leave_at         DateTime?          @db.Timestamp(6)
+  status           team_member_status @default(active)
+  team             team               @relation(fields: [team_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  user             user               @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  team_member_role team_member_role[]
+}
+
+model team_member_role {
+  id             String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  team_member_id String      @db.Uuid
+  role           team_role
+  team_member    team_member @relation(fields: [team_member_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model tournament {
+  id                     String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  game_id                String                   @db.Uuid
+  organizer_id           String                   @db.Uuid
+  created_at             DateTime                 @default(now()) @db.Timestamp(6)
+  start_at               DateTime?                @db.Timestamp(6)
+  name                   String                   @db.VarChar(30)
+  prize_pool             Decimal?                 @db.Decimal(10, 2)
+  currency               String?                  @db.VarChar(15)
+  max_teams              Int?                     @db.SmallInt
+  min_teams              Int?                     @db.SmallInt
+  min_team_players       Int                      @db.SmallInt
+  max_team_players       Int?                     @db.SmallInt
+  status                 tournament_status        @default(registration)
+  encounter              encounter[]
+  game                   game                     @relation(fields: [game_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  user                   user                     @relation(fields: [organizer_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  tournament_application tournament_application[]
+  tournament_review tournament_review[]
+}
+
+model tournament_application {
+  id                            String                          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tournament_id                 String                          @db.Uuid
+  team_id                       String                          @db.Uuid
+  status                        tournament_participant_status   @default(pending)
+  encounter_participant         encounter_participant[]
+  match                         match[]
+  team                          team                            @relation(fields: [team_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  tournament                    tournament                      @relation(fields: [tournament_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  tournament_application_member tournament_application_member[]
+
+  @@unique([tournament_id, team_id])
+}
+
+model tournament_application_member {
+  tournament_application_id String                 @db.Uuid
+  user_id                   String                 @db.Uuid
+  tournament_application    tournament_application @relation(fields: [tournament_application_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  user                      user                   @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([tournament_application_id, user_id])
+}
+
+model user {
+  id                            String                          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email                         String                          @unique @db.VarChar(100)
+  hashed_password               String
+  nickname                      String                          @unique @db.VarChar(20)
+  name                          String?                         @db.VarChar(20)
+  description                   String?
+  avatar_url                    String?
+  created_at                    DateTime                        @default(now()) @db.Timestamp(6)
+  status                        user_status                     @default(active)
+  deleted_at                    DateTime?                       @db.Timestamp(6)
+  game_account                  game_account[]
+  player_statistic              player_statistic[]
+  team_member                   team_member[]
+  tournament                    tournament[]
+  tournament_application_member tournament_application_member[]
+  tournament_review tournament_review[]
+}
+
+model tournament_review {
+  id  String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id String @db.Uuid
+  tournament_id String @db.Uuid
+  rating Int  @db.SmallInt
+  comment String? @db.VarChar(300)
+  created_at  DateTime  @default(now()) @db.Timestamp
+  user user @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction )
+  tournament tournament @relation(fields: [tournament_id], references: [id], onDelete: Cascade, onUpdate: NoAction )
+  @@unique([user_id, tournament_id])
+}
+
+enum encounter_status {
+  ongoing
+  scheduled
+  finished
+}
+
+enum team_member_status {
+  active
+  left
+  kicked
+}
+
+enum team_role {
+  player
+  captain
+}
+
+enum team_status {
+  active
+  disbanded
+  deleted
+}
+
+enum tournament_participant_status {
+  pending
+  accepted
+  rejected
+  deleted
+}
+
+enum tournament_status {
+  registration
+  ongoing
+  finished
+  deleted
+}
+
+enum user_status {
+  active
+  deleted
+  banned
+}
