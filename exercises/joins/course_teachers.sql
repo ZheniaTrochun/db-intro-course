@@ -10,9 +10,9 @@
 
 -- Рішення:
 SELECT
-c.course_name AS course_name,
-per.first_name || ' ' || per.last_name AS professor_name,
-ct.professor_role AS role
+    c.course_name AS course_name,
+    per.first_name || ' ' || per.last_name AS professor_name,
+    ct.professor_role AS role
 FROM course c 
 LEFT JOIN course_teacher ct ON c.course_id = ct.course_id
 LEFT JOIN professor pro ON ct.professor_id = pro.professor_id
