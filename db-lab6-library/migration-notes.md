@@ -4,7 +4,7 @@
 
 ## Початкова схема
 
-Основа - [схема лабораторної 5](../db-lab5-library/schema-3nf.sql) та [дані лабораторної 2](../db-lab2-library/seed.sql). Для міграцій використано окрему базу library_migrations, щоб лабораторні 2-5 залишалися відтворюваними на початковій схемі.
+Основа - [схема лабораторної 5](https://github.com/zxromxnd/db-intro-course/blob/lab5-library/db-lab5-library/schema-3nf.sql) та [дані лабораторної 2](https://github.com/zxromxnd/db-intro-course/blob/lab2-library/db-lab2-library/seed.sql). Для міграцій використано окрему базу library_migrations, щоб лабораторні 2-5 залишалися відтворюваними на початковій схемі.
 
 Версії: PostgreSQL 17.5, Node.js 22.11.0, Prisma і @prisma/client 6.19.0. Версії npm зафіксовано в package-lock.json. Використано API Prisma 6 зі звичайним PrismaClient; оновлення на іншу основну версію не потрібне для повторення роботи.
 
@@ -108,3 +108,15 @@ npx prisma migrate status
 Ініціалізація та інтроспекція - початкова схема і results/introspection.txt. Нова таблиця, зміна існуючої й видалення стовпця - три окремі міграції та коміти. До/після - розділи 1-3 і snapshots. Повна схема та migration_lock.toml - prisma/. Вставка й читання клієнтом - verify.cjs та results/client.txt. Застосунок/API не створювався, оскільки завдання їх не вимагає.
 
 [Завдання курсу](https://github.com/ZheniaTrochun/db-intro-course/blob/fcbed425a9f1470751ce84dd850e9a7b230f24ee/labs/6%20-%20Migrations/lab_6.md). [Prisma: baseline](https://www.prisma.io/docs/orm/v6/prisma-migrate/workflows/baselining), [редагування міграції до застосування](https://www.prisma.io/docs/orm/v6/prisma-migrate/workflows/customizing-migrations).
+
+## Підготовка окремої гілки PR
+
+Цей PR містить лише файли лабораторної 6. Залежності попередніх робіт отримати з їхніх гілок. Команди виконати з кореня власної локальної копії репозиторію перед наведеним вище запуском. Вони додають файли лише до робочої папки, без коміту.
+
+```powershell
+git fetch https://github.com/zxromxnd/db-intro-course.git lab2-library
+git restore --source=FETCH_HEAD --worktree -- db-lab2-library
+git fetch https://github.com/zxromxnd/db-intro-course.git lab5-library
+git restore --source=FETCH_HEAD --worktree -- db-lab5-library
+npm ci --prefix db-lab2-library
+```
