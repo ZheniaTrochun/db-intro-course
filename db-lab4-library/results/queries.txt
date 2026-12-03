@@ -1,0 +1,293 @@
+{
+  "A1_summary.sql": [
+    {
+      "total": "10",
+      "returned": "8",
+      "active": "2",
+      "total_days": "91",
+      "avg_days": "11.375",
+      "min_days": 0,
+      "max_days": 17
+    }
+  ],
+  "A2_months.sql": [
+    {
+      "month": "2026-09",
+      "loans": "5"
+    },
+    {
+      "month": "2026-10",
+      "loans": "5"
+    }
+  ],
+  "A3_active_readers.sql": [
+    {
+      "reader_id": 1,
+      "loans": "4"
+    },
+    {
+      "reader_id": 2,
+      "loans": "2"
+    },
+    {
+      "reader_id": 3,
+      "loans": "2"
+    }
+  ],
+  "A4_edition_popularity.sql": [
+    {
+      "edition_id": 1,
+      "title": "Лісова пісня",
+      "loans": "5"
+    },
+    {
+      "edition_id": 2,
+      "title": "Захар Беркут",
+      "loans": "1"
+    },
+    {
+      "edition_id": 3,
+      "title": "Кобзар",
+      "loans": "1"
+    },
+    {
+      "edition_id": 4,
+      "title": "Земля",
+      "loans": "1"
+    },
+    {
+      "edition_id": 5,
+      "title": "Дорожні нотатки",
+      "loans": "1"
+    },
+    {
+      "edition_id": 6,
+      "title": "Збірник народних казок",
+      "loans": "1"
+    }
+  ],
+  "J1_inner.sql": [
+    {
+      "loan_id": 1,
+      "reader_id": 1,
+      "given_name": "Олена",
+      "title": "Лісова пісня",
+      "inventory_number": 101
+    },
+    {
+      "loan_id": 2,
+      "reader_id": 2,
+      "given_name": "Олег",
+      "title": "Лісова пісня",
+      "inventory_number": 101
+    },
+    {
+      "loan_id": 3,
+      "reader_id": 1,
+      "given_name": "Олена",
+      "title": "Лісова пісня",
+      "inventory_number": 102
+    },
+    {
+      "loan_id": 4,
+      "reader_id": 3,
+      "given_name": "Марія",
+      "title": "Захар Беркут",
+      "inventory_number": 201
+    },
+    {
+      "loan_id": 5,
+      "reader_id": 4,
+      "given_name": "Ірина",
+      "title": "Кобзар",
+      "inventory_number": 301
+    },
+    {
+      "loan_id": 6,
+      "reader_id": 2,
+      "given_name": "Олег",
+      "title": "Земля",
+      "inventory_number": 401
+    },
+    {
+      "loan_id": 7,
+      "reader_id": 3,
+      "given_name": "Марія",
+      "title": "Дорожні нотатки",
+      "inventory_number": 501
+    },
+    {
+      "loan_id": 8,
+      "reader_id": 1,
+      "given_name": "Олена",
+      "title": "Лісова пісня",
+      "inventory_number": 101
+    },
+    {
+      "loan_id": 9,
+      "reader_id": 1,
+      "given_name": "Олена",
+      "title": "Лісова пісня",
+      "inventory_number": 102
+    },
+    {
+      "loan_id": 10,
+      "reader_id": 5,
+      "given_name": "Олена",
+      "title": "Збірник народних казок",
+      "inventory_number": 601
+    }
+  ],
+  "J2_left.sql": [
+    {
+      "reader_id": 1,
+      "given_name": "Олена",
+      "family_name": "Тестова",
+      "loans": "4"
+    },
+    {
+      "reader_id": 2,
+      "given_name": "Олег",
+      "family_name": "Приклад",
+      "loans": "2"
+    },
+    {
+      "reader_id": 3,
+      "given_name": "Марія",
+      "family_name": "Демонстраційна",
+      "loans": "2"
+    },
+    {
+      "reader_id": 4,
+      "given_name": "Ірина",
+      "family_name": "Тестова",
+      "loans": "1"
+    },
+    {
+      "reader_id": 5,
+      "given_name": "Олена",
+      "family_name": "Тестова",
+      "loans": "1"
+    },
+    {
+      "reader_id": 6,
+      "given_name": "Петро",
+      "family_name": "Навчальний",
+      "loans": "0"
+    }
+  ],
+  "J3_cross.sql": [
+    {
+      "reader_id": 1,
+      "month": "2026-09",
+      "loans": "2"
+    },
+    {
+      "reader_id": 1,
+      "month": "2026-10",
+      "loans": "2"
+    },
+    {
+      "reader_id": 2,
+      "month": "2026-09",
+      "loans": "1"
+    },
+    {
+      "reader_id": 2,
+      "month": "2026-10",
+      "loans": "1"
+    },
+    {
+      "reader_id": 3,
+      "month": "2026-09",
+      "loans": "1"
+    },
+    {
+      "reader_id": 3,
+      "month": "2026-10",
+      "loans": "1"
+    },
+    {
+      "reader_id": 4,
+      "month": "2026-09",
+      "loans": "1"
+    },
+    {
+      "reader_id": 4,
+      "month": "2026-10",
+      "loans": "0"
+    },
+    {
+      "reader_id": 5,
+      "month": "2026-09",
+      "loans": "0"
+    },
+    {
+      "reader_id": 5,
+      "month": "2026-10",
+      "loans": "1"
+    },
+    {
+      "reader_id": 6,
+      "month": "2026-09",
+      "loans": "0"
+    },
+    {
+      "reader_id": 6,
+      "month": "2026-10",
+      "loans": "0"
+    }
+  ],
+  "S1_where.sql": [
+    {
+      "inventory_number": 202
+    }
+  ],
+  "S2_select.sql": [
+    {
+      "edition_id": 1,
+      "title": "Лісова пісня",
+      "copies": "2"
+    },
+    {
+      "edition_id": 2,
+      "title": "Захар Беркут",
+      "copies": "2"
+    },
+    {
+      "edition_id": 3,
+      "title": "Кобзар",
+      "copies": "1"
+    },
+    {
+      "edition_id": 4,
+      "title": "Земля",
+      "copies": "1"
+    },
+    {
+      "edition_id": 5,
+      "title": "Дорожні нотатки",
+      "copies": "1"
+    },
+    {
+      "edition_id": 6,
+      "title": "Збірник народних казок",
+      "copies": "1"
+    }
+  ],
+  "S3_having.sql": [
+    {
+      "reader_id": 1,
+      "loans": "4"
+    },
+    {
+      "reader_id": 2,
+      "loans": "2"
+    },
+    {
+      "reader_id": 3,
+      "loans": "2"
+    }
+  ]
+}
+PASS: 10 queries match independently calculated results
