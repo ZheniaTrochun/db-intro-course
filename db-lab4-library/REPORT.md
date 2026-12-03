@@ -2,7 +2,7 @@
 
 Брюховецький Євген Вадимович, ІМ-51.
 
-Вхід - незмінені [дані лабораторної 2](../db-lab2-library/seed.sql). Демонстрація лабораторної 3 завершується ROLLBACK. Аналізуємо вересень і жовтень 2026 року. Усі запити лише читають дані.
+Вхід - незмінені [дані лабораторної 2](https://github.com/zxromxnd/db-intro-course/blob/lab2-library/db-lab2-library/seed.sql). Демонстрація лабораторної 3 завершується ROLLBACK. Аналізуємо вересень і жовтень 2026 року. Усі запити лише читають дані.
 
 | Файл у queries/ | Що обчислює | Контрольний результат |
 |---|---|---|
@@ -29,3 +29,22 @@ node db-lab4-library/verify.cjs
 ```
 
 Кожен .sql можна окремо виконати у pgAdmin. [Вимоги курсу](https://github.com/ZheniaTrochun/db-intro-course/blob/fcbed425a9f1470751ce84dd850e9a7b230f24ee/labs/4%20-%20OLAP/lab_4.md).
+
+## Підготовка окремої гілки PR
+
+Цей PR містить лише файли лабораторної 4. Залежності попередніх робіт отримати з їхніх гілок. Команди виконати з кореня власної локальної копії репозиторію перед наведеним вище запуском. Вони додають файли лише до робочої папки, без коміту.
+
+```powershell
+git fetch https://github.com/zxromxnd/db-intro-course.git lab2-library
+git restore --source=FETCH_HEAD --worktree -- db-lab2-library
+npm ci --prefix db-lab2-library
+```
+
+Для нової порожньої бази спочатку задати DATABASE_URL і завантажити схему та дані:
+
+```powershell
+$env:DATABASE_URL='postgresql://postgres:password123@localhost:5432/library_labs'
+node db-lab2-library/run.cjs db-lab2-library/schema.sql db-lab2-library/seed.sql
+```
+
+Потім виконати команди перевірки цієї лабораторної. Схему й seed повторно в заповнену базу не завантажувати.
