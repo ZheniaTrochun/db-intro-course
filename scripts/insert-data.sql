@@ -1,122 +1,209 @@
-TRUNCATE TABLE enrolment RESTART IDENTITY CASCADE;
-TRUNCATE TABLE course_teacher RESTART IDENTITY CASCADE;
-TRUNCATE TABLE course_prerequisite RESTART IDENTITY CASCADE;
-TRUNCATE TABLE course RESTART IDENTITY CASCADE;
-TRUNCATE TABLE student_lead RESTART IDENTITY CASCADE;
-TRUNCATE TABLE student_curator RESTART IDENTITY CASCADE;
-TRUNCATE TABLE student RESTART IDENTITY CASCADE;
-TRUNCATE TABLE student_group RESTART IDENTITY CASCADE;
-TRUNCATE TABLE professor RESTART IDENTITY CASCADE;
-TRUNCATE TABLE person RESTART IDENTITY CASCADE;
+-- =============================================================================
+--  Тестові дані для схеми "кампус"
+--  Дані підготовлено за допомогою ШІ
+--
+--  Передумови: схема вже створена
+--
+--  Запуск:  psql -f scripts/insert-data.sql
+-- =============================================================================
 
-INSERT INTO person (first_name, last_name, birth_date, phone_number, email)
-VALUES ('Іван', 'Сіренко', '1975-03-15', '380501234567', 'ivan.sirenko@email.com'),
-       ('Марія', 'Черненко', '1980-07-22', '380672345678', 'maria.chernenko@email.com'),
-       ('Олександр', 'Волков', '1970-11-08', '380933456789', 'oleksandr.volkov@email.com'),
-       ('Наталія', 'Яковенко', '1978-01-30', '380504567890', 'natalia.yakovenko@email.com'),
-       ('Віктор', 'Журенко', '1982-05-14', '380675678901', 'viktor.zhurenko@email.com'),
-       ('Оксана', 'Дорошенко', '1985-09-03', '380936789012', 'oksana.doroshenko@email.com'),
-       ('Дмитро', 'Руденко', '1968-12-19', '380507890123', 'dmytro.rudenko@email.com'),
-       ('Євгеній', 'Трочун', '1997-12-01', '380661769967', 'trochun.yevhenii@lll.kpi.ua'),
-       ('Сергій', 'Тимошенко', '1983-08-11', '380939012345', 'sergiy.timoshenko@email.com'),
-       ('Юлія', 'Андрієнко', '1986-02-07', '380501023456', 'yulia.andrienko@email.com'),
-       ('Андрій', 'Ковальчук', '2002-06-10', '380671134567', 'andriy.kovalchuk@email.com'),
-       ('Леся', 'Павленко', '2002-09-18', '380932245678', 'lesia.pavlenko@email.com'),
-       ('Павло', 'Демченко', '2001-03-05', '380503356789', 'pavlo.demchenko@email.com'),
-       ('Ірина', 'Біленко', '2001-11-27', '380674467890', 'iryna.bilenko@email.com'),
-       ('Максим', 'Новенко', '2003-01-14', '380935578901', 'maksym.novenko@email.com'),
-       ('Інна', 'Корненко', '2003-04-22', '380506689012', 'inna.kornenko@email.com'),
-       ('Роман', 'Беленко', '2000-08-09', '380677790123', 'roman.belenko@email.com'),
-       ('Світлана', 'Петрушенко', '2000-12-31', '380938801234', 'svitlana.petrushenko@email.com'),
-       ('Віталій', 'Семенко', '2002-02-16', '380509912345', 'vitaliy.semenko@email.com'),
-       ('Анна', 'Трофименко', '2002-07-03', '380671023456', 'anna.trofimenko@email.com'),
-       ('Олег', 'Гавриленко', '2001-05-20', '380932134567', 'oleh.gavrylenko@email.com'),
-       ('Катерина', 'Мироненко', '2001-10-08', '380503245678', 'kateryna.myronenko@email.com'),
-       ('Михайло', 'Костенко', '2003-03-26', '380674356789', 'mykhailo.kostenko@email.com'),
-       ('Тамара', 'Юрченко', '2003-06-13', '380935467890', 'tamara.yurchenko@email.com'),
-       ('Богдан', 'Самойленко', '2000-09-01', '380506578901', 'bohdan.samoilenko@email.com');
+TRUNCATE TABLE student_group_assignment RESTART IDENTITY CASCADE;
+TRUNCATE TABLE enrolment                RESTART IDENTITY CASCADE;
+TRUNCATE TABLE course_prerequisite      RESTART IDENTITY CASCADE;
+TRUNCATE TABLE course_teacher           RESTART IDENTITY CASCADE;
+TRUNCATE TABLE student_group            RESTART IDENTITY CASCADE;
+TRUNCATE TABLE cohort                   RESTART IDENTITY CASCADE;
+TRUNCATE TABLE specialties              RESTART IDENTITY CASCADE;
+TRUNCATE TABLE course                   RESTART IDENTITY CASCADE;
+TRUNCATE TABLE student                  RESTART IDENTITY CASCADE;
+TRUNCATE TABLE professor                RESTART IDENTITY CASCADE;
+TRUNCATE TABLE person                   RESTART IDENTITY CASCADE;
 
-INSERT INTO professor (status, job, person_id)
-VALUES ('викладає', 'професор', 1),
-       ('викладає', 'доцент', 2),
-       ('викладає', NULL, 3),
-       ('викладає', 'професор', 4),
-       ('у відпустці', NULL, 5),
-       ('викладає', 'старший викладач', 6),
-       ('викладає', 'професор', 7),
-       ('викладає', 'доцент', 8),
-       ('звільнений', NULL, 9),
-       ('викладає', 'асистент', 10);
 
-INSERT INTO student_group (name, start_year, curator_id)
-VALUES ('КН-01', 2020, 1),
-       ('ІТ-12', 2021, 2),
-       ('МА-92', 2019, 3),
-       ('ФІ-23', 2022, 4),
-       ('ЕК-04', 2020, 7),
-       ('БІ-14', 2021, 1),
-       ('ПС-91', 2019, 2),
-       ('ХІ-22', 2022, 3);
+-- =============================== person ======================================
+-- person_id 1-11  -> викладачі
+-- person_id 12-51 -> студенти
+INSERT INTO person (first_name, last_name, date_of_birth, contact_medium, registration_date, person_status)
+VALUES
+    ('Іван', 'Сіренко', '1975-03-15', '{"email": "i.sirenko@lll.kpi.ua", "phone": "+380671013171", "room": "19-101"}', '2011-02-11 09:00:00', 'registered'),  --  1 проф.
+    ('Марія', 'Черненко', '1980-07-22', '{"email": "m.chernenko@lll.kpi.ua", "phone": "+380671026342", "room": "20-102"}', '2012-03-12 09:00:00', 'registered'),  --  2 проф.
+    ('Олександр', 'Волков', '1970-11-08', '{"email": "o.volkov@lll.kpi.ua", "phone": "+380671039513", "room": "18-103"}', '2013-04-13 09:00:00', 'registered'),  --  3 проф.
+    ('Наталія', 'Яковенко', '1978-01-30', NULL, '2014-05-14 09:00:00', 'registered'),  --  4 проф.
+    ('Віктор', 'Журенко', '1982-05-14', '{"email": "v.zhurenko@lll.kpi.ua", "phone": "+380671065855", "room": "20-105"}', '2015-06-15 09:00:00', 'registered'),  --  5 проф.
+    ('Оксана', 'Дорошенко', '1985-09-03', '{"email": "o.doroshenko@lll.kpi.ua", "phone": "+380671079026", "room": "18-106"}', '2016-07-16 09:00:00', 'registered'),  --  6 проф.
+    ('Дмитро', 'Руденко', '1968-12-19', '{"email": "d.rudenko@lll.kpi.ua", "phone": "+380671092197", "room": "19-107"}', '2017-08-17 09:00:00', 'registered'),  --  7 проф.
+    ('Сергій', 'Тимошенко', '1983-08-11', '{"email": "s.tymoshenko@lll.kpi.ua", "phone": "+380671118539", "room": "18-109"}', '2010-01-10 09:00:00', 'registered'),  --  8 проф.
+    ('Юлія', 'Андрієнко', '1986-02-07', '{"email": "i.andriienko@lll.kpi.ua", "phone": "+380671131710", "room": "19-110"}', '2011-02-11 09:00:00', 'registered'),  -- 9 проф.
+    ('Лариса', 'Коваль', '1972-04-25', '{"email": "l.koval@lll.kpi.ua", "phone": "+380671144881", "room": "20-111"}', '2012-03-12 09:00:00', 'registered'),  -- 10 проф.
+    ('Богдан', 'Мельник', '1988-10-02', NULL, '2013-04-13 09:00:00', 'registered'),  -- 11 проф.
+    ('Андрій', 'Ковальчук', '2003-06-10', '{"email": "andrii.kovalchuk@lll.kpi.ua"}', '2021-07-11 11:07:00', 'registered'),  -- 12 студ. 1
+    ('Леся', 'Павленко', '2003-09-18', '{"email": "lesia.pavlenko@lll.kpi.ua", "phone": "+380673591978"}', '2021-07-12 12:14:00', 'registered'),  -- 13 студ. 2
+    ('Павло', 'Демченко', '2003-03-05', '{"email": "pavlo.demchenko@lll.kpi.ua", "phone": "+380509755983", "telegram": "@demchenko"}', '2021-07-13 13:21:00', 'registered'),  -- 14 студ. 3
+    ('Ірина', 'Біленко', '2003-11-27', '{"email": "iryna.bilenko@lll.kpi.ua", "phone": "+380502535076", "telegram": "@bilenko"}', '2021-07-14 14:28:00', 'registered'),  -- 15 студ. 4
+    ('Максим', 'Новенко', '2003-01-14', NULL, '2021-07-15 15:35:00', 'registered'),  -- 16 студ. 5
+    ('Інна', 'Корненко', '2003-04-22', '{"email": "inna.kornenko@lll.kpi.ua"}', '2021-07-16 16:42:00', 'registered'),  -- 17 студ. 6
+    ('Роман', 'Беленко', '2002-08-09', '{"email": "roman.belenko@lll.kpi.ua", "phone": "+380958417672"}', '2021-07-17 17:49:00', 'registered'),  -- 18 студ. 7
+    ('Світлана', 'Петрушенко', '2003-12-31', '{"email": "svitlana.petrushenko@lll.kpi.ua", "phone": "+380957933478", "telegram": "@petrushenko"}', '2021-07-18 18:56:00', 'registered'),  -- 19 студ. 8
+    ('Віталій', 'Семенко', '2003-02-16', '{"email": "vitalii.semenko@lll.kpi.ua", "phone": "+380937370399", "telegram": "@semenko"}', '2021-07-19 10:03:00', 'registered'),  -- 20 студ. 9
+    ('Анна', 'Трофименко', '2003-07-03', NULL, '2021-07-20 11:10:00', 'registered'),  -- 21 студ. 10
+    ('Олег', 'Гавриленко', '2003-05-20', '{"email": "oleh.havrylenko@lll.kpi.ua"}', '2021-07-21 12:17:00', 'registered'),  -- 22 студ. 11
+    ('Катерина', 'Мироненко', '2003-10-08', '{"email": "kateryna.myronenko@lll.kpi.ua", "phone": "+380677167573"}', '2021-07-22 13:24:00', 'registered'),  -- 23 студ. 12
+    ('Михайло', 'Костенко', '2003-03-26', '{"email": "mykhailo.kostenko@lll.kpi.ua", "phone": "+380667295315", "telegram": "@kostenko"}', '2021-07-23 14:31:00', 'registered'),  -- 24 студ. 13
+    ('Тамара', 'Юрченко', '2003-06-13', '{"email": "tamara.iurchenko@lll.kpi.ua", "phone": "+380665969030", "telegram": "@iurchenko"}', '2021-07-24 15:38:00', 'registered'),  -- 25 студ. 14
+    ('Назар', 'Самойленко', '2002-09-01', NULL, '2021-07-25 16:45:00', 'registered'),  -- 26 студ. 15
+    ('Дарина', 'Литвин', '2004-02-11', '{"email": "daryna.lytvyn@lll.kpi.ua"}', '2022-07-26 17:52:00', 'registered'),  -- 27 студ. 16
+    ('Артем', 'Гончаренко', '2004-05-29', '{"email": "artem.honcharenko@lll.kpi.ua", "phone": "+380983624749"}', '2022-07-27 18:59:00', 'registered'),  -- 28 студ. 17
+    ('Софія', 'Кравець', '2004-08-17', '{"email": "sofiia.kravets@lll.kpi.ua", "phone": "+380666214085", "telegram": "@kravets"}', '2022-07-10 10:06:00', 'registered'),  -- 29 студ. 18
+    ('Данило', 'Поліщук', '2004-01-23', '{"email": "danylo.polishchuk@lll.kpi.ua", "phone": "+380939753636", "telegram": "@polishchuk"}', '2022-07-11 11:13:00', 'inactive'),  -- 30 студ. 19
+    ('Вікторія', 'Бондаренко', '2004-11-04', NULL, '2022-07-12 12:20:00', 'registered'),  -- 31 студ. 20
+    ('Тарас', 'Шевчук', '2004-04-09', '{"email": "taras.shevchuk@lll.kpi.ua"}', '2022-07-13 13:27:00', 'registered'),  -- 32 студ. 21
+    ('Олена', 'Марченко', '2004-07-15', '{"email": "olena.marchenko@lll.kpi.ua", "phone": "+380983883651"}', '2022-07-14 14:34:00', 'registered'),  -- 33 студ. 22
+    ('Юрій', 'Ткаченко', '2004-12-02', '{"email": "iurii.tkachenko@lll.kpi.ua", "phone": "+380938934428", "telegram": "@tkachenko"}', '2022-07-15 15:41:00', 'registered'),  -- 34 студ. 23
+    ('Аліна', 'Савченко', '2005-03-19', '{"email": "alina.savchenko@lll.kpi.ua", "phone": "+380933270313", "telegram": "@savchenko"}', '2023-07-16 16:48:00', 'registered'),  -- 35 студ. 24
+    ('Станіслав', 'Левченко', '2005-06-27', NULL, '2023-07-17 17:55:00', 'registered'),  -- 36 студ. 25
+    ('Марта', 'Гриценко', '2005-09-08', '{"email": "marta.hrytsenko@lll.kpi.ua"}', '2023-07-18 18:02:00', 'registered'),  -- 37 студ. 26
+    ('Ігор', 'Пилипенко', '2005-02-14', '{"email": "ihor.pylypenko@lll.kpi.ua", "phone": "+380662078830"}', '2023-07-19 10:09:00', 'registered'),  -- 38 студ. 27
+    ('Злата', 'Романюк', '2005-10-21', '{"email": "zlata.romaniuk@lll.kpi.ua", "phone": "+380931356775", "telegram": "@romaniuk"}', '2023-07-20 11:16:00', 'banned'),  -- 39 студ. 28
+    ('Остап', 'Дяченко', '2005-05-06', '{"email": "ostap.diachenko@lll.kpi.ua", "phone": "+380951885822", "telegram": "@diachenko"}', '2023-07-21 12:23:00', 'registered'),  -- 40 студ. 29
+    ('Поліна', 'Захарченко', '2005-08-30', NULL, '2023-07-22 13:30:00', 'registered'),  -- 41 студ. 30
+    ('Владислав', 'Карпенко', '2001-04-18', '{"email": "vladyslav.karpenko@lll.kpi.ua"}', '2019-07-23 14:37:00', 'registered'),  -- 42 студ. 31
+    ('Христина', 'Мазур', '2001-07-25', '{"email": "khrystyna.mazur@lll.kpi.ua", "phone": "+380504079550"}', '2019-07-24 15:44:00', 'registered'),  -- 43 студ. 32
+    ('Денис', 'Онищенко', '2001-01-12', '{"email": "denys.onyshchenko@lll.kpi.ua", "phone": "+380939345239", "telegram": "@onyshchenko"}', '2019-07-25 16:51:00', 'inactive'),  -- 44 студ. 33
+    ('Юлія', 'Ярошенко', '2001-09-29', '{"email": "iuliia.iaroshenko@lll.kpi.ua", "phone": "+380989950485", "telegram": "@iaroshenko"}', '2019-07-26 17:58:00', 'registered'),  -- 45 студ. 34
+    ('Кирило', 'Білоус', '2001-11-16', NULL, '2019-07-27 18:05:00', 'registered'),  -- 46 студ. 35
+    ('Наталя', 'Сидоренко', '2001-03-03', '{"email": "natalia.sydorenko@lll.kpi.ua"}', '2019-07-10 10:12:00', 'registered'),  -- 47 студ. 36
+    ('Андріана', 'Волошин', '1999-06-21', '{"email": "andriana.voloshyn@lll.kpi.ua", "phone": "+380986109002"}', '2024-07-11 11:19:00', 'registered'),  -- 48 студ. 37
+    ('Віктор', 'Панченко', '1998-10-14', '{"email": "viktor.panchenko@lll.kpi.ua", "phone": "+380666204673", "telegram": "@panchenko"}', '2024-07-12 12:26:00', 'registered'),  -- 49 студ. 38
+    ('Мирослава', 'Гнатюк', '1999-02-28', '{"email": "myroslava.hnatiuk@lll.kpi.ua", "phone": "+380666009126", "telegram": "@hnatiuk"}', '2024-07-13 13:33:00', 'registered'),  -- 50 студ. 39
+    ('Едуард', 'Степаненко', '2005-12-09', NULL, '2024-07-14 14:40:00', 'registered');  -- 51 студ. 40
 
-INSERT INTO student (course, start_date, end_date, status, form_of_study, finance_source, person_id, tutor, group_id)
-VALUES (3, '2022-09-01', NULL, 'навчається', 'денна', 'бюджет', 11, 1, 1),
-       (3, '2022-09-01', NULL, 'навчається', 'денна', 'бюджет', 12, 1, 1),
-       (2, '2023-09-01', NULL, 'навчається', 'денна', 'контракт', 13, 2, 2),
-       (2, '2023-09-01', NULL, 'навчається', 'заочна', 'контракт', 14, 2, 2),
-       (1, '2024-09-01', NULL, 'навчається', 'денна', 'бюджет', 15, 3, 3),
-       (1, '2024-09-01', NULL, 'навчається', 'денна', 'бюджет', 16, 3, 3),
-       (4, '2021-09-01', NULL, 'навчається', 'денна', 'контракт', 17, 4, 4),
-       (4, '2021-09-01', '2025-06-30', 'випускник', 'денна', 'бюджет', 18, 4, 4),
-       (3, '2022-09-01', NULL, 'навчається', 'вечірня', 'контракт', 19, 5, 5),
-       (3, '2022-09-01', NULL, 'навчається', 'денна', 'бюджет', 20, 5, 5),
-       (2, '2023-09-01', NULL, 'навчається', 'денна', 'бюджет', 21, 6, 6),
-       (2, '2023-09-01', NULL, 'академ', 'денна', 'бюджет', 22, 6, 6),
-       (1, '2024-09-01', NULL, 'навчається', 'дистанційна', 'контракт', 23, 7, 7),
-       (1, '2024-09-01', NULL, 'навчається', 'денна', 'бюджет', 24, 7, 7),
-       (4, '2021-09-01', NULL, 'навчається', 'денна', 'контракт', 25, 8, 8);
 
-INSERT INTO student_curator (student_id, group_id)
-VALUES (7, 1),
-       (8, 2),
-       (15, 3);
+-- ============================== professor ====================================
+-- professor_id 1-11 == person_id 1-11
+INSERT INTO professor (person_id, start_year, professor_status, professor_degree, job_title)
+VALUES
+    ( 1, '2005-09-01', 'active',   'phd',       'professor'),            --  1 Сіренко
+    ( 2, '2010-09-01', 'active',   'phd',       'associate professor'),  --  2 Черненко
+    ( 3, '2001-09-01', 'active',   'phd',       'professor'),            --  3 Волков
+    ( 4, '2008-02-01', 'vacation', 'phd',       'associate professor'),  --  4 Яковенко
+    ( 5, '2012-09-01', 'active',   'masters',    NULL),                  --  5 Журенко  (без звання)
+    ( 6, '2015-09-01', 'active',   'phd',       'senior researcher'),    --  6 Дорошенко
+    ( 7, '1998-09-01', 'inactive', 'phd',       'professor'),            --  7 Руденко
+    ( 8, '2013-09-01', 'fired',    'masters',   'associate professor'),  --  8 Тимошенко
+    (9, '2020-09-01', 'active',    NULL,        NULL),                  -- 10 Андрієнко (аспірант)
+    (10, '2003-09-01', 'active',   'phd',       'professor'),            -- 11 Коваль    (без курсів)
+    (11, '2021-09-01', 'active',   'masters',    NULL);                  -- 12 Мельник   (без курсів)
 
-INSERT INTO student_lead (student_id, group_id)
-VALUES (2, 1),
-       (4, 2),
-       (6, 3),
-       (7, 4),
-       (10, 5),
-       (11, 6);
 
-INSERT INTO course (name, hours, credits, control_type, study_type, status)
-VALUES ('Програмування', 180, 6, 'екзамен', 'очна', 'активний'),
-       ('Математичний аналіз', 240, 8, 'екзамен', 'очна', 'активний'),
-       ('Дискретна математика', 150, 5, 'залік', 'очна', 'активний'),
-       ('Алгоритми та структури даних', 210, 7, 'екзамен', 'очна', 'активний'),
-       ('ООП', 180, 6, 'екзамен', 'очна', 'активний'),
-       ('Операційні системи', 150, 5, 'залік', 'очна', 'активний'),
-       ('Архітектура комп''ютерів', 120, 4, 'залік', 'очна', 'активний'),
-       ('Бази даних', 150, 5, 'залік', 'дистанційна', 'активний'),
-       ('Машинне навчання', 180, 6, 'екзамен', 'очна', 'активний'),
-       ('Комп''ютерні мережі', 150, 5, 'залік', 'очна', 'активний'),
-       ('Інженерія ПЗ', 210, 7, 'екзамен', 'очна', 'активний'),
-       ('Кібербезпека', 150, 5, 'залік', 'асинхронна', 'неактивний');
+-- =============================== student =====================================
+-- student_id 1-40 == person_id 12-51
+INSERT INTO student (person_id, student_status)
+VALUES
+    (12, 'active'),
+    (13, 'active'),
+    (14, 'active'),
+    (15, 'active'),
+    (16, 'active'),
+    (17, 'active'),
+    (18, 'active'),
+    (19, 'active'),
+    (20, 'active'),
+    (21, 'active'),
+    (22, 'active'),
+    (23, 'active'),
+    (24, 'active'),
+    (25, 'active'),
+    (26, 'active'),
+    (27, 'active'),
+    (28, 'active'),
+    (29, 'active'),
+    (30, 'expelled'),  -- відрахований
+    (31, 'active'),
+    (32, 'active'),
+    (33, 'active'),
+    (34, 'active'),
+    (35, 'active'),
+    (36, 'active'),
+    (37, 'active'),
+    (38, 'active'),
+    (39, 'academ'),  -- в академвідпустці
+    (40, 'active'),
+    (41, 'active'),
+    (42, 'graduated'),  -- бакалавр -> магістратура
+    (43, 'graduated'),
+    (44, 'expelled'),
+    (45, 'graduated'),
+    (46, 'graduated'),
+    (47, 'graduated'),
+    (48, 'active'),
+    (49, 'active'),
+    (50, 'active'),
+    (51, 'active');  -- без групи і без записів на курси
 
+
+-- ============================= specialties ===================================
+INSERT INTO specialties (specialty_code, field_of_knowledge)
+VALUES
+    ('121', 'Інформаційні технології'),
+    ('122', 'Інформаційні технології'),
+    ('123', 'Інформаційні технології'),
+    ('125', 'Інформаційні технології'),
+    ('113', 'Математика та статистика'),
+    ('172', 'Електроніка');
+
+
+-- =============================== cohort ======================================
+-- cohort_name - char(5), тому рівно 5 символів
+INSERT INTO cohort (cohort_name, specialty_code)
+VALUES
+    ('ІМ-2х', '121'),   -- 1
+    ('КН-2х', '122'),   -- 2
+    ('МІ-2х', '113'),   -- 3
+    ('ІМ-1х', '121'),   -- 4
+    ('ІМ-2х', '121');   -- 5  магістратура
+
+
+-- =============================== course ======================================
+INSERT INTO course (course_name, credits, course_status)
+VALUES
+    ('Програмування',                      6, 'active'),          --  1
+    ('Математичний аналіз',                8, 'active'),          --  2
+    ('Дискретна математика',               5, 'active'),          --  3
+    ('Алгоритми та структури даних',       7, 'active'),          --  4
+    ('Об''єктно-орієнтоване програмування', 6, 'active'),          --  5
+    ('Операційні системи',                 5, 'active'),          --  6
+    ('Архітектура комп''ютерів',            4, 'active'),          --  7
+    ('Машинне навчання',                   6, 'active'),          --  8
+    ('Комп''ютерні мережі',                 5, 'inactive'),        -- 9
+    ('Інженерія програмного забезпечення', 7, 'active'),          -- 10
+    ('Кібербезпека',                       5, 'retired'),         -- 11 зняті з викладання
+    ('Хмарні технології',                  4, 'in development');  -- 12 без викладача і студентів
+
+
+-- =========================== course_teacher ==================================
+-- PK (course_id, professor_id): один викладач має рівно одну роль на курсі.
+-- Курс 13 ще не має викладача; викладачі 11 і 12 не ведуть жодного курсу.
 INSERT INTO course_teacher (course_id, professor_id, professor_role)
-VALUES (1, 1, 'лектор'),
-       (1, 10, 'викладач практики'),
-       (2, 2, 'лектор'),
-       (3, 3, 'лектор'),
-       (4, 4, 'лектор'),
-       (5, 5, 'лектор'),
-       (6, 6, 'лектор'),
-       (7, 7, 'лектор'),
-       (8, 8, 'лектор'),
-       (9, 4, 'лектор'),
-       (10, 10, 'лектор'),
-       (11, 1, 'лектор'),
-       (12, 2, 'лектор');
+VALUES
+    ( 1,  1, 'lecturer'),
+    ( 1, 10, 'practice'),
+    ( 2,  2, 'full_ownership'),
+    ( 3,  3, 'lecturer'),
+    ( 3, 10, 'practice'),
+    ( 4,  4, 'lecturer'),
+    ( 4,  6, 'practice'),
+    ( 5,  5, 'lecturer'),
+    ( 5,  1, 'practice'),
+    ( 6,  6, 'full_ownership'),
+    ( 7,  7, 'lecturer'),
+    ( 9,  4, 'lecturer'),
+    ( 9,  6, 'practice'),
+    (10, 9, 'full_ownership'),
+    (11,  1, 'lecturer'),
+    (12,  8, 'full_ownership');
 
+
+-- ========================= course_prerequisite ===============================
 INSERT INTO course_prerequisite (course_id, prerequisite_course_id)
 VALUES (4, 1),  -- Алгоритми потребують Програмування
        (5, 1),  -- ООП потребує Програмування
