@@ -55,7 +55,6 @@ model orders {
   status              order_status_enum    @default(Pending)
   order_product       order_product[]
   customer            customer             @relation(fields: [customer_id], references: [customer_id], onUpdate: NoAction)
-  payment_data        payment_data         @relation(fields: [payment_data_id, customer_id], references: [payment_data_id, customer_id], onUpdate: NoAction)
   address             address              @relation(fields: [shipping_address_id, customer_id], references: [address_id, customer_id], onUpdate: NoAction)
 }
 
@@ -68,7 +67,6 @@ model payment_data {
   expiration_date String         @db.VarChar(5)
   is_default      Boolean        @default(false)
   deleted_at      DateTime?      @db.Timestamp(6)
-  orders          orders[]
   customer        customer       @relation(fields: [customer_id], references: [customer_id], onUpdate: NoAction)
 
   @@unique([payment_data_id, customer_id], map: "uq_payment_customer")

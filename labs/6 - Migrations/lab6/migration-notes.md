@@ -4,10 +4,6 @@
 **Опис зміни:**  
 Додано нову таблицю `review` для зберігання відгуків користувачів про товари.
 
-**Команда:**
-```bash
-npx prisma migrate dev --name add_review_table
-```
 
 **Зміни у `prisma/schema.prisma`:**
 
@@ -71,10 +67,6 @@ ALTER TABLE "review" ADD CONSTRAINT "review_product_id_fkey" FOREIGN KEY ("produ
 **Опис зміни:**  
 До існуючої таблиці `product` додано новий необов'язковий стовпець `sku` (артикул товару, `VARCHAR(64)`) з обмеженням унікальності (`@unique`).
 
-**Команда:**
-```bash
-npx prisma migrate dev --name add_product_sku
-```
 
 **Зміни у `prisma/schema.prisma`:**
 
@@ -123,10 +115,6 @@ CREATE UNIQUE INDEX "product_sku_key" ON "product"("sku");
 **Опис зміни:**  
 З таблиці `product` видалено застарілий стовпець `description`. Оскільки операція видаляє дані стовпця назавжди, під час застосування міграції було підтверджено попередження Prisma.
 
-**Команда:**
-```bash
-npx prisma migrate dev --name drop_product_description
-```
 
 **Зміни у `prisma/schema.prisma`:**
 
@@ -167,8 +155,87 @@ ALTER TABLE "product" DROP COLUMN "description";
 
 ---
 
+## Міграція 4: Видалення зв'язку між `orders` та `payment_data` (`drop_orders_payment_relation`)
+
+**Опис зміни:**
+
+Видалено зовнішній ключ (зв'язок `@relation`) між таблицями `orders` та `payment_data`. При цьому сам стовпець `payment_data_id` у таблиці `orders` та всі дані в таблицях збережено.
+
+
+**Зміни у `prisma/schema.prisma`:**
+
+*До:*
+
+```prisma
+model orders {
+  order_id            Int                  @id @default(autoincrement())
+  customer_id         Int
+  payment_data_id     Int
+  shipping_address_id Int
+  shipping_method     shipping_method_enum
+  order_date          DateTime             @default(now()) @db.Timestamp(6)
+  status              order_status_enum    @default(Pending)
+  order_product       order_product[]
+  customer            customer             @relation(fields: [customer_id], references: [customer_id], onUpdate: NoAction)
+  payment_data        payment_data         @relation(fields: [payment_data_id, customer_id], references: [payment_data_id, customer_id], onUpdate: NoAction)
+  address             address              @relation(fields: [shipping_address_id, customer_id], references: [address_id, customer_id], onUpdate: NoAction)
+}
+
+model payment_data {
+  payment_data_id Int            @id @default(autoincrement())
+  customer_id     Int
+  card_type       card_type_enum
+  card_mask       String         @db.VarChar(20)
+  expiration_date String         @db.VarChar(5)
+  is_default      Boolean        @default(false)
+  deleted_at      DateTime?      @db.Timestamp(6)
+  orders          orders[]
+  customer        customer       @relation(fields: [customer_id], references: [customer_id], onUpdate: NoAction)
+
+  @@unique([payment_data_id, customer_id], map: "uq_payment_customer")
+}
+```
+
+*Після:*
+
+```prisma
+model orders {
+  order_id            Int                  @id @default(autoincrement())
+  customer_id         Int
+  payment_data_id     Int
+  shipping_address_id Int
+  shipping_method     shipping_method_enum
+  order_date          DateTime             @default(now()) @db.Timestamp(6)
+  status              order_status_enum    @default(Pending)
+  order_product       order_product[]
+  customer            customer             @relation(fields: [customer_id], references: [customer_id], onUpdate: NoAction)
+  address             address              @relation(fields: [shipping_address_id, customer_id], references: [address_id, customer_id], onUpdate: NoAction)
+}
+
+model payment_data {
+  payment_data_id Int            @id @default(autoincrement())
+  customer_id     Int
+  card_type       card_type_enum
+  card_mask       String         @db.VarChar(20)
+  expiration_date String         @db.VarChar(5)
+  is_default      Boolean        @default(false)
+  deleted_at      DateTime?      @db.Timestamp(6)
+  customer        customer       @relation(fields: [customer_id], references: [customer_id], onUpdate: NoAction)
+
+  @@unique([payment_data_id, customer_id], map: "uq_payment_customer")
+}
+```
+
+**Згенерований SQL (`migration.sql`):**
+
+```sql
+-- DropForeignKey
+ALTER TABLE "orders" DROP CONSTRAINT "orders_payment_data_id_customer_id_fkey";
+```
+
 ## Перевірка 
 
 ![alt text](image.png)
 ![alt text](image-1.png)
-
+![alt text](image-2.png)
+![alt text](image-3.png)
