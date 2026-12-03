@@ -108,7 +108,73 @@ ORDER BY trip.segment_departure ASC;
 
 ## Діма
 
+### Запит 1. Зведена статистика квитків за статусами (агрегація та групування)
+Агрегування показників продажів за кожним статусом квитка (`ticket_status`) у таблиці `ticket_segment`: підрахунок кількості квитків (`COUNT`), загальної суми (`SUM`), середньої (`AVG`), мінімальної (`MIN`) та максимальної (`MAX`) вартості з переведенням копійок у гривні та округленням (`ROUND`).  
+Групування `GROUP BY ticket_status` дозволяє швидко оцінити фінансовий обсяг оплачених, утриманих, повернутих і прострочених бронювань, а сортування `ORDER BY total_amount_uah DESC` одразу виводить категорії з найбільшим обігом.
 
+```sql
+SELECT 
+    ticket_status,
+    COUNT(ticket_id) AS tickets_count,
+    ROUND(SUM(price) / 100.0, 2) AS total_amount_uah,
+    ROUND(AVG(price) / 100.0, 2) AS avg_price_uah,
+    ROUND(MIN(price) / 100.0, 2) AS min_price_uah,
+    ROUND(MAX(price) / 100.0, 2) AS max_price_uah
+FROM ticket_segment
+GROUP BY ticket_status
+ORDER BY total_amount_uah DESC;
+```
+
+![Запит 1 Діма](screenshots/olap1_dima.png)
+
+### Запит 2. Фактичний дохід за маршрутами з урахуванням маршрутів без продажів (`LEFT JOIN`)
+Підрахунок кількості оплачених квитків (`PAID`) та фактичного виторгу в гривнях у розрізі кожного маршруту (`routes` → `trips` → `ticket_segment`).  
+Використання `LEFT JOIN` і винесення фільтра `ts.ticket_status = 'PAID'` безпосередньо в умову `ON` (а не у `WHERE`) гарантує, що маршрути, які ще не мають рейсів або оплачених квитків, не зникнуть зі звіту, а завдяки `COALESCE(..., 0)` їхній дохід коректно відобразиться як `0.00`.
+
+```sql
+SELECT 
+    r.route_number,
+    r.route_name,
+    COUNT(ts.ticket_id) AS paid_tickets_count,
+    ROUND(COALESCE(SUM(ts.price), 0) / 100.0, 2) AS actual_revenue_uah
+FROM routes r
+LEFT JOIN trips t ON t.route_id = r.route_id
+LEFT JOIN ticket_segment ts 
+    ON ts.trip_id = t.trip_id 
+    AND ts.ticket_status = 'PAID'
+GROUP BY r.route_id, r.route_number, r.route_name
+ORDER BY actual_revenue_uah DESC;
+```
+
+![Запит 2 Діма](screenshots/olap2_dima.png)
+
+### Запит 3. Порівняння вартості квитка із середньою ціною по маршруту (корельований підзапит у `SELECT`)
+Аналіз цінових відхилень кожного квитка відносно середньої вартості квитка на відповідному маршруті: виведення пасажира, сегмента поїздки, ціни квитка та різниці із середнім значенням (`diff_from_route_avg_uah`).  
+Для розрахунку середньої ціни конкретного маршруту застосовано корельований підзапит у реченні `SELECT` (`WHERE t_sub.route_id = r.route_id`), що дозволяє порівняти кожен окремий квиток із середнім показником його маршруту без втрати деталізації рядків через `GROUP BY`.
+
+```sql
+SELECT 
+    ts.ticket_id,
+    r.route_number,
+    r.route_name,
+    ts.passenger_lastname || ' ' || ts.passenger_name AS passenger,
+    ts.from_station_name || ' — ' || ts.to_station_name AS segment,
+    ROUND(ts.price / 100.0, 2) AS ticket_price_uah,
+    ROUND((
+        ts.price - (
+            SELECT AVG(ts_sub.price)
+            FROM ticket_segment ts_sub
+            INNER JOIN trips t_sub ON t_sub.trip_id = ts_sub.trip_id
+            WHERE t_sub.route_id = r.route_id
+        )
+    ) / 100.0, 2) AS diff_from_route_avg_uah
+FROM ticket_segment ts
+INNER JOIN trips t ON t.trip_id = ts.trip_id
+INNER JOIN routes r ON r.route_id = t.route_id
+ORDER BY r.route_number, ts.price DESC;
+```
+
+![Запит 3 Діма](screenshots/olap3_dima.png)
 
 ---
 
