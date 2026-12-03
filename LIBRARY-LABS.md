@@ -13,7 +13,7 @@
 | 5 | Функціональні залежності та нормалізація | [normalization](db-lab5-library/normalization.md) | lab5-library |
 | 6 | Інтроспекція й три зміни через Prisma | [migration-notes](db-lab6-library/migration-notes.md) | lab6-library |
 
-Гілки послідовні: кожна наступна містить попередні роботи. Для перегляду лише нового кроку порівняти lab2-library з lab1-library, lab3-library з lab2-library тощо. PR до master викладача до злиття попередніх робіт також покаже їхні зміни; це потрібно врахувати при виборі base. Гілку 2 опубліковано, гілки 3-6 поки локальні. Вони спираються на виправлену версію лабораторної 2.
+Гілки послідовні: кожна наступна містить попередні роботи. Для перегляду лише нового кроку порівняти lab2-library з lab1-library, lab3-library з lab2-library тощо. PR до master викладача до злиття попередніх робіт також покаже їхні зміни; це потрібно врахувати при виборі base. Гілки 1-6 опубліковано. PR лабораторної 5: https://github.com/ZheniaTrochun/db-intro-course/pull/400. PR лабораторної 6: https://github.com/ZheniaTrochun/db-intro-course/pull/401. Формат подання: асинхронна здача.
 
 ## Звірка із завданнями
 
