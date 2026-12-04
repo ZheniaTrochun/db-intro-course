@@ -47,3 +47,12 @@ SET start_time = '2026-12-08 19:00'
 WHERE class_id = 2;
 
 SELECT class_id, name, start_time FROM GroupClass WHERE class_id = 2;
+
+
+-- Видаляємо скасований запис Ірини на пілатес
+SELECT * FROM Booking WHERE status = 'cancelled';
+
+DELETE FROM Booking
+WHERE client_id = 3 AND class_id = 3 AND status = 'cancelled';
+
+SELECT * FROM Booking WHERE status = 'cancelled';
