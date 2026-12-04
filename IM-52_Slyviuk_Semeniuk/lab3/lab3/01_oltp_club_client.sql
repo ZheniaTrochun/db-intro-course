@@ -36,3 +36,19 @@ COMMIT;
 -- Перевіряємо, що клієнт і абонемент з'явились
 SELECT * FROM Client WHERE client_id = 5;
 SELECT * FROM Membership WHERE client_id = 5;
+
+-- Клієнт змінив номер телефону: дивимось рядок до і після зміни
+SELECT client_id, phone FROM Client WHERE client_id = 2;
+
+UPDATE Client
+SET phone = '+380639998877'
+WHERE client_id = 2;
+
+SELECT client_id, phone FROM Client WHERE client_id = 2;
+
+-- Продовжуємо абонемент клієнтки Олени ще на місяць
+UPDATE Membership
+SET end_date = '2027-01-01'
+WHERE membership_id = 1;
+
+SELECT membership_id, end_date FROM Membership WHERE membership_id = 1;
