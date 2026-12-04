@@ -29,8 +29,9 @@ CREATE TABLE user_subscription (
     subscription_date TIMESTAMP,
     next_pay          TIMESTAMP,
     plan              subscription_plan NOT NULL,
-
-    CHECK (next_pay >= subscription_date OR next_pay IS NULL)
+    
+    CONSTRAINT chk_user_subscription_dates
+        CHECK (next_pay >= subscription_date OR next_pay IS NULL)
 );
 
 CREATE TABLE book (
@@ -54,7 +55,8 @@ CREATE TABLE genre (
     title           VARCHAR(100) NOT NULL,
     description     TEXT,
 
-    CHECK (parent_genre_id <> id OR parent_genre_id IS NULL)
+    CONSTRAINT chk_genre_not_self_parent
+        CHECK (parent_genre_id IS NULL OR parent_genre_id <> id)
 );
 
 CREATE TABLE shelf (
@@ -73,28 +75,29 @@ CREATE TABLE rate (
     type      rate_type   NOT NULL,
     status    rate_status NOT NULL DEFAULT 'pending',
 
-    CHECK (rating IS NOT NULL OR text IS NOT NULL)
+    CONSTRAINT chk_rate_has_content
+        CHECK (text IS NOT NULL OR rating IS NOT NULL)
 );
 
 CREATE TABLE book_author (
     id        UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id   UUID        NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     book_isbn VARCHAR(20) NOT NULL REFERENCES book(isbn) ON DELETE CASCADE,
-    UNIQUE (user_id, book_isbn)
+    CONSTRAINT uq_book_author UNIQUE (user_id, book_isbn)
 );
 
 CREATE TABLE book_on_shelf (
     id        UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     book_isbn VARCHAR(20) NOT NULL REFERENCES book(isbn) ON DELETE CASCADE,
     shelf_id  UUID        NOT NULL REFERENCES shelf(id) ON DELETE CASCADE,
-    UNIQUE (book_isbn, shelf_id)
+    CONSTRAINT uq_book_on_shelf UNIQUE (book_isbn, shelf_id)
 );
 
 CREATE TABLE book_genre (
     id        UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     book_isbn VARCHAR(20) NOT NULL REFERENCES book(isbn) ON DELETE CASCADE,
     genre_id  UUID        NOT NULL REFERENCES genre(id) ON DELETE CASCADE,
-    UNIQUE (book_isbn, genre_id)
+    CONSTRAINT uq_book_genre UNIQUE (book_isbn, genre_id)
 );
 
 CREATE TABLE on_user_subscription (
@@ -104,7 +107,9 @@ CREATE TABLE on_user_subscription (
     subscription_date     TIMESTAMP            NOT NULL DEFAULT CURRENT_TIMESTAMP,
     notification_settings notification_setting NOT NULL DEFAULT 'all',
     
-    CHECK (subscriber_id <> subscribed_on_id)
+    CONSTRAINT uq_user_subscription UNIQUE (subscriber_id, subscribed_on_id),
+    CONSTRAINT chk_no_self_subscription 
+        CHECK (subscriber_id <> subscribed_on_id)
 );
 
 CREATE TABLE on_genre_subscription (
@@ -112,5 +117,7 @@ CREATE TABLE on_genre_subscription (
     subscriber_id         UUID                 NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     genre_id              UUID                 NOT NULL REFERENCES genre(id) ON DELETE CASCADE,
     subscription_date     TIMESTAMP            NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    notification_settings notification_setting NOT NULL DEFAULT 'all'
+    notification_settings notification_setting NOT NULL DEFAULT 'all',
+
+    CONSTRAINT uq_genre_subscription UNIQUE (subscriber_id, genre_id)
 );
