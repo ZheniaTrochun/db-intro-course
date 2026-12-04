@@ -12,6 +12,7 @@
 * Коментування книг, 
 * Видання рецензій, 
 * Підписка на авторів та жанри, 
+* Співавторство
 
 ### Out of scope: 
 * Фізичні (офлайн) бібліотеки, 
@@ -30,6 +31,12 @@
 - Shelf - список книг створений автоматично, або користувачем
 - Genre - жанр книг (теж є свого роду списком, але на нього обов'язково посилається будь-яка книга)
 - Rate - якась реакція користувачів на книгу (комент, рецензія)
+### Associative entities:
+- BookAuthor - з'єднує книгу з автором
+- BookOnShelf - з'єднує книгу з полицею
+- BookGenre - визначає жанр книги
+- OnUserSubscription - поєднує двох користувачів
+- OnGenreSubscription - поєднує користувача і жарн
 
 ## Attributes:
 ### User: 
@@ -76,15 +83,34 @@
 - type - enum (comment, review) - NOT NULL
 - status - enum (draft, pending, approved, rejected) - NOT NULL
 
+### BookAuthor:
+**Only FKs**
+
+### BookOnShelf:
+**Only FKs**
+
+### BookGenre:
+**Only FKs**
+
+### OnUserSubscription:
+subscription_date - timestamp
+notification_settings - enum(all, recomend, nothing)
+
+### OnGenreSubscription
+subscription_date - timestamp
+notification_settings - enum(all, recomend, nothing)
+
 ## Relations:
 
 - User 1..1 - 1..1 UserProfile 
-- Book 0..N - 1..N User => потрібна асоціативна сутність
+- Book 0..N - 1..N User => Book 1..1 - 1..N BookAuthor and BookAuthor 0..N - 1..1 User
 - Book 1..1 - 1..1 BookMetadata 
-- Book 0..N - 0..N Shelf => потрібна асоціативна сутність
-- Book 0..N - 0..N Genre => потрібна асоціативна сутність
+- Book 0..N - 0..N Shelf => Book 1..1 - 0..N BookOnShelf and BookOnShelf 1..1 - 0..N Shelf
+- Book 0..N - 1..N Genre => Book 1..1 - 1..N BookGenre and BookGenre 0..N - 1..1 Genre
 - Rate 0..N - 1..1 User
 - Rate 0..N - 1..1 Book
+- User 0..N - 0..N User (підписка) => User 1..1 - 0..N OnUserSubscription and OnUserSubscription 0..N - 1..1 User
+- User 0..N - 0..N Genre (підписка) => User 1..1 - 0..N OnGenreSubscription and OnGenreSubscription 0..N - 1..1 Genre
 
 
 ### Виконав: Гавязь Максим ІМ-53
