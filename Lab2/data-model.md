@@ -19,74 +19,74 @@
 ## Attributes:
 ### User: 
 - **id - UUID - PK** - унікальний ідентифікатор користувача
-- **nickname - str - NOT NULL UNIQUE** - нікнейм користувача
-- **email - str - NOT NULL UNIQUE** - ел. пошта
-- **pass_hash - str - NOT NULL** - хеш паролю, який має звірятись при авторизації
+- **nickname - VARCHAR(50) - NOT NULL UNIQUE** - нікнейм користувача
+- **email - VARCHAR(255) - NOT NULL UNIQUE** - ел. пошта
+- **pass_hash - VARCHAR(255) - NOT NULL** - хеш паролю, який має звірятись при авторизації
 - **role - enum (user, moderator, administartor) - NOT NULL** - чи є користувач модератором чи адміністратором
 
 ### UserPrifile:
 - **user_id - UUID - PK, FK** - посиланя на ідентифікаторр юзера для реалізації 1..1
-- **avatar_image_url - str** - пряме посилання на аватар користувача
-- **profile_description - str** - опис профілю
-- **name - str** - ім'я
-- **surname - str** - призвище
-- **phone - str UNIQUE** - номер моб. телефону
+- **avatar_image_url - TEXT** - пряме посилання на аватар користувача
+- **profile_description - TEXT** - опис профілю
+- **name - VARCHAR(50)** - ім'я
+- **surname - VARCHAR(50)** - призвище
+- **phone - VARCHAR(20) UNIQUE** - номер моб. телефону
 
 ### UserSubscription:
 - **user_id - UUID - PK, FK** - посиланя на ідентифікаторр юзера для реалізації 1..1
-- **subscription_date - timestamp** - дата підписки
-- **next_pay - timestamp** - дата наступної оплати
+- **subscription_date - TIMESTAMP** - дата підписки
+- **next_pay - TIMESTAMP** - дата наступної оплати
 - **plan - enum(basic, premium) - NOT NULL** - чи є в користувача підписка
 
 ### Book:
-- **isbn - str - PK** - унікальний міжнародний ідентифікатор для книг
-- **title - str - NOT NULL UNIQUE** - нпазва
+- **isbn - VARCHAR(20) - PK** - унікальний міжнародний ідентифікатор для книг
+- **title - VARCHAR(255) - NOT NULL UNIQUE** - нпазва
 - **status - enum(draft, published, archived) - NOT NULL** - статус книги
 - **subscription_level (guest, basic, premium) - NOT NULL** - чи загальнооодоступна ця книга, чи за підпискоою
 
 ### BookMetadata:
-- **book_isbn - str - PK, FK** - поосилання на книгу для реалізації 1..1
-- **description - str** - оопис книги
-- **publicationDate - timestamp** - дата публікації книги (може бути NULL, якщо книга не публіковалась)
-- **pages - int** - кількість сторінок
+- **book_isbn - VARCHAR(20) - PK, FK** - поосилання на книгу для реалізації 1..1
+- **description - TEXT** - оопис книги
+- **publicationDate - TIMESTAMP** - дата публікації книги (може бути NULL, якщо книга не публіковалась)
+- **pages - INTEGER** - кількість сторінок
 - **language - enum(ukrainian, english, mandarin) NOT NULL** - мова, якою написана кнга
 
 ### Shelf:
 - **id - UUID - PK** - унікальний ідентифікатор полиці
 - **user_id - UUID - FK** - посилання на користувача
-- **title - str - NOT NULL** - назва полиці 
-- **description - str** - опис
+- **title - VARCHAR(150) - NOT NULL** - назва полиці 
+- **description - TEXT** - опис
 
 ### Genre: 
 - **id - UUID - PK** - унікальний ідентифікатор жанру
 - **parrent_genre_id - UUID - FK** - посилання на батьківський жанр
-- **title - str - NOT NULL** - назва жанру
-- **description - str** - опис жанру
+- **title - VARCHAR(150) - NOT NULL** - назва жанру
+- **description - TEXT** - опис жанру
 
 ### Rate:
 - **id - UUID - PK** - унікат=льний ідентифікатор кожного відгуку
 - **user_id - UUID - FK NOT NULL** - посилання на юзера
-- **book_isbn - str - FK, NOT NULL** - посилання на книгу
-- **text - str** - текст повідомленя
-- **rating - int** - виставлена оцінка
+- **book_isbn - VARCHAR(20) - FK, NOT NULL** - посилання на книгу
+- **text - TEXT** - текст повідомленя
+- **rating - INTEGER** - виставлена оцінка
 - **type - enum (comment, review) - NOT NULL** - це рецензія, чи коментар
 - **status - enum (draft, pending, approved, rejected) - NOT NULL** - статус модерації
 
 ### BookAuthor:
 - **id - UUID - PK** - унікальний ідентифікатоор авторства
 - **user_id - UUID - FK NOT NULL** - посилання
-- **book_isbn - str - FK NOT NULL** - посилання
+- **book_isbn - VARCHAR(20) - FK NOT NULL** - посилання
 - UNIQUE (user_id, book_isbn)
 
 ### BookOnShelf:
 - **id - UUID - PK**
-- **book_isbn - str - FK NOT NULL**
+- **book_isbn - VARCHAR(20) - FK NOT NULL**
 - **shelf_id - UUID - FK NOT NULL**
 - UNIQUE (book_isbn, shelf_id)
  
 ### BookGenre:
 - **id - UUID - PK**
-- **book_isbn - str - FK NOT NULL**
+- **book_isbn - VARCHAR(20) - FK NOT NULL**
 - **genre_id - UUID - FK NOT NULL**
 - UNIQUE (book_isbn, genre_id)
  
@@ -94,14 +94,14 @@
 - **subscription_id - UUID - PK** - унікальний ідентифікатор підписка
 - **subscriber_id - UUID - FK** - поосилання на того, хто підписався
 - **subscribed_on_id - UUID - FK** - посилання на кого підписались
-- **subscription_date - timestamp NOT NULL** - коли підписались
+- **subscription_date - TIMESTAMP NOT NULL** - коли підписались
 - **notification_settings - enum(all, recomend, nothing) NOT NULL** - які повідомлення надсилати
 
 ### OnGenreSubscription
 - **subscription_id - UUID - PK** - унікальний ідентифікатор підписка
 - **subscriber_id - UUID - FK** - поосилання на того, хто підписався
 - **genre_id - UUID - FK** - поосилання на жанр
-- **subscription_date - timestamp NOT NULL** - коли підписались
+- **subscription_date - TIMESTAMP NOT NULL** - коли підписались
 - **notification_settings - enum(all, recomend, nothing) NOT NULL** - які повідомлення надсилати
 
 ## Relations:
