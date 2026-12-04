@@ -19,10 +19,15 @@ VALUES
     (12, 'yulia@example.com', 'sample-hash-12', 'Юлія', NULL, 'user', '2026-03-15 15:10:00+02'),
     (13, 'roman@example.com', 'sample-hash-13', 'Роман', NULL, 'user', '2026-03-17 11:25:00+02'),
     (14, 'alina@example.com', 'sample-hash-14', 'Аліна', NULL, 'user', '2026-03-19 17:40:00+02'),
-    (15, 'deleted@example.com', 'sample-hash-15', 'Видалений користувач', NULL, 'user', '2025-10-01 12:00:00+03');
+    (15, 'deleted@example.com', 'sample-hash-15', 'Видалений користувач', NULL, 'user', '2025-10-01 12:00:00+03'),
+    (16, 'ivan.old@example.com', 'sample-hash-16', 'Іван', NULL, 'user', '2025-09-12 10:00:00+03'),
+    (17, 'oksana.old@example.com', 'sample-hash-17', 'Оксана', NULL, 'user', '2025-11-03 18:30:00+02');
 
 INSERT INTO USER_DELETION (user_id, deleted_at)
-VALUES (15, '2026-01-05 12:00:00+02');
+VALUES
+    (15, '2026-01-05 12:00:00+02'),
+    (16, '2026-02-14 09:00:00+02'),
+    (17, '2026-03-01 20:15:00+02');
 
 INSERT INTO CITY (city_id, name, region)
 VALUES
@@ -77,7 +82,7 @@ INSERT INTO VENUE_TYPE_ASSIGNMENT (venue_id, venue_type_id)
 SELECT series.venue_id, ((series.venue_id - 1) % 6) + 1
 FROM generate_series(1, 15) AS series(venue_id);
 INSERT INTO VENUE_TYPE_ASSIGNMENT (venue_id, venue_type_id)
-VALUES (1, 4), (3, 4), (6, 1), (8, 6), (10, 2), (13, 1), (15, 4);
+VALUES (1, 4), (3, 4), (6, 1), (8, 6), (10, 2), (13, 2), (15, 4);
 
 INSERT INTO VENUE_FEATURE (venue_id, feature_id)
 SELECT series.venue_id, ((series.venue_id - 1) % 8) + 1
