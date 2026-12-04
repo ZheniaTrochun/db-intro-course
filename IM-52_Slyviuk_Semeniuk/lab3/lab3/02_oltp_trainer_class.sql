@@ -31,3 +31,19 @@ COMMIT;
 -- Перевіряємо нове заняття і запис
 SELECT * FROM GroupClass WHERE class_id = 5;
 SELECT * FROM Booking WHERE class_id = 5;
+
+-- Ірина прийшла на йогу: змінюємо статус запису
+SELECT booking_id, status FROM Booking WHERE client_id = 3 AND class_id = 1;
+
+UPDATE Booking
+SET status = 'attended'
+WHERE client_id = 3 AND class_id = 1;
+
+SELECT booking_id, status FROM Booking WHERE client_id = 3 AND class_id = 1;
+
+-- Кросфіт переносять на годину пізніше
+UPDATE GroupClass
+SET start_time = '2026-12-08 19:00'
+WHERE class_id = 2;
+
+SELECT class_id, name, start_time FROM GroupClass WHERE class_id = 2;
