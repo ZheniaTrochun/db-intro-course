@@ -14,3 +14,20 @@ SELECT MIN(price)           AS min_price,
        MAX(price)           AS max_price,
        ROUND(AVG(price), 2) AS avg_price
 FROM Membership;
+
+-- Кількість проданих абонементів і виручка за кожним типом
+SELECT type, COUNT(*) AS sold, SUM(price) AS revenue
+FROM Membership
+GROUP BY type
+ORDER BY sold DESC;
+
+-- Оплати за способом оплати
+SELECT method, COUNT(*) AS payments_count, SUM(amount) AS total
+FROM Payment
+GROUP BY method;
+
+-- Лише ті способи оплати, через які надійшло понад 5000 грн
+SELECT method, SUM(amount) AS total
+FROM Payment
+GROUP BY method
+HAVING SUM(amount) > 5000;
