@@ -20,3 +20,19 @@ WHERE m.club_id = 1;
 SELECT payment_id, membership_id, amount, payment_date
 FROM Payment
 WHERE method = 'card' AND amount > 1000;
+
+-- Новий клієнт купує місячний абонемент і одразу платить (в одній транзакції)
+BEGIN;
+INSERT INTO Client (first_name, last_name, phone, email, birth_date)
+VALUES ('Анна', 'Савчук', '+380955556677', 'anna.s@gmail.com', '2003-06-18');
+
+INSERT INTO Membership (client_id, club_id, type, price, start_date, end_date)
+VALUES (5, 2, 'monthly', 800.00, '2026-12-04', '2027-01-04');
+
+INSERT INTO Payment (membership_id, amount, payment_date, method)
+VALUES (5, 800.00, '2026-12-04', 'card');
+COMMIT;
+
+-- Перевіряємо, що клієнт і абонемент з'явились
+SELECT * FROM Client WHERE client_id = 5;
+SELECT * FROM Membership WHERE client_id = 5;
