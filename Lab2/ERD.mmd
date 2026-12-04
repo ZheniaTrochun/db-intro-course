@@ -1,0 +1,120 @@
+erDiagram
+    direction LR
+
+    UserProfile {
+        uuid user_id PK,FK
+        string avatar_image_url
+        string profile_description
+        string name
+        string surname
+        string phone UK
+    }
+
+    UserSubscription {
+        uuid user_id PK,FK
+        timestamp subscription_date
+        timestamp next_pay
+        enum plan "basic, premium | NN"
+    }
+
+    BookMetadata {
+        string book_isbn PK,FK
+        string description
+        timestamp publicationDate
+        int pages
+        enum language "uk, en, zh | NN"
+    }
+
+    User {
+        uuid id PK
+        string nickname UK "NN"
+        string email UK "NN"
+        string pass_hash "NN"
+        enum role "user, mod, admin | NN"
+    }
+
+    Book {
+        string isbn PK
+        string title UK "NN"
+        enum status "draft, published, archived | NN"
+        enum subscription_level "guest, basic, premium | NN"
+    }
+
+    OnUserSubscription {
+        uuid subscription_id PK
+        uuid subscriber_id FK "NN"
+        uuid subscribed_on_id FK "NN"
+        timestamp subscription_date "NN"
+        enum notification_settings "all, recomend, nothing | NN"
+    }
+
+    Rate {
+        uuid id PK
+        uuid user_id FK "NN"
+        string book_isbn FK "NN"
+        string text
+        int rating
+        enum type "comment, review | NN"
+        enum status "draft, pending, approved, rejected | NN"
+    }
+
+    BookAuthor {
+        uuid id PK
+        uuid user_id FK "NN, UQ(user, book)"
+        string book_isbn FK "NN, UQ(user, book)"
+    }
+
+    Shelf {
+        uuid id PK
+        uuid user_id FK "NULL = auto"
+        string title "NN"
+        string description
+    }
+
+    BookOnShelf {
+        uuid id PK
+        string book_isbn FK "NN, UQ(book, shelf)"
+        uuid shelf_id FK "NN, UQ(book, shelf)"
+    }
+
+    BookGenre {
+        uuid id PK
+        string book_isbn FK "NN, UQ(book, genre)"
+        uuid genre_id FK "NN, UQ(book, genre)"
+    }
+
+    OnGenreSubscription {
+        uuid subscription_id PK
+        uuid subscriber_id FK "NN"
+        uuid genre_id FK "NN"
+        timestamp subscription_date "NN"
+        enum notification_settings "all, recomend, nothing | NN"
+    }
+
+    Genre {
+        uuid id PK
+        uuid parrent_genre_id FK "NULL = root"
+        string title "NN"
+        string description
+    }
+
+    UserProfile ||--|| User : "profile"
+    UserSubscription ||--|| User : "subscription"
+    BookMetadata ||--|| Book : "metadata"
+
+    User ||--o{ OnUserSubscription : "subscribes"
+    User ||--o{ OnUserSubscription : "subscribed to"
+    User ||--o{ Rate : "writes"
+    User ||--o{ BookAuthor : "authors"
+    User |o--o{ Shelf : "owns"
+    User ||--o{ OnGenreSubscription : "subscribes"
+
+    Book ||--o{ Rate : "receives"
+    Book ||--|{ BookAuthor : "written by"
+    Book ||--o{ BookOnShelf : "placed on"
+    Book ||--|{ BookGenre : "tagged with"
+
+    Shelf ||--o{ BookOnShelf : "contains"
+    Genre ||--o{ BookGenre : "categorizes"
+    Genre ||--o{ OnGenreSubscription : "has subscribers"
+    Genre |o--o{ Genre : "parent of"
