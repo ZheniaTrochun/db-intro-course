@@ -48,6 +48,7 @@
 - role - enum (user, moderator, administartor) - NOT NULL
 
 ### UserPrifile:
+- user_id - UUID - PK, FK
 - avatar_image_url - str
 - profile_description - str
 - name - str
@@ -55,6 +56,7 @@
 - phone - str
 
 ### UserSubscription:
+- user_id - UUID - PK, FK
 - subscription_date - timestamp
 - next_pay - timestamp
 - plan - enum(basic, premium) - NOT NULL
@@ -66,42 +68,59 @@
 - subscription_level (guest, basic, premium) - NOT NULL
 
 ### BookMetadata:
+- book_isbn - str - PK, FK
 - description - str
 - publicationDate - timestamp
 - pages - int
-- language - enum(ukrainian, english, mandarin)
+- language - enum(ukrainian, english, mandarin) 
 
 ### Shelf:
 - id - UUID - PK
+- user_id - UUID - FK
 - title - str - NOT NULL
 - description - str
 
 ### Genre: 
 - id - UUID - PK
+- parrent_genre_id - UUID - FK
 - title - str - NOT NULL
 - description - str
 
 ### Rate:
 - id - UUID - PK
+- user_id - UUID - FK NOT NULL
+- book_isbn - str - FK, NOT NULL
 - text - str
 - rating - int
 - type - enum (comment, review) - NOT NULL
 - status - enum (draft, pending, approved, rejected) - NOT NULL
 
 ### BookAuthor:
-**Only FKs**
+- id - UUID - PK
+- user_id - UUID - FK
+- book_isbn - str - FK
 
 ### BookOnShelf:
-**Only FKs**
-
+- id - UUID - PK
+- book_isbn - str - FK
+- shelf_id - UUID - FK
+ 
 ### BookGenre:
-**Only FKs**
-
+- id - UUID - PK
+- book_isbn - str - FK
+- genre_id - UUID - FK
+ 
 ### OnUserSubscription:
+subscription_id - UUID - PK
+subscriber_id - UUID - FK
+subscribed_on_id - UUID - FK
 subscription_date - timestamp NOT NULL
 notification_settings - enum(all, recomend, nothing) NOT NULL
 
 ### OnGenreSubscription
+subscription_id - UUID - PK
+subscriber_id - UUID - FK
+genre_id - UUID - FK
 subscription_date - timestamp NOT NULL
 notification_settings - enum(all, recomend, nothing) NOT NULL
 
@@ -109,14 +128,16 @@ notification_settings - enum(all, recomend, nothing) NOT NULL
 
 - User 1..1 - 1..1 UserProfile 
 - User 1..1 - 1..1 UserSubscription
+- User 0..1 - 0..N Shelf
 - Book 0..N - 1..N User => Book 1..1 - 1..N BookAuthor and BookAuthor 0..N - 1..1 User
 - Book 1..1 - 1..1 BookMetadata 
-- Book 0..N - 0..N Shelf => Book 1..1 - 0..N BookOnShelf and BookOnShelf 1..1 - 0..N Shelf
+- Book 0..N - 0..N Shelf => Book 1..1 - 0..N BookOnShelf and BookOnShelf 0..N - 1..1 Shelf
 - Book 0..N - 1..N Genre => Book 1..1 - 1..N BookGenre and BookGenre 0..N - 1..1 Genre
 - Rate 0..N - 1..1 User
 - Rate 0..N - 1..1 Book
 - User 0..N - 0..N User (підписка) => User 1..1 - 0..N OnUserSubscription and OnUserSubscription 0..N - 1..1 User
 - User 0..N - 0..N Genre (підписка) => User 1..1 - 0..N OnGenreSubscription and OnGenreSubscription 0..N - 1..1 Genre
+- Genre 0..1 - 0..N Genre (піджанри)
 
 
 ### Виконав: Гавязь Максим ІМ-53
