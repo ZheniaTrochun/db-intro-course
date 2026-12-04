@@ -19,34 +19,45 @@
 * Аудіокниги, 
 * Рецензії на серії книг,
 * Коментарі на рецензії,
+* Книги написані мовою поза списку: українська, англійська, мандаринська
 
 ## Entities
 
 - User - користувач, його дані
+- UserProfile - профіль користувача
 - Book - конкретна книга
+- BookMetadata - додаткова інф-ція про книгу
 - Shelf - список книг створений автоматично, або користувачем
 - Genre - жанр книг (теж є свого роду списком, але на нього обов'язково посилається будь-яка книга)
-- Review - рецензія - розкрита думка про книгу з оцінкою
-- Comment - теж саме, що і рецензія, але без оцінки і менш "формальне"
+- Rate - якась реакція користувачів на книгу (комент, рецензія)
 
 ## Attributes:
 ### User: 
 - id - UUID - PK
 - nickname - str - NOT NULL
-- name - str
-- surname - str
 - email - str - NOT NULL
 - pass_hash - str - NOT NULL
+- role - enum (user, moderator, administartor) - NOT NULL
+
+### UserPrifile:
+- avatar_image_url - str
+- profile description - str
+- name - str
+- surname - str
 - phone - str
 - subscription_type - enum(basic, premium) - NOT NULL
-- role - enum (user, moderator, administartor) - NOT NULL
 
 ### Book:
 - isbn - str - PK
 - title - str - NOT NULL
+- status - enum(draft, published, archived) - NOT NULL
+- subscription_level (guest, basic, premium) - NOT NULL
+
+### BookMetadata:
 - description - str
-- status - enum(draft, published, archived) NOT NULL
-- subscription_level (guest, basic, premium) NOT NULL
+- publicationDate - timestamp
+- pages - int
+- language - enum(ukrainian, english, mandarin)
 
 ### Shelf:
 - id - UUID - PK
@@ -58,16 +69,12 @@
 - title - str - NOT NULL
 - description - str
 
-### Review:
+### Rate:
 - id - UUID - PK
-- text - str - NOT NULL
+- text - str
 - rating - int
-- status - enum (draft, pending, approved, rejected) NOT NULL
-
-### Comment:
-- id - UUID - PK
-- text - str - NOT NULL
-- status - enum (draft, pending, approved, rejected) NOT NULL
+- type - enum (comment, review) - NOT NULL
+- status - enum (draft, pending, approved, rejected) - NOT NULL
 
 
 ### Виконав: Гавязь Максим ІМ-53
