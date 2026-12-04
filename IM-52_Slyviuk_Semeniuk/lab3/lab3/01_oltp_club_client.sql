@@ -52,3 +52,14 @@ SET end_date = '2027-01-01'
 WHERE membership_id = 1;
 
 SELECT membership_id, end_date FROM Membership WHERE membership_id = 1;
+
+-- Касир помилково вніс оплату двічі: бачимо дубль і видаляємо зайвий рядок
+INSERT INTO Payment (membership_id, amount, payment_date, method)
+VALUES (4, 850.00, '2026-12-04', 'cash');
+
+SELECT * FROM Payment WHERE membership_id = 4;
+
+DELETE FROM Payment
+WHERE membership_id = 4 AND payment_date = '2026-12-04';
+
+SELECT * FROM Payment WHERE membership_id = 4;
