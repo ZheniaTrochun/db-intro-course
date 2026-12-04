@@ -1,10 +1,10 @@
--- Лабораторна робота 4: аналітичні SQL-запити (OLAP)
--- База: схема і дані лабораторної 2 (labs/2 - DDL/create.sql, example_data.sql).
--- Запити лише читають дані, тому їх можна виконувати в будь-якому порядку.
+-- лаба 4, olap запити по нашій шаурмі
+-- база та сама шо в лабі 2 (create.sql + example_data.sql)
+-- тут тільки селекти нічого не міняється, тому порядок не важливий
 
--- БАЗОВА АГРЕГАЦІЯ --------------------------------------------------------------------------------
+-- базова агрегація -------------------------------------------------------------------------------
 
--- 1. Загальна статистика видимих відгуків: кількість, середня, мінімальна й максимальна оцінка
+-- 1. скільки видимих відгуків і яка в них середня, мін і макс оцінка
 SELECT COUNT(*) AS reviews_count,
     ROUND(AVG(rating), 2) AS avg_rating,
     MIN(rating) AS min_rating,
@@ -12,13 +12,13 @@ SELECT COUNT(*) AS reviews_count,
 FROM review
 WHERE status = 'visible';
 
--- 2. Сумарні покази й кліки всіх рекламних кампаній та загальний CTR у відсотках
+-- 2. скільки всього показів і кліків по рекламі + загальний ctr в процентах
 SELECT SUM(impressions) AS total_impressions,
     SUM(clicks) AS total_clicks,
     ROUND(100.0 * SUM(clicks) / SUM(impressions), 2) AS ctr_percent
 FROM promotion_stat;
 
--- 3. Ціни доступних позицій меню: кількість, найдешевша, найдорожча й середня ціна
+-- 3. ціни в меню (тільки то шо можна замовити): скільки позицій, мін макс і середня
 SELECT COUNT(*) AS items_count,
     MIN(price) AS min_price,
     MAX(price) AS max_price,
@@ -26,16 +26,16 @@ SELECT COUNT(*) AS items_count,
 FROM menu_item
 WHERE is_available;
 
--- ГРУПУВАННЯ --------------------------------------------------------------------------------------
+-- групування -------------------------------------------------------------------------------------
 
--- 4. Кількість закладів за статусом модерації
+-- 4. скільки закладів в кожному статусі модерації
 SELECT status,
     COUNT(*) AS venues_count
 FROM venue
 GROUP BY status
 ORDER BY venues_count DESC, status;
 
--- 5. Кількість видимих відгуків і середня оцінка для кожного закладу
+-- 5. по кожному закладу кількість видимих відгуків і середня оцінка
 SELECT venue_id,
     COUNT(*) AS reviews_count,
     ROUND(AVG(rating), 2) AS avg_rating
@@ -44,9 +44,9 @@ WHERE status = 'visible'
 GROUP BY venue_id
 ORDER BY avg_rating DESC;
 
--- ФІЛЬТРУВАННЯ ГРУП (HAVING) ----------------------------------------------------------------------
+-- фільтр груп через having ----------------------------------------------------------------------
 
--- 6. Заклади, що мають більше одного видимого відгуку
+-- 6. заклади де більше одного видимого відгука
 SELECT venue_id,
     COUNT(*) AS reviews_count
 FROM review
@@ -54,9 +54,9 @@ WHERE status = 'visible'
 GROUP BY venue_id
 HAVING COUNT(*) > 1;
 
--- JOIN --------------------------------------------------------------------------------------------
+-- джоіни -----------------------------------------------------------------------------------------
 
--- 7. INNER JOIN: заклади з назвою міста та області
+-- 7. inner join: заклади разом з містом і областю
 SELECT v.name AS venue,
     v.status,
     c.name AS city,
@@ -65,7 +65,7 @@ FROM venue v
     INNER JOIN city c ON c.city_id = v.city_id
 ORDER BY c.name, v.name;
 
--- 8. LEFT JOIN: заклади, на які ще немає жодного відгуку
+-- 8. left join: заклади на які ще нема ні одного відгуку
 SELECT v.venue_id,
     v.name AS venue,
     v.status
@@ -74,7 +74,7 @@ FROM venue v
 WHERE r.review_id IS NULL
 ORDER BY v.venue_id;
 
--- 9. RIGHT JOIN: скільки відгуків написав кожен користувач, включно з тими, хто не написав жодного
+-- 9. right join: скільки відгуків написав кожен юзер, навіть ті хто нічого не писав
 SELECT u.display_name,
     u.role,
     COUNT(r.review_id) AS reviews_count
@@ -83,7 +83,7 @@ FROM review r
 GROUP BY u.user_id, u.display_name, u.role
 ORDER BY reviews_count DESC, u.user_id;
 
--- 10. CROSS JOIN: скільки закладів кожного типу є в кожному місті, включно з нулями
+-- 10. cross join: скільки закладів кожного типу в кожному місті (нулі теж показує)
 SELECT c.name AS city,
     t.name AS venue_type,
     COUNT(v.venue_id) AS venues_count
@@ -95,9 +95,9 @@ FROM city c
 GROUP BY c.name, t.name
 ORDER BY c.name, t.name;
 
--- ПІДЗАПИТИ ---------------------------------------------------------------------------------------
+-- підзапити --------------------------------------------------------------------------------------
 
--- 11. Підзапит у WHERE: доступні позиції меню, дорожчі за середню ціну доступних позицій
+-- 11. підзапит в where: позиції меню які дорожчі за середню ціну
 SELECT name,
     price
 FROM menu_item
@@ -109,7 +109,7 @@ WHERE is_available
     )
 ORDER BY price DESC;
 
--- 12. Підзапити в SELECT: для кожного закладу найдешевша позиція меню та кількість видимих відгуків
+-- 12. підзапити в select: для кожного закладу сама дешева позиція і скільки відгуків
 SELECT v.name AS venue,
     (
         SELECT MIN(m.price)
@@ -125,7 +125,7 @@ SELECT v.name AS venue,
 FROM venue v
 ORDER BY v.venue_id;
 
--- 13. Підзапит у HAVING: заклади, середня оцінка яких вища за середню оцінку по всіх видимих відгуках
+-- 13. підзапит в having: заклади в яких середня оцінка вища ніж середня по всім відгукам
 SELECT v.name AS venue,
     ROUND(AVG(r.rating), 2) AS avg_rating
 FROM venue v
@@ -138,9 +138,9 @@ HAVING AVG(r.rating) > (
         WHERE status = 'visible'
     );
 
--- БАГАТОТАБЛИЧНА АГРЕГАЦІЯ ------------------------------------------------------------------------
+-- агрегація по кількох таблицях ------------------------------------------------------------------
 
--- 14. Рейтинг міст: кількість закладів, видимих відгуків і середня оцінка
+-- 14. рейтинг міст: скільки закладів, відгуків і яка середня оцінка
 SELECT c.name AS city,
     COUNT(DISTINCT v.venue_id) AS venues_count,
     COUNT(r.review_id) AS visible_reviews,
@@ -152,7 +152,7 @@ FROM city c
 GROUP BY c.city_id, c.name
 ORDER BY avg_rating DESC NULLS LAST;
 
--- 15. Ефективність рекламних кампаній: заклад, місто, статус, покази, кліки та CTR
+-- 15. наскільки норм працює реклама: заклад, місто, статус, покази кліки і ctr
 SELECT p.promotion_id,
     v.name AS venue,
     c.name AS city,
