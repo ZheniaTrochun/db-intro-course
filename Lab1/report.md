@@ -29,4 +29,45 @@
 - Review - рецензія - розкрита думка про книгу з оцінкою
 - Comment - теж саме, що і рецензія, але без оцінки і менш "формальне"
 
+## Attributes:
+### User: 
+- id - UUID - PK
+- nickname - str - NOT NULL
+- name - str
+- surname - str
+- email - str - NOT NULL
+- pass_hash - str - NOT NULL
+- phone - str
+- subscription_type - enum(basic, premium) - NOT NULL
+- role - enum (user, moderator, administartor) - NOT NULL
+
+### Book:
+- isbn - str - PK
+- title - str - NOT NULL
+- description - str
+- status - enum(draft, published, archived) NOT NULL
+- subscription_level (guest, basic, premium) NOT NULL
+
+### Shelf:
+- id - UUID - PK
+- title - str - NOT NULL
+- description - str
+
+### Genre: 
+- id - UUID - PK
+- title - str - NOT NULL
+- description - str
+
+### Review:
+- id - UUID - PK
+- text - str - NOT NULL
+- rating - int
+- status - enum (draft, pending, approved, rejected) NOT NULL
+
+### Comment:
+- id - UUID - PK
+- text - str - NOT NULL
+- status - enum (draft, pending, approved, rejected) NOT NULL
+
+
 ### Виконав: Гавязь Максим ІМ-53
