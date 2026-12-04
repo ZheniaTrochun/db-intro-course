@@ -31,3 +31,11 @@ SELECT method, SUM(amount) AS total
 FROM Payment
 GROUP BY method
 HAVING SUM(amount) > 5000;
+
+-- Виручка кожного клубу (Club + Membership + Payment)
+SELECT c.name AS club, COUNT(p.payment_id) AS payments_count, SUM(p.amount) AS revenue
+FROM Club c
+JOIN Membership m ON m.club_id = c.club_id
+JOIN Payment p    ON p.membership_id = m.membership_id
+GROUP BY c.name
+ORDER BY revenue DESC;
