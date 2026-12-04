@@ -42,8 +42,8 @@
 ## Attributes:
 ### User: 
 - id - UUID - PK
-- nickname - str - NOT NULL
-- email - str - NOT NULL
+- nickname - str - NOT NULL UNIQUE
+- email - str - NOT NULL UNIQUE
 - pass_hash - str - NOT NULL
 - role - enum (user, moderator, administartor) - NOT NULL
 
@@ -53,7 +53,7 @@
 - profile_description - str
 - name - str
 - surname - str
-- phone - str
+- phone - str UNIQUE
 
 ### UserSubscription:
 - user_id - UUID - PK, FK
@@ -63,7 +63,7 @@
 
 ### Book:
 - isbn - str - PK
-- title - str - NOT NULL
+- title - str - NOT NULL UNIQUE
 - status - enum(draft, published, archived) - NOT NULL
 - subscription_level (guest, basic, premium) - NOT NULL
 
@@ -72,7 +72,7 @@
 - description - str
 - publicationDate - timestamp
 - pages - int
-- language - enum(ukrainian, english, mandarin) 
+- language - enum(ukrainian, english, mandarin) NOT NULL
 
 ### Shelf:
 - id - UUID - PK
@@ -97,18 +97,21 @@
 
 ### BookAuthor:
 - id - UUID - PK
-- user_id - UUID - FK
-- book_isbn - str - FK
+- user_id - UUID - FK NOT NULL
+- book_isbn - str - FK NOT NULL
+- UNIQUE (user_id, book_isbn)
 
 ### BookOnShelf:
 - id - UUID - PK
-- book_isbn - str - FK
-- shelf_id - UUID - FK
+- book_isbn - str - FK NOT NULL
+- shelf_id - UUID - FK NOT NULL
+- UNIQUE (book_isbn, shelf_id)
  
 ### BookGenre:
 - id - UUID - PK
-- book_isbn - str - FK
-- genre_id - UUID - FK
+- book_isbn - str - FK NOT NULL
+- genre_id - UUID - FK NOT NULL
+- UNIQUE (book_isbn, genre_id)
  
 ### OnUserSubscription:
 subscription_id - UUID - PK
