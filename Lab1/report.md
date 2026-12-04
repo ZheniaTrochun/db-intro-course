@@ -26,6 +26,7 @@
 
 - User - користувач, його дані
 - UserProfile - профіль користувача
+- UserSubscription - дані про підписку користувача
 - Book - конкретна книга
 - BookMetadata - додаткова інф-ція про книгу
 - Shelf - список книг створений автоматично, або користувачем
@@ -48,11 +49,15 @@
 
 ### UserPrifile:
 - avatar_image_url - str
-- profile description - str
+- profile_description - str
 - name - str
 - surname - str
 - phone - str
-- subscription_type - enum(basic, premium) - NOT NULL
+
+### UserSubscription:
+- subscription_date - timestamp
+- next_pay - timestamp
+- plan - enum(basic, premium) - NOT NULL
 
 ### Book:
 - isbn - str - PK
@@ -93,16 +98,17 @@
 **Only FKs**
 
 ### OnUserSubscription:
-subscription_date - timestamp
-notification_settings - enum(all, recomend, nothing)
+subscription_date - timestamp NOT NULL
+notification_settings - enum(all, recomend, nothing) NOT NULL
 
 ### OnGenreSubscription
-subscription_date - timestamp
-notification_settings - enum(all, recomend, nothing)
+subscription_date - timestamp NOT NULL
+notification_settings - enum(all, recomend, nothing) NOT NULL
 
 ## Relations:
 
 - User 1..1 - 1..1 UserProfile 
+- User 1..1 - 1..1 UserSubscription
 - Book 0..N - 1..N User => Book 1..1 - 1..N BookAuthor and BookAuthor 0..N - 1..1 User
 - Book 1..1 - 1..1 BookMetadata 
 - Book 0..N - 0..N Shelf => Book 1..1 - 0..N BookOnShelf and BookOnShelf 1..1 - 0..N Shelf
