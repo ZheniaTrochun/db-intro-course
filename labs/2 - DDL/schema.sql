@@ -186,6 +186,12 @@ INSERT INTO Matches (match_id, tournament_id, player1_id, player2_id, winner_id,
      '33333333-3333-3333-3333-333333333333',
      '22222222-2222-2222-2222-222222222222',
      'Final', 'Finished', '2026-03-15 21:00:00+00', 131, 'c5eeec99-9c0b-4ef8-bb6d-6bb9bd380a55');
+     ('e3eeec99-9c0b-4ef8-bb6d-6bb9bd380a44', 
+     'a4444444-4444-4444-4444-444444444444', 
+     '22222222-2222-2222-2222-222222222222',
+     '33333333-3333-3333-3333-333333333333',
+     '22222222-2222-2222-2222-222222222222',
+     'Final', 'Finished', '2026-03-15 21:00:00+00', 131, 'c5eeec99-9c0b-4ef8-bb6d-6bb9bd380a55');
 
 INSERT INTO MatchSets (set_id, match_id, set_number, player1_games, player2_games, player1_tiebreak, player2_tiebreak) VALUES
     ('d1eeec99-9c0b-4ef8-bb6d-6bb9bd380a11', 'e1eeec99-9c0b-4ef8-bb6d-6bb9bd380a11', 1, 6, 4, NULL, NULL),

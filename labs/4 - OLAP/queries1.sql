@@ -22,7 +22,7 @@ FROM PlayerRankingHistory
 --Джоіни
 
 --Вивести список усіх завершених фінальних матчів (назва турніру, прізвище переможця та назва корту)
-SELECT tournament_name, last_name AS winner_surname, court_name
+SELECT t.tournament_name, p.last_name AS winner_surname, c.court_name
 FROM Matches m
 INNER JOIN Tournaments AS t ON m.tournament_id = t.tournament_id
 INNER JOIN Players AS p ON m.winner_id = p.player_id
