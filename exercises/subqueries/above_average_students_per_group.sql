@@ -39,6 +39,6 @@ JOIN student_avg sa ON sa.student_id = s.student_id
 JOIN group_avg ga ON ga.group_id = sg.group_id
 WHERE ROUND(sa.avg_student_grade, 2) > ROUND(ga.avg_group_grade, 2)
 ORDER BY sg.group_name ASC,
-         sa.avg_student_grade DESC,
+         ROUND(sa.avg_student_grade, 2) DESC,
          full_name ASC,
          s.student_id ASC;
