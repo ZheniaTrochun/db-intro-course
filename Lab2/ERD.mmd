@@ -2,100 +2,100 @@ erDiagram
     direction LR
 
     UserProfile {
-        uuid user_id PK,FK
-        string avatar_image_url
-        string profile_description
-        string name
-        string surname
-        string phone UK
+        UUID user_id PK,FK
+        TEXT avatar_image_url
+        TEXT profile_description
+        VARCHAR(50) name
+        VARCHAR(50) surname
+        VARCHAR(20) phone UK
     }
 
     UserSubscription {
-        uuid user_id PK,FK
-        timestamp subscription_date
-        timestamp next_pay
+        UUID user_id PK,FK
+        TIMESTAMP subscription_date
+        TIMESTAMP next_pay
         enum plan "basic, premium | NN"
     }
 
     BookMetadata {
-        string book_isbn PK,FK
-        string description
-        timestamp publicationDate
-        int pages
+        VARCHAR(20) book_isbn PK,FK
+        TEXT description
+        TIMESTAMP publicationDate
+        INTEGER pages
         enum language "uk, en, zh | NN"
     }
 
     User {
-        uuid id PK
-        string nickname UK "NN"
-        string email UK "NN"
-        string pass_hash "NN"
+        UUID id PK
+        VARCHAR(50) nickname UK "NN"
+        VARCHAR(255) email UK "NN"
+        VARCHAR(255) pass_hash "NN"
         enum role "user, mod, admin | NN"
     }
 
     Book {
-        string isbn PK
-        string title UK "NN"
+        VARCHAR(20) isbn PK
+        VARCHAR(255) title UK "NN"
         enum status "draft, published, archived | NN"
         enum subscription_level "guest, basic, premium | NN"
     }
 
     OnUserSubscription {
-        uuid subscription_id PK
-        uuid subscriber_id FK "NN"
-        uuid subscribed_on_id FK "NN"
-        timestamp subscription_date "NN"
+        UUID subscription_id PK
+        UUID subscriber_id FK "NN"
+        UUID subscribed_on_id FK "NN"
+        TIMESTAMP subscription_date "NN"
         enum notification_settings "all, recomend, nothing | NN"
     }
 
     Rate {
-        uuid id PK
-        uuid user_id FK "NN"
-        string book_isbn FK "NN"
-        string text
-        int rating
+        UUID id PK
+        UUID user_id FK "NN"
+        VARCHAR(20) book_isbn FK "NN"
+        TEXT text
+        INTEGER rating
         enum type "comment, review | NN"
         enum status "draft, pending, approved, rejected | NN"
     }
 
     BookAuthor {
-        uuid id PK
-        uuid user_id FK "NN, UQ(user, book)"
-        string book_isbn FK "NN, UQ(user, book)"
+        UUID id PK
+        UUID user_id FK "NN, UQ(user, book)"
+        VARCHAR(20) book_isbn FK "NN, UQ(user, book)"
     }
 
     Shelf {
-        uuid id PK
-        uuid user_id FK "NULL = auto"
-        string title "NN"
-        string description
+        UUID id PK
+        UUID user_id FK "NULL = auto"
+        VARCHAR(150) title "NN"
+        TEXT description
     }
 
     BookOnShelf {
-        uuid id PK
-        string book_isbn FK "NN, UQ(book, shelf)"
-        uuid shelf_id FK "NN, UQ(book, shelf)"
+        UUID id PK
+        VARCHAR(20) book_isbn FK "NN, UQ(book, shelf)"
+        UUID shelf_id FK "NN, UQ(book, shelf)"
     }
 
     BookGenre {
-        uuid id PK
-        string book_isbn FK "NN, UQ(book, genre)"
-        uuid genre_id FK "NN, UQ(book, genre)"
+        UUID id PK
+        VARCHAR(20) book_isbn FK "NN, UQ(book, genre)"
+        UUID genre_id FK "NN, UQ(book, genre)"
     }
 
     OnGenreSubscription {
-        uuid subscription_id PK
-        uuid subscriber_id FK "NN"
-        uuid genre_id FK "NN"
-        timestamp subscription_date "NN"
+        UUID subscription_id PK
+        UUID subscriber_id FK "NN"
+        UUID genre_id FK "NN"
+        TIMESTAMP subscription_date "NN"
         enum notification_settings "all, recomend, nothing | NN"
     }
 
     Genre {
-        uuid id PK
-        uuid parrent_genre_id FK "NULL = root"
-        string title "NN"
-        string description
+        UUID id PK
+        UUID parrent_genre_id FK "NULL = root"
+        VARCHAR(150) title "NN"
+        TEXT description
     }
 
     UserProfile ||--|| User : "profile"
