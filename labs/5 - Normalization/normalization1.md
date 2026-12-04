@@ -106,3 +106,55 @@ ALTER TABLE Courts
 ALTER TABLE Courts
     DROP COLUMN tournament_id;
 ```
+
+
+
+
+## Таблиці Courts та Matches
+
+### Проблеми та аномалії
+У поточній схемі таблиця `Courts` містить посилання на конкретний розіграш турніру (`edition_id`), а таблиця `Matches` має одночасно `edition_id` та `court_id`. Через це виникає транзитивна залежність `match_id -> court_id -> edition_id`:
+- **Надлишковість:** інформація про розіграш турніру дублюється і в матчі, і в корті
+- **Аномалія оновлення:** можна помилково поставити матч одного турніру на корт іншого турніру
+- **Аномалія вставки:** щороку для кожного нового розіграшу (`edition_id`) довелося б створювати ті самі фізичні корти заново
+
+### Функціональні залежності
+- **Таблиця `Courts` (до виправлення):**
+  - `court_id -> court_name, edition_id`
+- **Таблиця `Matches` (до виправлення):**
+  - `match_id -> edition_id, player1_id, player2_id, winner_id, round, status, match_date, duration_minutes, court_id`
+  - транзитивна залежність: `match_id -> court_id -> edition_id`
+
+### Перевірка нормальних форм
+- **1НФ (виконується):** усі атрибути таблиць `Courts` та `Matches` атомарні, повторюваних груп немає
+- **2НФ (виконується):** обидві таблиці мають прості первинні ключі (`court_id` та `match_id`), часткових залежностей від частини ключа немає
+- **3НФ (порушується):** у `Matches` неключовий атрибут `edition_id` транзитивно визначається через інший неключовий атрибут `court_id` (`match_id -> court_id -> edition_id`)
+
+### Виправлення порушень (3НФ)
+Припускаємо, що турнір не змінює місце проведення, тому фізичний корт належить турніру (`Tournaments`), а не конкретному розіграшу (`TournamentEditions`):
+1. Замінюємо у `Courts` стовпець `edition_id` на `tournament_id` (`REFERENCES Tournaments(tournament_id)`), щоб `court_id` більше не визначав `edition_id`
+2. Додаємо тригер `match_court_check` (функцію `check_match_court()`) на `Matches`, який при `INSERT` або `UPDATE` перевіряє, що `court_id` належить тому самому турніру, що й `edition_id` матчу
+
+#### SQL
+```sql
+
+ALTER TABLE Courts ADD COLUMN tournament_id UUID;
+
+UPDATE Courts c
+SET tournament_id = e.tournament_id
+FROM TournamentEditions e
+WHERE e.edition_id = c.edition_id;
+
+
+ALTER TABLE Courts
+    ALTER COLUMN tournament_id SET NOT NULL,
+    ADD CONSTRAINT courts_tournament_id_fkey
+        FOREIGN KEY (tournament_id) REFERENCES Tournaments(tournament_id) ON DELETE CASCADE,
+    DROP COLUMN edition_id;
+
+
+CREATE FUNCTION check_match_court() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.court_id IS NOT NULL AND NOT EXISTS ( SELECT 1 FROM Courts c JOIN TournamentEditions e ON e.tournament_id = c.tournament_id WHERE c.court_id = NEW.court_id AND e.edition_id = NEW.edition_id ) THEN RAISE EXCEPTION 'Court \% does not belong to the tournament of edition \%', NEW.court_id, NEW.edition_id; END IF; RETURN NEW; END $$;
+
+CREATE TRIGGER match_court_check
+    BEFORE INSERT OR UPDATE OF court_id, edition_id ON Matches
+    FOR EACH ROW EXECUTE FUNCTION check_match_court();
