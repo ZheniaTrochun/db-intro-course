@@ -115,7 +115,7 @@ CREATE TRIGGER match_court_check
     BEFORE INSERT OR UPDATE OF court_id, edition_id ON Matches
     FOR EACH ROW EXECUTE FUNCTION check_match_court();
 
-    
+
 CREATE TABLE MatchSets (
     set_id UUID PRIMARY KEY,
     match_id UUID NOT NULL REFERENCES Matches(match_id) ON DELETE CASCADE,
@@ -190,7 +190,7 @@ INSERT INTO PlayerTitles (title_id, player_id, edition_id) VALUES
      '22222222-2222-2222-2222-222222222222',
      'a2222222-2222-2222-2222-222222222222');
 
-INSERT INTO Courts (court_id, edition_id, court_name) VALUES
+INSERT INTO Courts (court_id, tournament_id, court_name) VALUES
     ('c1eeec99-9c0b-4ef8-bb6d-6bb9bd380a11', 'a4444444-4444-4444-4444-444444444444', 'Center Court'),
     ('c2eeec99-9c0b-4ef8-bb6d-6bb9bd380a22', 'a4444444-4444-4444-4444-444444444444', 'Court 1'),
     ('c3eeec99-9c0b-4ef8-bb6d-6bb9bd380a33', 'a4444444-4444-4444-4444-444444444444', 'Court 2'),
