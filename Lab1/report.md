@@ -76,5 +76,15 @@
 - type - enum (comment, review) - NOT NULL
 - status - enum (draft, pending, approved, rejected) - NOT NULL
 
+## Relations:
+
+- User 1..1 - 1..1 UserProfile 
+- Book 0..N - 1..N User => потрібна асоціативна сутність
+- Book 1..1 - 1..1 BookMetadata 
+- Book 0..N - 0..N Shelf => потрібна асоціативна сутність
+- Book 0..N - 0..N Genre => потрібна асоціативна сутність
+- Rate 0..N - 1..1 User
+- Rate 0..N - 1..1 Book
+
 
 ### Виконав: Гавязь Максим ІМ-53
