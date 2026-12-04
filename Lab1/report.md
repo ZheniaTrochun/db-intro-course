@@ -32,6 +32,7 @@
 - Shelf - список книг створений автоматично, або користувачем
 - Genre - жанр книг (теж є свого роду списком, але на нього обов'язково посилається будь-яка книга)
 - Rate - якась реакція користувачів на книгу (комент, рецензія)
+
 ### Associative entities:
 - BookAuthor - з'єднує книгу з автором
 - BookOnShelf - з'єднує книгу з полицею
@@ -41,91 +42,91 @@
 
 ## Attributes:
 ### User: 
-- id - UUID - PK
-- nickname - str - NOT NULL UNIQUE
-- email - str - NOT NULL UNIQUE
-- pass_hash - str - NOT NULL
-- role - enum (user, moderator, administartor) - NOT NULL
+- **id - UUID - PK** - унікальний ідентифікатор користувача
+- **nickname - str - NOT NULL UNIQUE** - нікнейм користувача
+- **email - str - NOT NULL UNIQUE** - ел. пошта
+- **pass_hash - str - NOT NULL** - хеш паролю, який має звірятись при авторизації
+- **role - enum (user, moderator, administartor) - NOT NULL** - чи є користувач модератором чи адміністратором
 
 ### UserPrifile:
-- user_id - UUID - PK, FK
-- avatar_image_url - str
-- profile_description - str
-- name - str
-- surname - str
-- phone - str UNIQUE
+- **user_id - UUID - PK, FK** - посиланя на ідентифікаторр юзера для реалізації 1..1
+- **avatar_image_url - str** - пряме посилання на аватар користувача
+- **profile_description - str** - опис профілю
+- **name - str** - ім'я
+- **surname - str** - призвище
+- **phone - str UNIQUE** - номер моб. телефону
 
 ### UserSubscription:
-- user_id - UUID - PK, FK
-- subscription_date - timestamp
-- next_pay - timestamp
-- plan - enum(basic, premium) - NOT NULL
+- **user_id - UUID - PK, FK** - посиланя на ідентифікаторр юзера для реалізації 1..1
+- **subscription_date - timestamp** - дата підписки
+- **next_pay - timestamp** - дата наступної оплати
+- **plan - enum(basic, premium) - NOT NULL** - чи є в користувача підписка
 
 ### Book:
-- isbn - str - PK
-- title - str - NOT NULL UNIQUE
-- status - enum(draft, published, archived) - NOT NULL
-- subscription_level (guest, basic, premium) - NOT NULL
+- **isbn - str - PK** - унікальний міжнародний ідентифікатор для книг
+- **title - str - NOT NULL UNIQUE** - нпазва
+- **status - enum(draft, published, archived) - NOT NULL** - статус книги
+- **subscription_level (guest, basic, premium) - NOT NULL** - чи загальнооодоступна ця книга, чи за підпискоою
 
 ### BookMetadata:
-- book_isbn - str - PK, FK
-- description - str
-- publicationDate - timestamp
-- pages - int
-- language - enum(ukrainian, english, mandarin) NOT NULL
+- **book_isbn - str - PK, FK** - поосилання на книгу для реалізації 1..1
+- **description - str** - оопис книги
+- **publicationDate - timestamp** - дата публікації книги (може бути NULL, якщо книга не публіковалась)
+- **pages - int** - кількість сторінок
+- **language - enum(ukrainian, english, mandarin) NOT NULL** - мова, якою написана кнга
 
 ### Shelf:
-- id - UUID - PK
-- user_id - UUID - FK
-- title - str - NOT NULL
-- description - str
+- **id - UUID - PK** - унікальний ідентифікатор полиці
+- **user_id - UUID - FK** - посилання на користувача
+- **title - str - NOT NULL** - назва полиці 
+- **description - str** - опис
 
 ### Genre: 
-- id - UUID - PK
-- parrent_genre_id - UUID - FK
-- title - str - NOT NULL
-- description - str
+- **id - UUID - PK** - унікальний ідентифікатор жанру
+- **parrent_genre_id - UUID - FK** - посилання на батьківський жанр
+- **title - str - NOT NULL** - назва жанру
+- **description - str** - опис жанру
 
 ### Rate:
-- id - UUID - PK
-- user_id - UUID - FK NOT NULL
-- book_isbn - str - FK, NOT NULL
-- text - str
-- rating - int
-- type - enum (comment, review) - NOT NULL
-- status - enum (draft, pending, approved, rejected) - NOT NULL
+- **id - UUID - PK** - унікат=льний ідентифікатор кожного відгуку
+- **user_id - UUID - FK NOT NULL** - посилання на юзера
+- **book_isbn - str - FK, NOT NULL** - посилання на книгу
+- **text - str** - текст повідомленя
+- **rating - int** - виставлена оцінка
+- **type - enum (comment, review) - NOT NULL** - це рецензія, чи коментар
+- **status - enum (draft, pending, approved, rejected) - NOT NULL** - статус модерації
 
 ### BookAuthor:
-- id - UUID - PK
-- user_id - UUID - FK NOT NULL
-- book_isbn - str - FK NOT NULL
+- **id - UUID - PK** - унікальний ідентифікатоор авторства
+- **user_id - UUID - FK NOT NULL** - посилання
+- **book_isbn - str - FK NOT NULL** - посилання
 - UNIQUE (user_id, book_isbn)
 
 ### BookOnShelf:
-- id - UUID - PK
-- book_isbn - str - FK NOT NULL
-- shelf_id - UUID - FK NOT NULL
+- **id - UUID - PK**
+- **book_isbn - str - FK NOT NULL**
+- **shelf_id - UUID - FK NOT NULL**
 - UNIQUE (book_isbn, shelf_id)
  
 ### BookGenre:
-- id - UUID - PK
-- book_isbn - str - FK NOT NULL
-- genre_id - UUID - FK NOT NULL
+- **id - UUID - PK**
+- **book_isbn - str - FK NOT NULL**
+- **genre_id - UUID - FK NOT NULL**
 - UNIQUE (book_isbn, genre_id)
  
 ### OnUserSubscription:
-subscription_id - UUID - PK
-subscriber_id - UUID - FK
-subscribed_on_id - UUID - FK
-subscription_date - timestamp NOT NULL
-notification_settings - enum(all, recomend, nothing) NOT NULL
+- **subscription_id - UUID - PK** - унікальний ідентифікатор підписка
+- **subscriber_id - UUID - FK** - поосилання на того, хто підписався
+- **subscribed_on_id - UUID - FK** - посилання на кого підписались
+- **subscription_date - timestamp NOT NULL** - коли підписались
+- **notification_settings - enum(all, recomend, nothing) NOT NULL** - які повідомлення надсилати
 
 ### OnGenreSubscription
-subscription_id - UUID - PK
-subscriber_id - UUID - FK
-genre_id - UUID - FK
-subscription_date - timestamp NOT NULL
-notification_settings - enum(all, recomend, nothing) NOT NULL
+- **subscription_id - UUID - PK** - унікальний ідентифікатор підписка
+- **subscriber_id - UUID - FK** - поосилання на того, хто підписався
+- **genre_id - UUID - FK** - поосилання на жанр
+- **subscription_date - timestamp NOT NULL** - коли підписались
+- **notification_settings - enum(all, recomend, nothing) NOT NULL** - які повідомлення надсилати
 
 ## Relations:
 
@@ -141,6 +142,132 @@ notification_settings - enum(all, recomend, nothing) NOT NULL
 - User 0..N - 0..N User (підписка) => User 1..1 - 0..N OnUserSubscription and OnUserSubscription 0..N - 1..1 User
 - User 0..N - 0..N Genre (підписка) => User 1..1 - 0..N OnGenreSubscription and OnGenreSubscription 0..N - 1..1 Genre
 - Genre 0..1 - 0..N Genre (піджанри)
+
+## Діаграма:
+
+```mermaid
+erDiagram
+    User {
+        uuid id PK
+        string nickname UK "NOT NULL"
+        string email UK "NOT NULL"
+        string pass_hash "NOT NULL"
+        enum role "user, moderator, administrator | NOT NULL"
+    }
+
+    UserProfile {
+        uuid user_id PK,FK
+        string avatar_image_url
+        string profile_description
+        string name
+        string surname
+        string phone UK
+    }
+
+    UserSubscription {
+        uuid user_id PK,FK
+        timestamp subscription_date
+        timestamp next_pay
+        enum plan "basic, premium | NOT NULL"
+    }
+
+    Book {
+        string isbn PK
+        string title UK "NOT NULL"
+        enum status "draft, published, archived | NOT NULL"
+        enum subscription_level "guest, basic, premium | NOT NULL"
+    }
+
+    BookMetadata {
+        string book_isbn PK,FK
+        string description
+        timestamp publicationDate
+        int pages
+        enum language "ukrainian, english, mandarin | NOT NULL"
+    }
+
+    Shelf {
+        uuid id PK
+        uuid user_id FK "NULL для автоматичних полиць"
+        string title "NOT NULL"
+        string description
+    }
+
+    Genre {
+        uuid id PK
+        uuid parrent_genre_id FK "NULL для кореневих жанрів"
+        string title "NOT NULL"
+        string description
+    }
+
+    Rate {
+        uuid id PK
+        uuid user_id FK "NOT NULL"
+        string book_isbn FK "NOT NULL"
+        string text
+        int rating
+        enum type "comment, review | NOT NULL"
+        enum status "draft, pending, approved, rejected | NOT NULL"
+    }
+
+    BookAuthor {
+        uuid id PK
+        uuid user_id FK "NOT NULL | UNIQUE(user_id, book_isbn)"
+        string book_isbn FK "NOT NULL | UNIQUE(user_id, book_isbn)"
+    }
+
+    BookOnShelf {
+        uuid id PK
+        string book_isbn FK "NOT NULL | UNIQUE(book_isbn, shelf_id)"
+        uuid shelf_id FK "NOT NULL | UNIQUE(book_isbn, shelf_id)"
+    }
+
+    BookGenre {
+        uuid id PK
+        string book_isbn FK "NOT NULL | UNIQUE(book_isbn, genre_id)"
+        uuid genre_id FK "NOT NULL | UNIQUE(book_isbn, genre_id)"
+    }
+
+    OnUserSubscription {
+        uuid subscription_id PK
+        uuid subscriber_id FK "NOT NULL"
+        uuid subscribed_on_id FK "NOT NULL"
+        timestamp subscription_date "NOT NULL"
+        enum notification_settings "all, recomend, nothing | NOT NULL"
+    }
+
+    OnGenreSubscription {
+        uuid subscription_id PK
+        uuid subscriber_id FK "NOT NULL"
+        uuid genre_id FK "NOT NULL"
+        timestamp subscription_date "NOT NULL"
+        enum notification_settings "all, recomend, nothing | NOT NULL"
+    }
+
+    User ||--|| UserProfile : "has"
+    User ||--|| UserSubscription : "has"
+    Book ||--|| BookMetadata : "has"
+
+    User |o--o{ Shelf : "owns"
+    User ||--o{ Rate : "writes"
+    Book ||--o{ Rate : "receives"
+    Genre |o--o{ Genre : "parent of"
+
+    Book ||--|{ BookAuthor : "written by"
+    User ||--o{ BookAuthor : "authors"
+
+    Book ||--o{ BookOnShelf : "placed on"
+    Shelf ||--o{ BookOnShelf : "contains"
+
+    Book ||--|{ BookGenre : "tagged with"
+    Genre ||--o{ BookGenre : "categorizes"
+
+    User ||--o{ OnUserSubscription : "subscribes"
+    User ||--o{ OnUserSubscription : "subscribed to"
+
+    User ||--o{ OnGenreSubscription : "subscribes"
+    Genre ||--o{ OnGenreSubscription : "has subscribers"
+```
 
 
 ### Виконав: Гавязь Максим ІМ-53
