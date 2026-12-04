@@ -17,3 +17,17 @@ SELECT c.first_name, c.last_name, b.status
 FROM Booking b
 JOIN Client c ON c.client_id = b.client_id
 WHERE b.class_id = 1;
+
+
+-- Нове заняття і запис на нього нової клієнтки Анни (в одній транзакції)
+BEGIN;
+INSERT INTO GroupClass (club_id, trainer_id, name, start_time, duration_minutes, max_participants)
+VALUES (2, 3, 'Ранковий пілатес', '2026-12-10 08:00', 50, 12);
+
+INSERT INTO Booking (client_id, class_id, status)
+VALUES (5, 5, 'booked');
+COMMIT;
+
+-- Перевіряємо нове заняття і запис
+SELECT * FROM GroupClass WHERE class_id = 5;
+SELECT * FROM Booking WHERE class_id = 5;
