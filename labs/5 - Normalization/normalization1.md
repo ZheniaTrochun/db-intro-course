@@ -153,7 +153,19 @@ ALTER TABLE Courts
     DROP COLUMN edition_id;
 
 
-CREATE FUNCTION check_match_court() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.court_id IS NOT NULL AND NOT EXISTS ( SELECT 1 FROM Courts c JOIN TournamentEditions e ON e.tournament_id = c.tournament_id WHERE c.court_id = NEW.court_id AND e.edition_id = NEW.edition_id ) THEN RAISE EXCEPTION 'Court \% does not belong to the tournament of edition \%', NEW.court_id, NEW.edition_id; END IF; RETURN NEW; END $$;
+CREATE FUNCTION check_match_court() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    IF NEW.court_id IS NOT NULL AND NOT EXISTS (
+        SELECT 1
+        FROM Courts c
+        JOIN TournamentEditions e ON e.tournament_id = c.tournament_id
+        WHERE c.court_id = NEW.court_id AND e.edition_id = NEW.edition_id
+    ) THEN
+        RAISE EXCEPTION 'Court % does not belong to the tournament of edition %',
+            NEW.court_id, NEW.edition_id;
+    END IF;
+    RETURN NEW;
+END $$;
 
 CREATE TRIGGER match_court_check
     BEFORE INSERT OR UPDATE OF court_id, edition_id ON Matches
