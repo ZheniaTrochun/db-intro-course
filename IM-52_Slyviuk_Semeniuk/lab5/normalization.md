@@ -10,8 +10,8 @@
 | 1 | `01_alter_club_membership.sql` | `ALTER TABLE` для Club і Membership, нова таблиця Tariff | Слив'юк Вікторія |
 | 2 | `02_alter_groupclass.sql` | `ALTER TABLE` для GroupClass, перевірка запитів ЛР4 | Семенюк Ліліана |
 | 3 | `03_schema_3nf_part1.sql` | фінальна схема з нуля: Club, Client, Tariff, Membership, Payment | Слив'юк Вікторія |
-| 4 | `04_schema_3nf_part2.sql` | фінальна схема з нуля: Trainer, GroupClass, Booking | Семенюк Ліліана |
-| 5 | `er-diagram-3nf.png` | ER-діаграма після нормалізації | — |
+| 4 | `04_schema_3nf_part2.sql` | фінальна схема з нуля: Trainer, GroupClass, Booking | Слив'юк Вікторія |
+| 5 | `er-diagram-3nf.png` | ER-діаграма після нормалізації | Слив'юк Вікторія |
 
 Файли 1–2 переводять наявну базу ЛР2 у 3НФ (міграція, запускати після скриптів ЛР2).
 Файли 3–4 створюють ту саму 3НФ-схему з нуля разом із тестовими даними (запускати 3, потім 4).
