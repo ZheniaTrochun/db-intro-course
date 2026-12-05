@@ -67,4 +67,22 @@ INSERT INTO Membership (client_id, tariff_id, start_date, end_date) VALUES
     (1, 1, '2026-11-01', '2026-12-01'),
     (2, 2, '2026-01-15', '2027-01-15'),
     (3, 3, '2026-10-01', '2026-12-31'),
-    (4, 4,
+        (4, 4, '2026-12-01', '2026-12-31');
+
+INSERT INTO Payment (membership_id, amount, payment_date, method) VALUES
+    (1, 800.00,  '2026-11-01', 'card'),
+    (2, 3750.00, '2026-01-15', 'card'),
+    (2, 3750.00, '2026-07-15', 'card'),
+    (3, 2100.00, '2026-10-01', 'cash'),
+    (4, 850.00,  '2026-12-01', 'cash');
+
+INSERT INTO Payment (membership_id, amount, payment_date, method) VALUES
+    (1, 800.00,  '2026-11-01', 'card'),
+    (2, 3750.00, '2026-01-15', 'card'),
+    (2, 3750.00, '2026-07-15', 'card'),
+    (3, 2100.00, '2026-10-01', 'cash'),
+    (4, 850.00,  '2026-12-01', 'cash');
+
+SELECT * FROM Club;
+SELECT * FROM Tariff;
+SELECT * FROM Membership;
