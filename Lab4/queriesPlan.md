@@ -81,15 +81,37 @@ RIGHT JOIN genre child ON child.parent_genre_id = parent.id;
 
 #### Користувачі та кількість їхніх відгуків
 ```
-
+SELECT
+    u.nickname,
+    u.role,
+    (SELECT COUNT(*)
+     FROM rate r
+     WHERE r.user_id = u.id) AS total_rates
+FROM users u;
 ```
 
 #### Книги, обсяг яких перевищує середній по бібліотеці
 ```
-
+SELECT
+    b.title,
+    bm.pages
+FROM book b
+JOIN book_metadata bm ON b.isbn = bm.book_isbn
+WHERE bm.pages > (
+    SELECT AVG(pages)
+    FROM book_metadata
+);
 ```
 
 #### Користувачі, які ще не написали жодної книги
 ```
-
+SELECT
+    id,
+    nickname,
+    email
+FROM users
+WHERE id NOT IN (
+    SELECT DISTINCT user_id
+    FROM book_author
+);
 ```
