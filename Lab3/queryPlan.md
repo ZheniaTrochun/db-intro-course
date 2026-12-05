@@ -1,6 +1,5 @@
 ## SELECT запити:
 
-
 Книги, які написані раніше 2025 року
 ```sql
 SELECT isbm, publication_date, pages, language
@@ -95,5 +94,12 @@ WHERE subscriber_id = (SELECT id FROM users WHERE nickname = 'ivan_reader')
 
 Прибрати книгу з полиці
 ```
-
+DELETE FROM book_on_shelf
+WHERE book_isbn = '978-966-01-0001-1'
+  AND shelf_id = (
+      SELECT id FROM shelf
+      WHERE title = 'Для натхнення'
+        AND user_id = (SELECT id FROM users WHERE nickname = 'taras_writer')
+      LIMIT 1
+  );
 ```
