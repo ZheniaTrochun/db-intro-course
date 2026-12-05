@@ -7,3 +7,4 @@ node_modules/
 .windsurf/
 skills-lock.json
 generated/
+/generated/prisma
