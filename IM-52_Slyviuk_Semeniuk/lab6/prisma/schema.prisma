@@ -1,0 +1,113 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model booking {
+  booking_id Int        @id @default(autoincrement())
+  client_id  Int
+  class_id   Int
+  booked_at  DateTime   @default(now()) @db.Timestamp(6)
+  status     String     @db.VarChar(10)
+  groupclass groupclass @relation(fields: [class_id], references: [class_id], onDelete: NoAction, onUpdate: NoAction)
+  client     client     @relation(fields: [client_id], references: [client_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([client_id, class_id])
+}
+
+model client {
+  client_id         Int              @id @default(autoincrement())
+  first_name        String           @db.VarChar(50)
+  last_name         String           @db.VarChar(50)
+  phone             String           @unique @db.VarChar(20)
+  email             String           @unique @db.VarChar(100)
+  registration_date DateTime         @default(dbgenerated("CURRENT_DATE")) @db.Date
+  is_active         Boolean          @default(true)
+  booking           booking[]
+  membership        membership[]
+  trainerReviews    trainer_review[]
+}
+
+model club {
+  club_id Int       @id @default(autoincrement())
+  name    String    @db.VarChar(100)
+  city    String    @db.VarChar(50)
+  address String    @db.VarChar(200)
+  phone   String    @db.VarChar(20)
+  tariff  tariff[]
+  trainer trainer[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model groupclass {
+  class_id         Int       @id @default(autoincrement())
+  trainer_id       Int
+  name             String    @db.VarChar(50)
+  start_time       DateTime  @db.Timestamp(6)
+  duration_minutes Int       @db.SmallInt
+  max_participants Int       @db.SmallInt
+  booking          booking[]
+  trainer          trainer   @relation(fields: [trainer_id], references: [trainer_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model membership {
+  membership_id Int       @id @default(autoincrement())
+  client_id     Int
+  tariff_id     Int
+  start_date    DateTime  @db.Date
+  end_date      DateTime  @db.Date
+  client        client    @relation(fields: [client_id], references: [client_id], onDelete: NoAction, onUpdate: NoAction)
+  tariff        tariff    @relation(fields: [tariff_id], references: [tariff_id], onDelete: NoAction, onUpdate: NoAction)
+  payment       payment[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model payment {
+  payment_id    Int        @id @default(autoincrement())
+  membership_id Int
+  amount        Decimal    @db.Decimal(8, 2)
+  payment_date  DateTime   @db.Date
+  method        String     @db.VarChar(10)
+  membership    membership @relation(fields: [membership_id], references: [membership_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model tariff {
+  tariff_id  Int          @id @default(autoincrement())
+  club_id    Int
+  type       String       @db.VarChar(20)
+  price      Decimal      @db.Decimal(8, 2)
+  membership membership[]
+  club       club         @relation(fields: [club_id], references: [club_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([club_id, type])
+}
+
+model trainer {
+  trainer_id     Int              @id @default(autoincrement())
+  club_id        Int
+  first_name     String           @db.VarChar(50)
+  last_name      String           @db.VarChar(50)
+  specialization String           @db.VarChar(50)
+  phone          String           @unique @db.VarChar(20)
+  groupclass     groupclass[]
+  club           club             @relation(fields: [club_id], references: [club_id], onDelete: NoAction, onUpdate: NoAction)
+  trainerReviews trainer_review[]
+}
+
+model trainer_review {
+  review_id  Int      @id @default(autoincrement())
+  trainer_id Int
+  client_id  Int
+  rating     Int
+  comment    String?  @db.VarChar(255)
+  created_at DateTime @default(now()) @db.Timestamp(6)
+  trainer    trainer  @relation(fields: [trainer_id], references: [trainer_id])
+  client     client   @relation(fields: [client_id], references: [client_id])
+}
