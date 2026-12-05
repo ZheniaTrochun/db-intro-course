@@ -1,0 +1,423 @@
+// use prisma-8
+// Contract inferred from the live database schema. Edit as needed, then run `prisma contract emit`.
+
+namespace public {
+  model City {
+    cityId Int                                   @id(map: "city_pkey") @default(autoincrement()) @map("city_id")
+    name   String(storage: varchar, length: 255)
+    region String(storage: varchar, length: 255)
+    venues Venue[]
+
+    @@map("city")
+  }
+
+  model Feature {
+    featureId     Int                                   @id(map: "feature_pkey") @default(autoincrement()) @map("feature_id")
+    name          String(storage: varchar, length: 255) @unique(map: "feature_name_key")
+    venueFeatures VenueFeature[]
+
+    @@map("feature")
+  }
+
+  model Users {
+    userId                Int                                   @id(map: "users_pkey") @default(autoincrement()) @map("user_id")
+    email                 String(storage: varchar, length: 254) @unique(map: "users_email_key")
+    passHash              String                                @map("pass_hash")
+    displayName           String(storage: varchar, length: 50)  @map("display_name")
+    avatarUrl             String?                               @map("avatar_url")
+    role                  pg.enum(UserRole)                     @default("user")
+    createdAt             DateTime(precision: 6)                @default(now()) @map("created_at")
+    moderationActions     ModerationAction[]
+    photos                Photo[]
+    reviews               Review[]
+    reviewComments        ReviewComment[]
+    userDeletion          UserDeletion?
+    userFavorites         UserFavorite[]
+    venues                Venue[]
+    promotions            Promotion[]                           @relation(name: "fk_promotion_created_by")
+    promotionsPromotion   Promotion[]                           @relation(name: "fk_promotion_reviewed_by")
+    reports               Report[]                              @relation(name: "fk_report_handled_by")
+    reportsReport         Report[]                              @relation(name: "fk_report_reporter")
+    venueClaims           VenueClaim[]                          @relation(name: "fk_venue_claim_claimant")
+    venueClaimsVenueClaim VenueClaim[]                          @relation(name: "fk_venue_claim_reviewed_by")
+    venueStaffs           VenueStaff[]                          @relation(name: "fk_venue_staff_added_by")
+    venueStaffsVenueStaff VenueStaff[]                          @relation(name: "fk_venue_staff_user")
+
+    @@map("users")
+  }
+
+  model Venue {
+    venueId              Int                                   @id(map: "venue_pkey") @default(autoincrement()) @map("venue_id")
+    cityId               Int                                   @map("city_id")
+    createdBy            Int?                                  @map("created_by")
+    status               pg.enum(VenueStatus)                  @default("pending")
+    name                 String(storage: varchar, length: 255)
+    description          String
+    address              String
+    latitude             Float
+    longitude            Float
+    phoneNumber          String(storage: varchar, length: 20)  @map("phone_number")
+    createdAt            DateTime(precision: 6)                @default(now()) @map("created_at")
+    menuItems            MenuItem[]
+    moderationActions    ModerationAction[]
+    photoVenues          PhotoVenue[]
+    promotions           Promotion[]
+    reportVenues         ReportVenue[]
+    reviews              Review[]
+    userFavorites        UserFavorite[]
+    venueClaims          VenueClaim[]
+    venueFeatures        VenueFeature[]
+    venueSocialLinks     VenueSocialLink[]
+    venueStaffs          VenueStaff[]
+    venueTypeAssignments VenueTypeAssignment[]
+    workingHours         WorkingHours[]
+    city                 City                                  @relation(fields: [cityId], references: [cityId], map: "fk_venue_city", index: false)
+    users                Users?                                @relation(fields: [createdBy], references: [userId], onDelete: SetNull, map: "fk_venue_created_by", index: false)
+
+    @@check(expression: sql`((latitude >= ('-90'::integer)::double precision) AND (latitude <= (90)::double precision))`, map: "venue_latitude_check")
+    @@check(expression: sql`((longitude >= ('-180'::integer)::double precision) AND (longitude <= (180)::double precision))`, map: "venue_longitude_check")
+    @@map("venue")
+  }
+
+  model MenuItem {
+    menuItemId  Int                                   @id(map: "menu_item_pkey") @default(autoincrement()) @map("menu_item_id")
+    venueId     Int                                   @map("venue_id")
+    name        String(storage: varchar, length: 255)
+    description String
+    price       Decimal(precision: 10, scale: 2)
+    isAvailable Boolean                               @default(true) @map("is_available")
+    category    String?
+    venue       Venue                                 @relation(fields: [venueId], references: [venueId], onDelete: Cascade, map: "fk_menu_item_venue", index: false)
+
+    @@check(expression: sql`(price >= (0)::numeric)`, map: "menu_item_price_check")
+    @@map("menu_item")
+  }
+
+  model ModerationAction {
+    moderationActionId Int                             @id(map: "moderation_action_pkey") @default(autoincrement()) @map("moderation_action_id")
+    venueId            Int                             @map("venue_id")
+    moderatorId        Int                             @map("moderator_id")
+    action             pg.enum(ModerationActionAction)
+    note               String
+    createdAt          DateTime(precision: 6)          @default(now()) @map("created_at")
+    moderator          Users                           @relation(fields: [moderatorId], references: [userId], onDelete: Restrict, map: "fk_moderation_action_moderator", index: false)
+    venue              Venue                           @relation(fields: [venueId], references: [venueId], onDelete: Cascade, map: "fk_moderation_action_venue", index: false)
+
+    @@map("moderation_action")
+  }
+
+  model Photo {
+    photoId     Int                    @id(map: "photo_pkey") @default(autoincrement()) @map("photo_id")
+    uploadedBy  Int?                   @map("uploaded_by")
+    url         String
+    createdAt   DateTime(precision: 6) @default(now()) @map("created_at")
+    photoReview PhotoReview?
+    photoVenue  PhotoVenue?
+    users       Users?                 @relation(fields: [uploadedBy], references: [userId], onDelete: SetNull, map: "fk_photo_uploaded_by", index: false)
+
+    @@map("photo")
+  }
+
+  model Review {
+    reviewId       Int                    @id(map: "review_pkey") @default(autoincrement()) @map("review_id")
+    venueId        Int                    @map("venue_id")
+    userId         Int?                   @map("user_id")
+    rating         Int(storage: int2)
+    text           String
+    visitedOn      Date                   @map("visited_on")
+    status         pg.enum(ReviewStatus)  @default("visible")
+    createdAt      DateTime(precision: 6) @default(now()) @map("created_at")
+    updatedAt      DateTime(precision: 6) @default(now()) @map("updated_at")
+    photoReviews   PhotoReview[]
+    reportReviews  ReportReview[]
+    reviewComments ReviewComment[]
+    user           Users?                 @relation(fields: [userId], references: [userId], onDelete: SetNull, map: "fk_review_user", index: false)
+    venue          Venue                  @relation(fields: [venueId], references: [venueId], onDelete: Cascade, map: "fk_review_venue", index: "uq_review_venue_user")
+
+    @@unique([venueId, userId], map: "uq_review_venue_user")
+    @@check(expression: sql`((rating >= 1) AND (rating <= 10))`, map: "review_rating_check")
+    @@map("review")
+  }
+
+  model PhotoReview {
+    photoId  Int    @id(map: "photo_review_pkey") @map("photo_id")
+    reviewId Int    @map("review_id")
+    review   Review @relation(fields: [reviewId], references: [reviewId], onDelete: Cascade, map: "fk_photo_review", index: false)
+    photo    Photo  @relation(fields: [photoId], references: [photoId], onDelete: Cascade, map: "fk_photo_review_photo")
+
+    @@map("photo_review")
+  }
+
+  model PhotoVenue {
+    photoId Int   @id(map: "photo_venue_pkey") @map("photo_id")
+    venueId Int   @map("venue_id")
+    venue   Venue @relation(fields: [venueId], references: [venueId], onDelete: Cascade, map: "fk_photo_venue", index: false)
+    photo   Photo @relation(fields: [photoId], references: [photoId], onDelete: Cascade, map: "fk_photo_venue_photo")
+
+    @@map("photo_venue")
+  }
+
+  model Promotion {
+    promotionId    Int                      @id(map: "promotion_pkey") @default(autoincrement()) @map("promotion_id")
+    venueId        Int                      @map("venue_id")
+    createdBy      Int?                     @map("created_by")
+    _type          pg.enum(PromotionType)   @default("featured") @map("type")
+    title          String
+    description    String
+    imageUrl       String                   @map("image_url")
+    startsAt       DateTime(precision: 6)   @default(now()) @map("starts_at")
+    endsAt         DateTime(precision: 6)   @map("ends_at")
+    status         pg.enum(PromotionStatus) @default("draft")
+    reviewedBy     Int?                     @map("reviewed_by")
+    reviewedAt     DateTime(precision: 6)?  @map("reviewed_at")
+    reviewNote     String?                  @map("review_note")
+    promotionStats PromotionStat[]
+    users          Users?                   @relation(name: "fk_promotion_created_by", fields: [createdBy], references: [userId], onDelete: SetNull, map: "fk_promotion_created_by", index: false)
+    usersUsers     Users?                   @relation(name: "fk_promotion_reviewed_by", fields: [reviewedBy], references: [userId], onDelete: SetNull, map: "fk_promotion_reviewed_by", index: false)
+    venue          Venue                    @relation(fields: [venueId], references: [venueId], onDelete: Cascade, map: "fk_promotion_venue", index: false)
+
+    @@check(expression: sql`(ends_at >= starts_at)`, map: "chk_promotion_dates")
+    @@map("promotion")
+  }
+
+  model PromotionStat {
+    promotionStatId Int       @id(map: "promotion_stat_pkey") @default(autoincrement()) @map("promotion_stat_id")
+    promotionId     Int       @map("promotion_id")
+    statDate        Date      @map("stat_date")
+    impressions     Int       @default(0)
+    clicks          Int       @default(0)
+    promotion       Promotion @relation(fields: [promotionId], references: [promotionId], onDelete: Cascade, map: "fk_promotion_stat_promotion", index: "uq_promotion_stat_promotion_date")
+
+    @@unique([promotionId, statDate], map: "uq_promotion_stat_promotion_date")
+    @@check(expression: sql`(clicks <= impressions)`, map: "chk_promotion_stat_clicks")
+    @@check(expression: sql`(clicks >= 0)`, map: "promotion_stat_clicks_check")
+    @@check(expression: sql`(impressions >= 0)`, map: "promotion_stat_impressions_check")
+    @@map("promotion_stat")
+  }
+
+  model Report {
+    reportId      Int                    @id(map: "report_pkey") @default(autoincrement()) @map("report_id")
+    reporterId    Int?                   @map("reporter_id")
+    reason        String
+    status        pg.enum(ReportStatus)  @default("open")
+    handledBy     Int?                   @map("handled_by")
+    createdAt     DateTime(precision: 6) @default(now()) @map("created_at")
+    reportComment ReportComment?
+    reportReview  ReportReview?
+    reportVenue   ReportVenue?
+    users         Users?                 @relation(name: "fk_report_handled_by", fields: [handledBy], references: [userId], onDelete: SetNull, map: "fk_report_handled_by", index: false)
+    reporter      Users?                 @relation(name: "fk_report_reporter", fields: [reporterId], references: [userId], onDelete: SetNull, map: "fk_report_reporter", index: false)
+
+    @@map("report")
+  }
+
+  model ReviewComment {
+    reviewCommentId Int                    @id(map: "review_comment_pkey") @default(autoincrement()) @map("review_comment_id")
+    reviewId        Int                    @map("review_id")
+    userId          Int?                   @map("user_id")
+    parentCommentId Int?                   @map("parent_comment_id")
+    text            String
+    isOfficial      Boolean                @default(false) @map("is_official")
+    createdAt       DateTime(precision: 6) @default(now()) @map("created_at")
+    reportComments  ReportComment[]
+    parentComment   ReviewComment?         @relation(name: "fk_review_comment_parent", fields: [parentCommentId], references: [reviewCommentId], onDelete: Cascade, map: "fk_review_comment_parent", index: false)
+    reviewComments  ReviewComment[]        @relation(name: "fk_review_comment_parent")
+    review          Review                 @relation(fields: [reviewId], references: [reviewId], onDelete: Cascade, map: "fk_review_comment_review", index: false)
+    user            Users?                 @relation(fields: [userId], references: [userId], onDelete: SetNull, map: "fk_review_comment_user", index: false)
+
+    @@map("review_comment")
+  }
+
+  model ReportComment {
+    reportId  Int           @id(map: "report_comment_pkey") @map("report_id")
+    commentId Int           @map("comment_id")
+    comment   ReviewComment @relation(fields: [commentId], references: [reviewCommentId], onDelete: Cascade, map: "fk_report_comment", index: false)
+    report    Report        @relation(fields: [reportId], references: [reportId], onDelete: Cascade, map: "fk_report_comment_report")
+
+    @@map("report_comment")
+  }
+
+  model ReportReview {
+    reportId Int    @id(map: "report_review_pkey") @map("report_id")
+    reviewId Int    @map("review_id")
+    review   Review @relation(fields: [reviewId], references: [reviewId], onDelete: Cascade, map: "fk_report_review", index: false)
+    report   Report @relation(fields: [reportId], references: [reportId], onDelete: Cascade, map: "fk_report_review_report")
+
+    @@map("report_review")
+  }
+
+  model ReportVenue {
+    reportId Int    @id(map: "report_venue_pkey") @map("report_id")
+    venueId  Int    @map("venue_id")
+    venue    Venue  @relation(fields: [venueId], references: [venueId], onDelete: Cascade, map: "fk_report_venue", index: false)
+    report   Report @relation(fields: [reportId], references: [reportId], onDelete: Cascade, map: "fk_report_venue_report")
+
+    @@map("report_venue")
+  }
+
+  model UserDeletion {
+    userId    Int                    @id(map: "user_deletion_pkey") @map("user_id")
+    deletedAt DateTime(precision: 6) @default(now()) @map("deleted_at")
+    user      Users                  @relation(fields: [userId], references: [userId], onDelete: Cascade, map: "fk_user_deletion_user")
+
+    @@map("user_deletion")
+  }
+
+  model UserFavorite {
+    userId    Int                    @map("user_id")
+    venueId   Int                    @map("venue_id")
+    createdAt DateTime(precision: 6) @default(now()) @map("created_at")
+    user      Users                  @relation(fields: [userId], references: [userId], onDelete: Cascade, map: "fk_user_favorite_user", index: "user_favorite_pkey")
+    venue     Venue                  @relation(fields: [venueId], references: [venueId], onDelete: Cascade, map: "fk_user_favorite_venue", index: false)
+
+    @@id([userId, venueId], map: "user_favorite_pkey")
+    @@map("user_favorite")
+  }
+
+  model VenueClaim {
+    venueClaimId Int                       @id(map: "venue_claim_pkey") @default(autoincrement()) @map("venue_claim_id")
+    venueId      Int                       @map("venue_id")
+    claimantId   Int                       @map("claimant_id")
+    contactInfo  String                    @map("contact_info")
+    evidence     String
+    status       pg.enum(VenueClaimStatus) @default("pending")
+    reviewedBy   Int?                      @map("reviewed_by")
+    reviewedAt   DateTime(precision: 6)?   @map("reviewed_at")
+    reviewNote   String?                   @map("review_note")
+    createdAt    DateTime(precision: 6)    @default(now()) @map("created_at")
+    claimant     Users                     @relation(name: "fk_venue_claim_claimant", fields: [claimantId], references: [userId], onDelete: Restrict, map: "fk_venue_claim_claimant", index: false)
+    users        Users?                    @relation(name: "fk_venue_claim_reviewed_by", fields: [reviewedBy], references: [userId], onDelete: SetNull, map: "fk_venue_claim_reviewed_by", index: false)
+    venue        Venue                     @relation(fields: [venueId], references: [venueId], onDelete: Cascade, map: "fk_venue_claim_venue", index: false)
+
+    @@map("venue_claim")
+  }
+
+  model VenueFeature {
+    venueId   Int     @map("venue_id")
+    featureId Int     @map("feature_id")
+    feature   Feature @relation(fields: [featureId], references: [featureId], onDelete: Cascade, map: "fk_venue_feature_feature", index: false)
+    venue     Venue   @relation(fields: [venueId], references: [venueId], onDelete: Cascade, map: "fk_venue_feature_venue", index: "venue_feature_pkey")
+
+    @@id([venueId, featureId], map: "venue_feature_pkey")
+    @@map("venue_feature")
+  }
+
+  model VenueSocialLink {
+    linkId   Int    @id(map: "venue_social_link_pkey") @default(autoincrement()) @map("link_id")
+    platform String
+    url      String
+    venueId  Int    @map("venue_id")
+    venue    Venue  @relation(fields: [venueId], references: [venueId], onDelete: Cascade, map: "venue_social_link_venue_id_fkey")
+
+    @@unique([venueId, platform], map: "venue_social_link_venue_id_platform_key")
+    @@index([venueId], name: "venue_social_link_venue_id_idx")
+    @@map("venue_social_link")
+  }
+
+  model VenueStaff {
+    venueId Int                     @map("venue_id")
+    userId  Int                     @map("user_id")
+    role    pg.enum(VenueStaffRole)
+    addedBy Int?                    @map("added_by")
+    addedAt DateTime(precision: 6)  @default(now()) @map("added_at")
+    users   Users?                  @relation(name: "fk_venue_staff_added_by", fields: [addedBy], references: [userId], onDelete: SetNull, map: "fk_venue_staff_added_by", index: false)
+    user    Users                   @relation(name: "fk_venue_staff_user", fields: [userId], references: [userId], onDelete: Cascade, map: "fk_venue_staff_user", index: false)
+    venue   Venue                   @relation(fields: [venueId], references: [venueId], onDelete: Cascade, map: "fk_venue_staff_venue", index: "venue_staff_pkey")
+
+    @@id([venueId, userId], map: "venue_staff_pkey")
+    @@map("venue_staff")
+  }
+
+  model VenueType {
+    venueTypeId          Int                                   @id(map: "venue_type_pkey") @default(autoincrement()) @map("venue_type_id")
+    name                 String(storage: varchar, length: 255) @unique(map: "venue_type_name_key")
+    venueTypeAssignments VenueTypeAssignment[]
+
+    @@map("venue_type")
+  }
+
+  model VenueTypeAssignment {
+    venueId     Int       @map("venue_id")
+    venueTypeId Int       @map("venue_type_id")
+    venueType   VenueType @relation(fields: [venueTypeId], references: [venueTypeId], onDelete: Cascade, map: "fk_vta_type", index: false)
+    venue       Venue     @relation(fields: [venueId], references: [venueId], onDelete: Cascade, map: "fk_vta_venue", index: "venue_type_assignment_pkey")
+
+    @@id([venueId, venueTypeId], map: "venue_type_assignment_pkey")
+    @@map("venue_type_assignment")
+  }
+
+  model WorkingHours {
+    workingHoursId Int                @id(map: "working_hours_pkey") @default(autoincrement()) @map("working_hours_id")
+    venueId        Int                @map("venue_id")
+    weekday        Int(storage: int2)
+    opensAt        Time               @map("opens_at")
+    closesAt       Time               @map("closes_at")
+    venue          Venue              @relation(fields: [venueId], references: [venueId], onDelete: Cascade, map: "fk_working_hours_venue", index: "uq_working_hours_venue_weekday")
+
+    @@unique([venueId, weekday], map: "uq_working_hours_venue_weekday")
+    @@check(expression: sql`((weekday >= 1) AND (weekday <= 7))`, map: "working_hours_weekday_check")
+    @@map("working_hours")
+  }
+
+  native_enum ModerationActionAction {
+    approve = "approve"
+    reject = "reject"
+    request_changes = "request_changes"
+    @@map("moderation_action_action")
+  }
+
+  native_enum PromotionStatus {
+    draft = "draft"
+    pending = "pending"
+    active = "active"
+    ended = "ended"
+    rejected = "rejected"
+    @@map("promotion_status")
+  }
+
+  native_enum PromotionType {
+    featured = "featured"
+    offer = "offer"
+    @@map("promotion_type")
+  }
+
+  native_enum ReportStatus {
+    open = "open"
+    resolved = "resolved"
+    dismissed = "dismissed"
+    @@map("report_status")
+  }
+
+  native_enum ReviewStatus {
+    visible = "visible"
+    hidden = "hidden"
+    @@map("review_status")
+  }
+
+  native_enum UserRole {
+    user = "user"
+    moderator = "moderator"
+    admin = "admin"
+    @@map("user_role")
+  }
+
+  native_enum VenueClaimStatus {
+    pending = "pending"
+    approved = "approved"
+    rejected = "rejected"
+    @@map("venue_claim_status")
+  }
+
+  native_enum VenueStaffRole {
+    owner = "owner"
+    manager = "manager"
+    @@map("venue_staff_role")
+  }
+
+  native_enum VenueStatus {
+    pending = "pending"
+    approved = "approved"
+    rejected = "rejected"
+    @@map("venue_status")
+  }
+}

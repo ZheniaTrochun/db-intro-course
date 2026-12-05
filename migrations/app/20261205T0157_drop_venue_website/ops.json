@@ -1,0 +1,52 @@
+[
+  {
+    "id": "dropColumn.venue.website",
+    "label": "Drop column \"website\" from \"venue\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "website",
+        "table": "venue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"website\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "venue",
+          "website"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"website\" on \"venue\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"website\"",
+        "sql": "ALTER TABLE \"public\".\"venue\" DROP COLUMN \"website\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"website\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "venue",
+          "website"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"website\" on \"venue\""
+        }
+      }
+    ]
+  }
+]
