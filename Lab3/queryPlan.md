@@ -29,14 +29,14 @@ WHERE CHAR_LENGTH(text) > 25;
 ```sql
 INSERT INTO users (nickname, email, pass_hash)
 VALUES ('mykhailo_kots', 'mykhailo@library.ua', '$2b$12$hashNewUser01');
-SELECT * FROM users
+RETURNING *;
 ```
 
 Книга
 ```sql
 INSERT INTO book (isbn, title, status, subscription_level)
 VALUES ('978-966-01-0006-6', 'Intermezzo', 'published', 'guest');
-SELECT * FROM book
+RETURNING *;
 ```
 
 Авторство книги за створеним користувачем
@@ -45,25 +45,37 @@ INSERT INTO book_author (user_id, book_isbn)
 VALUES (
     (SELECT id FROM users WHERE nickname = 'mykhailo_kots'),
     '978-966-01-0006-6'
-);
-SELECT * FROM book_author
+)
+RETURNING *;
 ```
 
 ## UPDATE запити:
 
-Оновити статус рецензії з pending на rejected
+Оновити статус коментаря з pending на rejected
 ```
-
+UPDATE rate
+SET status = 'rejected'
+WHERE type = 'comment'
+  AND status = 'pending'
+  AND book_isbn = '978-966-01-0003-5'
+  AND user_id = (SELECT id FROM users WHERE nickname = 'ivan_reader')
+RETURNING *;
 ```
 
 Оновити назву книги
 ```
-
+UPDATE book
+SET title = 'Хроніки Кібер-Києва: Перевидання'
+WHERE isbn = '978-966-01-0003-5'
+RETURNING *;
 ```
 
-Додати номер телефону користувачу
+Прибрати номер телефону користувачу
 ```
-
+UPDATE user_profile
+SET phone = NULL
+WHERE user_id = (SELECT id FROM users WHERE nickname = 'ivan_reader')
+RETURNING *;
 ```
 
 ## DELETE запити:
