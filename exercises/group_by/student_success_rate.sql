@@ -7,3 +7,11 @@
 --          - роком вступу групи (зростання)
 
 -- Рішення:
+
+select g.start_year,
+       round(avg(e.grade), 2) as avg_grade
+from student_group g
+join student_group_assignment sga on sga.group_id = g.group_id
+join enrolment e on e.student_id = sga.student_id
+group by g.start_year
+order by g.start_year;
