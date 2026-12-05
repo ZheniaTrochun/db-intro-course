@@ -12,37 +12,29 @@
 -- Рішення:
 WITH student_avg AS (
     SELECT
-        s.student_id AS student_id,
-        sg.group_id AS group_id,
+        sga.student_id,
+        sga.group_id,
         AVG(e.grade) AS avg_student_grade
-    FROM student AS s
-    JOIN student_group_assignment AS sga
-        ON sga.student_id = s.student_id
-    JOIN student_group AS sg
-        ON sg.group_id = sga.group_id
+    FROM student_group_assignment AS sga
     JOIN enrolment AS e
-        ON e.student_id = s.student_id
+        ON e.student_id = sga.student_id
     WHERE e.grade IS NOT NULL
-    GROUP BY s.student_id, sg.group_id
+    GROUP BY sga.student_id, sga.group_id
 ),
 group_avg AS (
     SELECT
-        sg.group_id AS group_id,
+        sga.group_id,
         AVG(e.grade) AS avg_group_grade
-    FROM student_group AS sg
-    JOIN student_group_assignment AS sga
-        ON sga.group_id = sg.group_id
-    JOIN student AS s
-        ON s.student_id = sga.student_id
+    FROM student_group_assignment AS sga
     JOIN enrolment AS e
-        ON e.student_id = s.student_id
+        ON e.student_id = sga.student_id
     WHERE e.grade IS NOT NULL
-    GROUP BY sg.group_id
+    GROUP BY sga.group_id
 )
 SELECT
-    sa.student_id AS student_id,
+    sa.student_id,
     p.first_name || ' ' || p.last_name AS full_name,
-    sg.group_name AS group_name,
+    sg.group_name,
     ROUND(sa.avg_student_grade, 2) AS avg_student_grade,
     ROUND(ga.avg_group_grade, 2) AS avg_group_grade
 FROM student_avg AS sa

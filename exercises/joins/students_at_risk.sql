@@ -15,14 +15,13 @@
 WITH low_grades AS (
     SELECT student_id, course_id, grade
     FROM enrolment
-    WHERE grade IS NOT NULL
-      AND grade < 60
+    WHERE grade < 60
 )
 SELECT
     sp.first_name || ' ' || sp.last_name AS student_name,
-    sg.group_name AS group_name,
-    c.course_name AS course_name,
-    lg.grade AS grade,
+    sg.group_name,
+    c.course_name,
+    lg.grade,
     lp.first_name || ' ' || lp.last_name AS lecturer_name
 FROM low_grades AS lg
 JOIN student AS s

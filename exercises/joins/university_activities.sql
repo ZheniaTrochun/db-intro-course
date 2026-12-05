@@ -18,7 +18,7 @@ WITH active_courses AS (
 )
 SELECT
     p.first_name || ' ' || p.last_name AS full_name,
-    ac.course_name AS course_name,
+    ac.course_name,
     'запис на курс' AS activity_type
 FROM enrolment AS e
 JOIN student AS s
@@ -30,7 +30,7 @@ JOIN active_courses AS ac
 UNION ALL
 SELECT
     p.first_name || ' ' || p.last_name AS full_name,
-    ac.course_name AS course_name,
+    ac.course_name,
     'викладання курсу' AS activity_type
 FROM course_teacher AS ct
 JOIN professor AS prof

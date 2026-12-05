@@ -11,8 +11,8 @@
 -- Рішення:
 WITH student_courses AS (
     SELECT
-        s.student_id AS student_id,
-        COUNT(DISTINCT e.course_id) AS course_number
+        s.student_id,
+        COUNT(e.course_id) AS course_number
     FROM student AS s
     LEFT JOIN enrolment AS e
         ON e.student_id = s.student_id
@@ -23,9 +23,9 @@ avg_courses AS (
     FROM student_courses
 )
 SELECT
-    sc.student_id AS student_id,
+    sc.student_id,
     p.first_name || ' ' || p.last_name AS full_name,
-    sc.course_number AS course_number,
+    sc.course_number,
     ROUND(ac.avg_number, 2) AS avg_number
 FROM student_courses AS sc
 CROSS JOIN avg_courses AS ac

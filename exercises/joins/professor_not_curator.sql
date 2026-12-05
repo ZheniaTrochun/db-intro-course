@@ -16,7 +16,7 @@ WITH active_professors AS (
 )
 SELECT
     ap.first_name || ' ' || ap.last_name AS professor_name,
-    ap.job_title AS job_title
+    ap.job_title
 FROM active_professors AS ap
 LEFT JOIN student_group AS sg
     ON sg.curator_id = ap.professor_id

@@ -15,7 +15,7 @@ WITH active_courses AS (
     WHERE course_status = 'active'
 )
 SELECT
-    ac.course_name AS course_name,
+    ac.course_name,
     p.first_name || ' ' || p.last_name AS professor_name,
     ct.professor_role AS role
 FROM active_courses AS ac

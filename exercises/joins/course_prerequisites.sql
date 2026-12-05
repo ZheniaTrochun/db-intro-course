@@ -9,7 +9,7 @@
 
 -- Рішення:
 SELECT
-    c.course_name AS course_name,
+    c.course_name,
     pc.course_name AS prerequisite_name
 FROM course AS c
 LEFT JOIN course_prerequisite AS cp

@@ -12,10 +12,10 @@
 -- Рішення:
 WITH ranked AS (
     SELECT
-        c.course_name AS course_name,
-        s.student_id AS student_id,
+        c.course_name,
+        s.student_id,
         p.first_name || ' ' || p.last_name AS student_full_name,
-        e.grade AS grade,
+        e.grade,
         ROW_NUMBER() OVER (
             PARTITION BY c.course_id
             ORDER BY e.grade DESC, p.first_name || ' ' || p.last_name ASC, s.student_id ASC
