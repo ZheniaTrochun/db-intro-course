@@ -1,0 +1,199 @@
+[
+  {
+    "id": "table.venue_social_link",
+    "label": "Create table \"venue_social_link\"",
+    "summary": "Creates table \"venue_social_link\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "venue_social_link"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"venue_social_link\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"venue_social_link\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"venue_social_link\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"venue_social_link\"",
+        "sql": "CREATE TABLE \"public\".\"venue_social_link\" (\n  \"link_id\" SERIAL NOT NULL,\n  \"platform\" text NOT NULL,\n  \"url\" text NOT NULL,\n  \"venue_id\" int4 NOT NULL,\n  PRIMARY KEY (\"link_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"venue_social_link\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"venue_social_link\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"venue_social_link\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.venue_social_link.venue_social_link_venue_id_platform_key",
+    "label": "Add unique constraint on \"venue_social_link\" (venue_id, platform)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "venue_social_link_venue_id_platform_key",
+        "table": "venue_social_link"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"venue_social_link_venue_id_platform_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "venue_social_link_venue_id_platform_key",
+          "public",
+          "\"public\".\"venue_social_link\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"venue_social_link_venue_id_platform_key\" on \"venue_social_link\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"venue_social_link_venue_id_platform_key\"",
+        "sql": "ALTER TABLE \"public\".\"venue_social_link\" ADD CONSTRAINT \"venue_social_link_venue_id_platform_key\" UNIQUE (\"venue_id\", \"platform\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"venue_social_link_venue_id_platform_key\" exists on (venue_id, platform)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "venue_social_link_venue_id_platform_key",
+          "public",
+          "\"public\".\"venue_social_link\"",
+          "u",
+          "[\"venue_id\",\"platform\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.venue_social_link.venue_social_link_venue_id_idx_7506cf3f",
+    "label": "Create index \"venue_social_link_venue_id_idx_7506cf3f\" on \"venue_social_link\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "venue_social_link_venue_id_idx_7506cf3f",
+        "table": "venue_social_link"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"venue_social_link_venue_id_idx_7506cf3f\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"venue_social_link_venue_id_idx_7506cf3f\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"venue_social_link_venue_id_idx_7506cf3f\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"venue_social_link_venue_id_idx_7506cf3f\"",
+        "sql": "CREATE INDEX \"venue_social_link_venue_id_idx_7506cf3f\" ON \"public\".\"venue_social_link\" (\"venue_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"venue_social_link_venue_id_idx_7506cf3f\" exists on \"venue_social_link\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"venue_social_link_venue_id_idx_7506cf3f\"",
+          "i",
+          "I",
+          "\"public\".\"venue_social_link\"",
+          "btree",
+          "[\"venue_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.venue_social_link.venue_social_link_venue_id_fkey",
+    "label": "Add foreign key \"venue_social_link_venue_id_fkey\" on \"venue_social_link\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "venue_social_link_venue_id_fkey",
+        "table": "venue_social_link"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"venue_social_link_venue_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "venue_social_link_venue_id_fkey",
+          "public",
+          "\"public\".\"venue_social_link\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"venue_social_link_venue_id_fkey\" on \"venue_social_link\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"venue_social_link_venue_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"venue_social_link\"\nADD CONSTRAINT \"venue_social_link_venue_id_fkey\"\nFOREIGN KEY (\"venue_id\")\nREFERENCES \"public\".\"venue\" (\"venue_id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"venue_social_link_venue_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "venue_social_link_venue_id_fkey",
+          "public",
+          "\"public\".\"venue_social_link\"",
+          "f",
+          "[\"venue_id\"]",
+          "\"public\".\"venue\"",
+          "[\"venue_id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

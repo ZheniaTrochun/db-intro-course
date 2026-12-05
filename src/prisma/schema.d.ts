@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'3f5dd41f7678ad0d6e8b59d6990e8d0ca2048ad852715fbb0394e72d7fa31824'>;
+  StorageHashBase<'022063f01169158d46f52dc9bdedef14a0a953b7c8f707277fab19fbf4418e73'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
@@ -643,6 +643,7 @@ export namespace Models {
     promotions: public_Promotion[];
     reportVenues: public_ReportVenue[];
     reviews: public_Review[];
+    socialLinks: public_VenueSocialLink[];
     userFavorites: public_UserFavorite[];
     users: public_Users | null;
     venueClaims: public_VenueClaim[];
@@ -658,6 +659,7 @@ export namespace Models {
       | 'promotions'
       | 'reportVenues'
       | 'reviews'
+      | 'socialLinks'
       | 'userFavorites'
       | 'users'
       | 'venueClaims'
@@ -688,6 +690,14 @@ export namespace Models {
     feature: public_Feature;
     venue: public_Venue;
     readonly [RelationKeys]?: 'feature' | 'venue';
+  };
+  export type public_VenueSocialLink = {
+    linkId: FieldOutputTypes['public']['VenueSocialLink']['linkId'];
+    platform: FieldOutputTypes['public']['VenueSocialLink']['platform'];
+    url: FieldOutputTypes['public']['VenueSocialLink']['url'];
+    venueId: FieldOutputTypes['public']['VenueSocialLink']['venueId'];
+    venue: public_Venue;
+    readonly [RelationKeys]?: 'venue';
   };
   export type public_VenueStaff = {
     addedAt: FieldOutputTypes['public']['VenueStaff']['addedAt'];
@@ -747,6 +757,7 @@ export declare const models: {
     Venue: Models.public_Venue;
     VenueClaim: Models.public_VenueClaim;
     VenueFeature: Models.public_VenueFeature;
+    VenueSocialLink: Models.public_VenueSocialLink;
     VenueStaff: Models.public_VenueStaff;
     VenueType: Models.public_VenueType;
     VenueTypeAssignment: Models.public_VenueTypeAssignment;
@@ -2260,6 +2271,62 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly venue_social_link: {
+              columns: {
+                readonly link_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly platform: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly url: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly venue_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['link_id'] };
+              uniques: readonly [{ readonly columns: readonly ['venue_id', 'platform'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'venue_social_link_venue_id_idx_7506cf3f';
+                  readonly prefix: 'venue_social_link_venue_id_idx';
+                  readonly columns: readonly ['venue_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'venue_social_link';
+                    readonly columns: readonly ['venue_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'venue';
+                    readonly columns: readonly ['venue_id'];
+                  };
+                },
+              ];
+            };
             readonly venue_staff: {
               columns: {
                 readonly added_at: {
@@ -2593,6 +2660,10 @@ type ContractBase = Omit<
     readonly venue_feature: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'VenueFeature';
+    };
+    readonly venue_social_link: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'VenueSocialLink';
     };
     readonly venue_staff: {
       readonly namespace: 'public' & NamespaceId;
@@ -4139,6 +4210,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['venueId'];
                 };
               };
+              readonly socialLinks: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'VenueSocialLink';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['venueId'];
+                  readonly targetFields: readonly ['venueId'];
+                };
+              };
               readonly userFavorites: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -4389,6 +4471,50 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly featureId: { readonly column: 'feature_id' };
+                readonly venueId: { readonly column: 'venue_id' };
+              };
+            };
+          };
+          readonly VenueSocialLink: {
+            readonly fields: {
+              readonly linkId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly platform: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly url: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly venueId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly venue: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Venue';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['venueId'];
+                  readonly targetFields: readonly ['venueId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'venue_social_link';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly linkId: { readonly column: 'link_id' };
+                readonly platform: { readonly column: 'platform' };
+                readonly url: { readonly column: 'url' };
                 readonly venueId: { readonly column: 'venue_id' };
               };
             };

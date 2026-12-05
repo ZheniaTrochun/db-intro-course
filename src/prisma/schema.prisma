@@ -73,6 +73,7 @@ namespace public {
     workingHours         WorkingHours[]
     city                 City                                  @relation(fields: [cityId], references: [cityId], map: "fk_venue_city", index: false)
     users                Users?                                @relation(fields: [createdBy], references: [userId], onDelete: SetNull, map: "fk_venue_created_by", index: false)
+    socialLinks          VenueSocialLink[]
 
     @@check(expression: sql`((latitude >= ('-90'::integer)::double precision) AND (latitude <= (90)::double precision))`, map: "venue_latitude_check")
     @@check(expression: sql`((longitude >= ('-180'::integer)::double precision) AND (longitude <= (180)::double precision))`, map: "venue_longitude_check")
@@ -344,6 +345,17 @@ namespace public {
     @@unique([venueId, weekday], map: "uq_working_hours_venue_weekday")
     @@check(expression: sql`((weekday >= 1) AND (weekday <= 7))`, map: "working_hours_weekday_check")
     @@map("working_hours")
+  }
+
+  model VenueSocialLink {
+    linkId   Int    @id @default(autoincrement()) @map("link_id")
+    venueId  Int    @map("venue_id")
+    platform String
+    url      String
+    venue    Venue  @relation(fields: [venueId], references: [venueId], onDelete: Cascade)
+
+    @@unique([venueId, platform])
+    @@map("venue_social_link")
   }
 
   native_enum ModerationActionAction {

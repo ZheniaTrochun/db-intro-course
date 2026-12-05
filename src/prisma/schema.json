@@ -88,6 +88,10 @@
       "model": "VenueFeature",
       "namespace": "public"
     },
+    "venue_social_link": {
+      "model": "VenueSocialLink",
+      "namespace": "public"
+    },
     "venue_staff": {
       "model": "VenueStaff",
       "namespace": "public"
@@ -2311,6 +2315,21 @@
                   "namespace": "public"
                 }
               },
+              "socialLinks": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "venueId"
+                  ],
+                  "targetFields": [
+                    "venueId"
+                  ]
+                },
+                "to": {
+                  "model": "VenueSocialLink",
+                  "namespace": "public"
+                }
+              },
               "userFavorites": {
                 "cardinality": "1:N",
                 "on": {
@@ -2692,6 +2711,74 @@
               },
               "namespaceId": "public",
               "table": "venue_feature"
+            }
+          },
+          "VenueSocialLink": {
+            "fields": {
+              "linkId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "platform": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "url": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "venueId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "venue": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "venueId"
+                  ],
+                  "targetFields": [
+                    "venueId"
+                  ]
+                },
+                "to": {
+                  "model": "Venue",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "linkId": {
+                  "column": "link_id"
+                },
+                "platform": {
+                  "column": "platform"
+                },
+                "url": {
+                  "column": "url"
+                },
+                "venueId": {
+                  "column": "venue_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "venue_social_link"
             }
           },
           "VenueStaff": {
@@ -4947,6 +5034,79 @@
               },
               "uniques": []
             },
+            "venue_social_link": {
+              "columns": {
+                "link_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "platform": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "url": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "venue_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "venue_social_link_venue_id_idx_7506cf3f"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "venue_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "venue_social_link"
+                  },
+                  "target": {
+                    "columns": [
+                      "venue_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "venue"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "venue_id"
+                  ],
+                  "name": "venue_social_link_venue_id_idx_7506cf3f",
+                  "prefix": "venue_social_link_venue_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "link_id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "venue_id",
+                    "platform"
+                  ]
+                }
+              ]
+            },
             "venue_staff": {
               "columns": {
                 "added_at": {
@@ -5321,7 +5481,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "3f5dd41f7678ad0d6e8b59d6990e8d0ca2048ad852715fbb0394e72d7fa31824"
+    "storageHash": "022063f01169158d46f52dc9bdedef14a0a953b7c8f707277fab19fbf4418e73"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",
