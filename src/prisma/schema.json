@@ -228,6 +228,13 @@
           },
           "MenuItem": {
             "fields": {
+              "category": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "description": {
                 "nullable": false,
                 "type": {
@@ -298,6 +305,9 @@
             },
             "storage": {
               "fields": {
+                "category": {
+                  "column": "category"
+                },
                 "description": {
                   "column": "description"
                 },
@@ -3263,6 +3273,11 @@
                 }
               ],
               "columns": {
+                "category": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "description": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -5481,7 +5496,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "022063f01169158d46f52dc9bdedef14a0a953b7c8f707277fab19fbf4418e73"
+    "storageHash": "da9e3586cba3a08a66c6a54aa8e1344ae092f77c408261fe2fcb7c53dd6ed698"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

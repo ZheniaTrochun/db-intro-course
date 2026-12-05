@@ -87,6 +87,7 @@ namespace public {
     description String
     price       Decimal(precision: 10, scale: 2)
     isAvailable Boolean                               @default(true) @map("is_available")
+    category    String?
     venue       Venue                                 @relation(fields: [venueId], references: [venueId], onDelete: Cascade, map: "fk_menu_item_venue", index: false)
 
     @@check(expression: sql`(price >= (0)::numeric)`, map: "menu_item_price_check")

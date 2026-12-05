@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'022063f01169158d46f52dc9bdedef14a0a953b7c8f707277fab19fbf4418e73'>;
+  StorageHashBase<'da9e3586cba3a08a66c6a54aa8e1344ae092f77c408261fe2fcb7c53dd6ed698'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
@@ -426,6 +426,7 @@ export namespace Models {
     readonly [RelationKeys]?: 'venueFeatures';
   };
   export type public_MenuItem = {
+    category: FieldOutputTypes['public']['MenuItem']['category'];
     description: FieldOutputTypes['public']['MenuItem']['description'];
     isAvailable: FieldOutputTypes['public']['MenuItem']['isAvailable'];
     menuItemId: FieldOutputTypes['public']['MenuItem']['menuItemId'];
@@ -847,6 +848,12 @@ type ContractBase = Omit<
             };
             readonly menu_item: {
               columns: {
+                readonly category: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly description: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -2771,6 +2778,10 @@ type ContractBase = Omit<
           };
           readonly MenuItem: {
             readonly fields: {
+              readonly category: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly description: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -2822,6 +2833,7 @@ type ContractBase = Omit<
               readonly table: 'menu_item';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly category: { readonly column: 'category' };
                 readonly description: { readonly column: 'description' };
                 readonly isAvailable: { readonly column: 'is_available' };
                 readonly menuItemId: { readonly column: 'menu_item_id' };
