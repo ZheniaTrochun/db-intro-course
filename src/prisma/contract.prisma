@@ -57,7 +57,6 @@ namespace public {
     latitude             Float
     longitude            Float
     phoneNumber          String(storage: varchar, length: 20)  @map("phone_number")
-    website              String
     createdAt            DateTime(precision: 6)                @default(now()) @map("created_at")
     menuItems            MenuItem[]
     moderationActions    ModerationAction[]
@@ -68,6 +67,7 @@ namespace public {
     userFavorites        UserFavorite[]
     venueClaims          VenueClaim[]
     venueFeatures        VenueFeature[]
+    venueSocialLinks     VenueSocialLink[]
     venueStaffs          VenueStaff[]
     venueTypeAssignments VenueTypeAssignment[]
     workingHours         WorkingHours[]
@@ -86,6 +86,7 @@ namespace public {
     description String
     price       Decimal(precision: 10, scale: 2)
     isAvailable Boolean                               @default(true) @map("is_available")
+    category    String?
     venue       Venue                                 @relation(fields: [venueId], references: [venueId], onDelete: Cascade, map: "fk_menu_item_venue", index: false)
 
     @@check(expression: sql`(price >= (0)::numeric)`, map: "menu_item_price_check")
@@ -299,6 +300,18 @@ namespace public {
 
     @@id([venueId, featureId], map: "venue_feature_pkey")
     @@map("venue_feature")
+  }
+
+  model VenueSocialLink {
+    linkId   Int    @id(map: "venue_social_link_pkey") @default(autoincrement()) @map("link_id")
+    platform String
+    url      String
+    venueId  Int    @map("venue_id")
+    venue    Venue  @relation(fields: [venueId], references: [venueId], onDelete: Cascade, map: "venue_social_link_venue_id_fkey")
+
+    @@unique([venueId, platform], map: "venue_social_link_venue_id_platform_key")
+    @@index([venueId], name: "venue_social_link_venue_id_idx")
+    @@map("venue_social_link")
   }
 
   model VenueStaff {
