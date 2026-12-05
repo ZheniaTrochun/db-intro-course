@@ -2209,13 +2209,6 @@
                   "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
-              },
-              "website": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
               }
             },
             "relations": {
@@ -2481,9 +2474,6 @@
                 },
                 "venueId": {
                   "column": "venue_id"
-                },
-                "website": {
-                  "column": "website"
                 }
               },
               "namespaceId": "public",
@@ -4787,11 +4777,6 @@
                     "kind": "function"
                   },
                   "nullable": false
-                },
-                "website": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
                 }
               },
               "foreignKeys": [
@@ -5496,7 +5481,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "da9e3586cba3a08a66c6a54aa8e1344ae092f77c408261fe2fcb7c53dd6ed698"
+    "storageHash": "9bd21bea6ee194675286ec94f0abd7cc47c8eced3fae40121ca2643487f5975e"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

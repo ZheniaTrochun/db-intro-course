@@ -57,7 +57,6 @@ namespace public {
     latitude             Float
     longitude            Float
     phoneNumber          String(storage: varchar, length: 20)  @map("phone_number")
-    website              String
     createdAt            DateTime(precision: 6)                @default(now()) @map("created_at")
     menuItems            MenuItem[]
     moderationActions    ModerationAction[]

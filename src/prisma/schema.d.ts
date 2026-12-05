@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'da9e3586cba3a08a66c6a54aa8e1344ae092f77c408261fe2fcb7c53dd6ed698'>;
+  StorageHashBase<'9bd21bea6ee194675286ec94f0abd7cc47c8eced3fae40121ca2643487f5975e'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
@@ -636,7 +636,6 @@ export namespace Models {
     phoneNumber: FieldOutputTypes['public']['Venue']['phoneNumber'];
     status: FieldOutputTypes['public']['Venue']['status'];
     venueId: FieldOutputTypes['public']['Venue']['venueId'];
-    website: FieldOutputTypes['public']['Venue']['website'];
     city: public_City;
     menuItems: public_MenuItem[];
     moderationActions: public_ModerationAction[];
@@ -2064,12 +2063,6 @@ type ContractBase = Omit<
                     readonly kind: 'function';
                     readonly expression: 'autoincrement()';
                   };
-                  readonly many: false;
-                };
-                readonly website: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
                   readonly many: false;
                 };
               };
@@ -4141,10 +4134,6 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
-              readonly website: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
             };
             readonly relations: {
               readonly city: {
@@ -4327,7 +4316,6 @@ type ContractBase = Omit<
                 readonly phoneNumber: { readonly column: 'phone_number' };
                 readonly status: { readonly column: 'status' };
                 readonly venueId: { readonly column: 'venue_id' };
-                readonly website: { readonly column: 'website' };
               };
             };
           };
