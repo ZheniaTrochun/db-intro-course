@@ -47,17 +47,34 @@ ORDER BY books_written DESC;
  
 #### Список опублікованих книг із їхніми авторами
 ```
-
+SELECT
+    b.isbn,
+    b.title     AS book_title,
+    u.nickname  AS author_nickname
+FROM book b
+INNER JOIN book_author ba ON b.isbn = ba.book_isbn
+INNER JOIN users u ON ba.user_id = u.id
+WHERE b.status = 'published';
 ```
 
 #### Усі користувачі та їхні підписки
 ```
-
+SELECT
+    u.nickname,
+    u.role,
+    us.plan AS subscription_plan,
+    us.next_pay
+FROM users u
+LEFT JOIN user_subscription us ON u.id = us.user_id;
 ```
 
-#### Усі жанри та їхні батьківські категорії
+#### Усі піджанри та їхні батьківські категорії
 ```
-
+SELECT
+    child.title     AS genre_title,
+    parent.title    AS parent_genre_title
+FROM genre parent
+RIGHT JOIN genre child ON child.parent_genre_id = parent.id;
 ```
 
 ## Запити з підзапитами
