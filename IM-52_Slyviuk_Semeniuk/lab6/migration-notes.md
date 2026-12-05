@@ -116,12 +116,13 @@ ALTER TABLE "client" DROP COLUMN "birth_date";
 ## 7. Перевірка через Prisma Client
 
 Скрипт `test.js`:
-- вставляє відгук у нову таблицю (`prisma.trainer_review.create`) і читає тренерів разом з відгуками (`include: { trainer_review: true }`);
+- вставляє відгук у нову таблицю (`prisma.trainer_review.create`) і читає тренерів разом з відгуками (`include: { trainerReviews: true }`);
 - деактивує одного клієнта (`is_active: false`) і виводить список клієнтів.
 
 Результат: в Анни Мельник з'явився відгук з оцінкою 5; у всіх клієнтів `is_active = true`, крім Максима Ткаченка; стовпця `birth_date` більше немає.
 
-![Prisma Client](screenshots/05_prisma_client_test.png)
+![Тренери з відгуками](screenshots/05a_prisma_trainer_reviews.png)
+![Клієнти з is_active](screenshots/05b_prisma_client_is_active.png)
 ![Таблиця client](screenshots/06_client_table.png)
 
 ## 8. Висновок
