@@ -1,0 +1,3862 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "createNativeEnumType.moderation_action_action",
+    "label": "Create enum type \"moderation_action_action\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "moderation_action_action"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"moderation_action_action\"",
+        "sql": "CREATE TYPE \"public\".\"moderation_action_action\" AS ENUM ('approve', 'reject', 'request_changes')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "createNativeEnumType.promotion_status",
+    "label": "Create enum type \"promotion_status\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "promotion_status"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"promotion_status\"",
+        "sql": "CREATE TYPE \"public\".\"promotion_status\" AS ENUM ('draft', 'pending', 'active', 'ended', 'rejected')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "createNativeEnumType.promotion_type",
+    "label": "Create enum type \"promotion_type\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "promotion_type"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"promotion_type\"",
+        "sql": "CREATE TYPE \"public\".\"promotion_type\" AS ENUM ('featured', 'offer')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "createNativeEnumType.report_status",
+    "label": "Create enum type \"report_status\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "report_status"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"report_status\"",
+        "sql": "CREATE TYPE \"public\".\"report_status\" AS ENUM ('open', 'resolved', 'dismissed')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "createNativeEnumType.review_status",
+    "label": "Create enum type \"review_status\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "review_status"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"review_status\"",
+        "sql": "CREATE TYPE \"public\".\"review_status\" AS ENUM ('visible', 'hidden')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "createNativeEnumType.user_role",
+    "label": "Create enum type \"user_role\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "user_role"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"user_role\"",
+        "sql": "CREATE TYPE \"public\".\"user_role\" AS ENUM ('user', 'moderator', 'admin')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "createNativeEnumType.venue_claim_status",
+    "label": "Create enum type \"venue_claim_status\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "venue_claim_status"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"venue_claim_status\"",
+        "sql": "CREATE TYPE \"public\".\"venue_claim_status\" AS ENUM ('pending', 'approved', 'rejected')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "createNativeEnumType.venue_staff_role",
+    "label": "Create enum type \"venue_staff_role\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "venue_staff_role"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"venue_staff_role\"",
+        "sql": "CREATE TYPE \"public\".\"venue_staff_role\" AS ENUM ('owner', 'manager')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "createNativeEnumType.venue_status",
+    "label": "Create enum type \"venue_status\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "venue_status"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"venue_status\"",
+        "sql": "CREATE TYPE \"public\".\"venue_status\" AS ENUM ('pending', 'approved', 'rejected')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.city",
+    "label": "Create table \"city\"",
+    "summary": "Creates table \"city\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "city"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"city\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"city\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"city\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"city\"",
+        "sql": "CREATE TABLE \"public\".\"city\" (\n  \"city_id\" SERIAL NOT NULL,\n  \"name\" character varying(255) NOT NULL,\n  \"region\" character varying(255) NOT NULL,\n  CONSTRAINT \"city_pkey\" PRIMARY KEY (\"city_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"city\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"city\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"city\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.feature",
+    "label": "Create table \"feature\"",
+    "summary": "Creates table \"feature\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "feature"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"feature\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"feature\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"feature\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"feature\"",
+        "sql": "CREATE TABLE \"public\".\"feature\" (\n  \"feature_id\" SERIAL NOT NULL,\n  \"name\" character varying(255) NOT NULL,\n  CONSTRAINT \"feature_pkey\" PRIMARY KEY (\"feature_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"feature\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"feature\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"feature\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.menu_item",
+    "label": "Create table \"menu_item\"",
+    "summary": "Creates table \"menu_item\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "menu_item"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"menu_item\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"menu_item\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"menu_item\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"menu_item\"",
+        "sql": "CREATE TABLE \"public\".\"menu_item\" (\n  \"description\" text NOT NULL,\n  \"is_available\" bool DEFAULT true NOT NULL,\n  \"menu_item_id\" SERIAL NOT NULL,\n  \"name\" character varying(255) NOT NULL,\n  \"price\" numeric(10,2) NOT NULL,\n  \"venue_id\" int4 NOT NULL,\n  CONSTRAINT \"menu_item_pkey\" PRIMARY KEY (\"menu_item_id\"),\n  CONSTRAINT \"menu_item_price_check\" CHECK ((price >= (0)::numeric))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"menu_item\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"menu_item\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"menu_item\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.moderation_action",
+    "label": "Create table \"moderation_action\"",
+    "summary": "Creates table \"moderation_action\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "moderation_action"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"moderation_action\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"moderation_action\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"moderation_action\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"moderation_action\"",
+        "sql": "CREATE TABLE \"public\".\"moderation_action\" (\n  \"action\" \"moderation_action_action\" NOT NULL,\n  \"created_at\" timestamptz(6) DEFAULT (now()) NOT NULL,\n  \"moderation_action_id\" SERIAL NOT NULL,\n  \"moderator_id\" int4 NOT NULL,\n  \"note\" text NOT NULL,\n  \"venue_id\" int4 NOT NULL,\n  CONSTRAINT \"moderation_action_pkey\" PRIMARY KEY (\"moderation_action_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"moderation_action\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"moderation_action\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"moderation_action\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.photo",
+    "label": "Create table \"photo\"",
+    "summary": "Creates table \"photo\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "photo"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"photo\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"photo\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"photo\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"photo\"",
+        "sql": "CREATE TABLE \"public\".\"photo\" (\n  \"created_at\" timestamptz(6) DEFAULT (now()) NOT NULL,\n  \"photo_id\" SERIAL NOT NULL,\n  \"uploaded_by\" int4,\n  \"url\" text NOT NULL,\n  CONSTRAINT \"photo_pkey\" PRIMARY KEY (\"photo_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"photo\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"photo\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"photo\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.photo_review",
+    "label": "Create table \"photo_review\"",
+    "summary": "Creates table \"photo_review\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "photo_review"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"photo_review\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"photo_review\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"photo_review\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"photo_review\"",
+        "sql": "CREATE TABLE \"public\".\"photo_review\" (\n  \"photo_id\" int4 NOT NULL,\n  \"review_id\" int4 NOT NULL,\n  CONSTRAINT \"photo_review_pkey\" PRIMARY KEY (\"photo_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"photo_review\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"photo_review\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"photo_review\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.photo_venue",
+    "label": "Create table \"photo_venue\"",
+    "summary": "Creates table \"photo_venue\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "photo_venue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"photo_venue\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"photo_venue\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"photo_venue\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"photo_venue\"",
+        "sql": "CREATE TABLE \"public\".\"photo_venue\" (\n  \"photo_id\" int4 NOT NULL,\n  \"venue_id\" int4 NOT NULL,\n  CONSTRAINT \"photo_venue_pkey\" PRIMARY KEY (\"photo_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"photo_venue\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"photo_venue\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"photo_venue\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.promotion",
+    "label": "Create table \"promotion\"",
+    "summary": "Creates table \"promotion\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "promotion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"promotion\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"promotion\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"promotion\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"promotion\"",
+        "sql": "CREATE TABLE \"public\".\"promotion\" (\n  \"created_by\" int4,\n  \"description\" text NOT NULL,\n  \"ends_at\" timestamptz(6) NOT NULL,\n  \"image_url\" text NOT NULL,\n  \"promotion_id\" SERIAL NOT NULL,\n  \"review_note\" text,\n  \"reviewed_at\" timestamptz(6),\n  \"reviewed_by\" int4,\n  \"starts_at\" timestamptz(6) DEFAULT (now()) NOT NULL,\n  \"status\" \"promotion_status\" DEFAULT 'draft'::\"promotion_status\" NOT NULL,\n  \"title\" text NOT NULL,\n  \"type\" \"promotion_type\" DEFAULT 'featured'::\"promotion_type\" NOT NULL,\n  \"venue_id\" int4 NOT NULL,\n  CONSTRAINT \"promotion_pkey\" PRIMARY KEY (\"promotion_id\"),\n  CONSTRAINT \"chk_promotion_dates\" CHECK ((ends_at >= starts_at))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"promotion\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"promotion\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"promotion\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.promotion_stat",
+    "label": "Create table \"promotion_stat\"",
+    "summary": "Creates table \"promotion_stat\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "promotion_stat"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"promotion_stat\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"promotion_stat\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"promotion_stat\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"promotion_stat\"",
+        "sql": "CREATE TABLE \"public\".\"promotion_stat\" (\n  \"clicks\" int4 DEFAULT 0 NOT NULL,\n  \"impressions\" int4 DEFAULT 0 NOT NULL,\n  \"promotion_id\" int4 NOT NULL,\n  \"promotion_stat_id\" SERIAL NOT NULL,\n  \"stat_date\" date NOT NULL,\n  CONSTRAINT \"promotion_stat_pkey\" PRIMARY KEY (\"promotion_stat_id\"),\n  CONSTRAINT \"chk_promotion_stat_clicks\" CHECK ((clicks <= impressions)),\n  CONSTRAINT \"promotion_stat_clicks_check\" CHECK ((clicks >= 0)),\n  CONSTRAINT \"promotion_stat_impressions_check\" CHECK ((impressions >= 0))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"promotion_stat\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"promotion_stat\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"promotion_stat\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.report",
+    "label": "Create table \"report\"",
+    "summary": "Creates table \"report\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "report"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"report\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"report\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"report\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"report\"",
+        "sql": "CREATE TABLE \"public\".\"report\" (\n  \"created_at\" timestamptz(6) DEFAULT (now()) NOT NULL,\n  \"handled_by\" int4,\n  \"reason\" text NOT NULL,\n  \"report_id\" SERIAL NOT NULL,\n  \"reporter_id\" int4,\n  \"status\" \"report_status\" DEFAULT 'open'::\"report_status\" NOT NULL,\n  CONSTRAINT \"report_pkey\" PRIMARY KEY (\"report_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"report\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"report\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"report\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.report_comment",
+    "label": "Create table \"report_comment\"",
+    "summary": "Creates table \"report_comment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "report_comment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"report_comment\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"report_comment\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"report_comment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"report_comment\"",
+        "sql": "CREATE TABLE \"public\".\"report_comment\" (\n  \"comment_id\" int4 NOT NULL,\n  \"report_id\" int4 NOT NULL,\n  CONSTRAINT \"report_comment_pkey\" PRIMARY KEY (\"report_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"report_comment\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"report_comment\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"report_comment\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.report_review",
+    "label": "Create table \"report_review\"",
+    "summary": "Creates table \"report_review\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "report_review"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"report_review\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"report_review\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"report_review\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"report_review\"",
+        "sql": "CREATE TABLE \"public\".\"report_review\" (\n  \"report_id\" int4 NOT NULL,\n  \"review_id\" int4 NOT NULL,\n  CONSTRAINT \"report_review_pkey\" PRIMARY KEY (\"report_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"report_review\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"report_review\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"report_review\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.report_venue",
+    "label": "Create table \"report_venue\"",
+    "summary": "Creates table \"report_venue\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "report_venue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"report_venue\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"report_venue\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"report_venue\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"report_venue\"",
+        "sql": "CREATE TABLE \"public\".\"report_venue\" (\n  \"report_id\" int4 NOT NULL,\n  \"venue_id\" int4 NOT NULL,\n  CONSTRAINT \"report_venue_pkey\" PRIMARY KEY (\"report_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"report_venue\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"report_venue\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"report_venue\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.review",
+    "label": "Create table \"review\"",
+    "summary": "Creates table \"review\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "review"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"review\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"review\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"review\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"review\"",
+        "sql": "CREATE TABLE \"public\".\"review\" (\n  \"created_at\" timestamptz(6) DEFAULT (now()) NOT NULL,\n  \"rating\" int2 NOT NULL,\n  \"review_id\" SERIAL NOT NULL,\n  \"status\" \"review_status\" DEFAULT 'visible'::\"review_status\" NOT NULL,\n  \"text\" text NOT NULL,\n  \"updated_at\" timestamptz(6) DEFAULT (now()) NOT NULL,\n  \"user_id\" int4,\n  \"venue_id\" int4 NOT NULL,\n  \"visited_on\" date NOT NULL,\n  CONSTRAINT \"review_pkey\" PRIMARY KEY (\"review_id\"),\n  CONSTRAINT \"review_rating_check\" CHECK (((rating >= 1) AND (rating <= 10)))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"review\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"review\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"review\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.review_comment",
+    "label": "Create table \"review_comment\"",
+    "summary": "Creates table \"review_comment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "review_comment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"review_comment\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"review_comment\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"review_comment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"review_comment\"",
+        "sql": "CREATE TABLE \"public\".\"review_comment\" (\n  \"created_at\" timestamptz(6) DEFAULT (now()) NOT NULL,\n  \"is_official\" bool DEFAULT false NOT NULL,\n  \"parent_comment_id\" int4,\n  \"review_comment_id\" SERIAL NOT NULL,\n  \"review_id\" int4 NOT NULL,\n  \"text\" text NOT NULL,\n  \"user_id\" int4,\n  CONSTRAINT \"review_comment_pkey\" PRIMARY KEY (\"review_comment_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"review_comment\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"review_comment\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"review_comment\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.user_deletion",
+    "label": "Create table \"user_deletion\"",
+    "summary": "Creates table \"user_deletion\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "user_deletion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"user_deletion\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"user_deletion\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"user_deletion\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"user_deletion\"",
+        "sql": "CREATE TABLE \"public\".\"user_deletion\" (\n  \"deleted_at\" timestamptz(6) DEFAULT (now()) NOT NULL,\n  \"user_id\" int4 NOT NULL,\n  CONSTRAINT \"user_deletion_pkey\" PRIMARY KEY (\"user_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"user_deletion\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"user_deletion\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"user_deletion\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.user_favorite",
+    "label": "Create table \"user_favorite\"",
+    "summary": "Creates table \"user_favorite\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "user_favorite"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"user_favorite\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"user_favorite\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"user_favorite\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"user_favorite\"",
+        "sql": "CREATE TABLE \"public\".\"user_favorite\" (\n  \"created_at\" timestamptz(6) DEFAULT (now()) NOT NULL,\n  \"user_id\" int4 NOT NULL,\n  \"venue_id\" int4 NOT NULL,\n  CONSTRAINT \"user_favorite_pkey\" PRIMARY KEY (\"user_id\", \"venue_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"user_favorite\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"user_favorite\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"user_favorite\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.users",
+    "label": "Create table \"users\"",
+    "summary": "Creates table \"users\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"users\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"users\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"users\"",
+        "sql": "CREATE TABLE \"public\".\"users\" (\n  \"avatar_url\" text,\n  \"created_at\" timestamptz(6) DEFAULT (now()) NOT NULL,\n  \"display_name\" character varying(50) NOT NULL,\n  \"email\" character varying(254) NOT NULL,\n  \"pass_hash\" text NOT NULL,\n  \"role\" \"user_role\" DEFAULT 'user'::\"user_role\" NOT NULL,\n  \"user_id\" SERIAL NOT NULL,\n  CONSTRAINT \"users_pkey\" PRIMARY KEY (\"user_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"users\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"users\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"users\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.venue",
+    "label": "Create table \"venue\"",
+    "summary": "Creates table \"venue\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "venue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"venue\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"venue\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"venue\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"venue\"",
+        "sql": "CREATE TABLE \"public\".\"venue\" (\n  \"address\" text NOT NULL,\n  \"city_id\" int4 NOT NULL,\n  \"created_at\" timestamptz(6) DEFAULT (now()) NOT NULL,\n  \"created_by\" int4,\n  \"description\" text NOT NULL,\n  \"latitude\" float8 NOT NULL,\n  \"longitude\" float8 NOT NULL,\n  \"name\" character varying(255) NOT NULL,\n  \"phone_number\" character varying(20) NOT NULL,\n  \"status\" \"venue_status\" DEFAULT 'pending'::\"venue_status\" NOT NULL,\n  \"venue_id\" SERIAL NOT NULL,\n  \"website\" text NOT NULL,\n  CONSTRAINT \"venue_pkey\" PRIMARY KEY (\"venue_id\"),\n  CONSTRAINT \"venue_latitude_check\" CHECK (((latitude >= ('-90'::integer)::double precision) AND (latitude <= (90)::double precision))),\n  CONSTRAINT \"venue_longitude_check\" CHECK (((longitude >= ('-180'::integer)::double precision) AND (longitude <= (180)::double precision)))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"venue\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"venue\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"venue\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.venue_claim",
+    "label": "Create table \"venue_claim\"",
+    "summary": "Creates table \"venue_claim\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "venue_claim"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"venue_claim\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"venue_claim\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"venue_claim\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"venue_claim\"",
+        "sql": "CREATE TABLE \"public\".\"venue_claim\" (\n  \"claimant_id\" int4 NOT NULL,\n  \"contact_info\" text NOT NULL,\n  \"created_at\" timestamptz(6) DEFAULT (now()) NOT NULL,\n  \"evidence\" text NOT NULL,\n  \"review_note\" text,\n  \"reviewed_at\" timestamptz(6),\n  \"reviewed_by\" int4,\n  \"status\" \"venue_claim_status\" DEFAULT 'pending'::\"venue_claim_status\" NOT NULL,\n  \"venue_claim_id\" SERIAL NOT NULL,\n  \"venue_id\" int4 NOT NULL,\n  CONSTRAINT \"venue_claim_pkey\" PRIMARY KEY (\"venue_claim_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"venue_claim\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"venue_claim\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"venue_claim\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.venue_feature",
+    "label": "Create table \"venue_feature\"",
+    "summary": "Creates table \"venue_feature\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "venue_feature"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"venue_feature\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"venue_feature\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"venue_feature\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"venue_feature\"",
+        "sql": "CREATE TABLE \"public\".\"venue_feature\" (\n  \"feature_id\" int4 NOT NULL,\n  \"venue_id\" int4 NOT NULL,\n  CONSTRAINT \"venue_feature_pkey\" PRIMARY KEY (\"venue_id\", \"feature_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"venue_feature\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"venue_feature\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"venue_feature\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.venue_staff",
+    "label": "Create table \"venue_staff\"",
+    "summary": "Creates table \"venue_staff\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "venue_staff"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"venue_staff\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"venue_staff\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"venue_staff\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"venue_staff\"",
+        "sql": "CREATE TABLE \"public\".\"venue_staff\" (\n  \"added_at\" timestamptz(6) DEFAULT (now()) NOT NULL,\n  \"added_by\" int4,\n  \"role\" \"venue_staff_role\" NOT NULL,\n  \"user_id\" int4 NOT NULL,\n  \"venue_id\" int4 NOT NULL,\n  CONSTRAINT \"venue_staff_pkey\" PRIMARY KEY (\"venue_id\", \"user_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"venue_staff\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"venue_staff\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"venue_staff\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.venue_type",
+    "label": "Create table \"venue_type\"",
+    "summary": "Creates table \"venue_type\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "venue_type"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"venue_type\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"venue_type\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"venue_type\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"venue_type\"",
+        "sql": "CREATE TABLE \"public\".\"venue_type\" (\n  \"name\" character varying(255) NOT NULL,\n  \"venue_type_id\" SERIAL NOT NULL,\n  CONSTRAINT \"venue_type_pkey\" PRIMARY KEY (\"venue_type_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"venue_type\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"venue_type\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"venue_type\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.venue_type_assignment",
+    "label": "Create table \"venue_type_assignment\"",
+    "summary": "Creates table \"venue_type_assignment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "venue_type_assignment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"venue_type_assignment\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"venue_type_assignment\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"venue_type_assignment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"venue_type_assignment\"",
+        "sql": "CREATE TABLE \"public\".\"venue_type_assignment\" (\n  \"venue_id\" int4 NOT NULL,\n  \"venue_type_id\" int4 NOT NULL,\n  CONSTRAINT \"venue_type_assignment_pkey\" PRIMARY KEY (\"venue_id\", \"venue_type_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"venue_type_assignment\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"venue_type_assignment\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"venue_type_assignment\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.working_hours",
+    "label": "Create table \"working_hours\"",
+    "summary": "Creates table \"working_hours\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "working_hours"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"working_hours\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"working_hours\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"working_hours\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"working_hours\"",
+        "sql": "CREATE TABLE \"public\".\"working_hours\" (\n  \"closes_at\" time NOT NULL,\n  \"opens_at\" time NOT NULL,\n  \"venue_id\" int4 NOT NULL,\n  \"weekday\" int2 NOT NULL,\n  \"working_hours_id\" SERIAL NOT NULL,\n  CONSTRAINT \"working_hours_pkey\" PRIMARY KEY (\"working_hours_id\"),\n  CONSTRAINT \"working_hours_weekday_check\" CHECK (((weekday >= 1) AND (weekday <= 7)))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"working_hours\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"working_hours\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"working_hours\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.feature.feature_name_key",
+    "label": "Add unique constraint on \"feature\" (name)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "feature_name_key",
+        "table": "feature"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"feature_name_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "feature_name_key",
+          "public",
+          "\"public\".\"feature\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"feature_name_key\" on \"feature\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"feature_name_key\"",
+        "sql": "ALTER TABLE \"public\".\"feature\" ADD CONSTRAINT \"feature_name_key\" UNIQUE (\"name\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"feature_name_key\" exists on (name)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "feature_name_key",
+          "public",
+          "\"public\".\"feature\"",
+          "u",
+          "[\"name\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.promotion_stat.uq_promotion_stat_promotion_date",
+    "label": "Add unique constraint on \"promotion_stat\" (promotion_id, stat_date)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "uq_promotion_stat_promotion_date",
+        "table": "promotion_stat"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"uq_promotion_stat_promotion_date\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "uq_promotion_stat_promotion_date",
+          "public",
+          "\"public\".\"promotion_stat\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"uq_promotion_stat_promotion_date\" on \"promotion_stat\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"uq_promotion_stat_promotion_date\"",
+        "sql": "ALTER TABLE \"public\".\"promotion_stat\" ADD CONSTRAINT \"uq_promotion_stat_promotion_date\" UNIQUE (\"promotion_id\", \"stat_date\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"uq_promotion_stat_promotion_date\" exists on (promotion_id, stat_date)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "uq_promotion_stat_promotion_date",
+          "public",
+          "\"public\".\"promotion_stat\"",
+          "u",
+          "[\"promotion_id\",\"stat_date\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.review.uq_review_venue_user",
+    "label": "Add unique constraint on \"review\" (venue_id, user_id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "uq_review_venue_user",
+        "table": "review"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"uq_review_venue_user\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "uq_review_venue_user",
+          "public",
+          "\"public\".\"review\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"uq_review_venue_user\" on \"review\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"uq_review_venue_user\"",
+        "sql": "ALTER TABLE \"public\".\"review\" ADD CONSTRAINT \"uq_review_venue_user\" UNIQUE (\"venue_id\", \"user_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"uq_review_venue_user\" exists on (venue_id, user_id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "uq_review_venue_user",
+          "public",
+          "\"public\".\"review\"",
+          "u",
+          "[\"venue_id\",\"user_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.users.users_email_key",
+    "label": "Add unique constraint on \"users\" (email)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "users_email_key",
+        "table": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"users_email_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "users_email_key",
+          "public",
+          "\"public\".\"users\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"users_email_key\" on \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"users_email_key\"",
+        "sql": "ALTER TABLE \"public\".\"users\" ADD CONSTRAINT \"users_email_key\" UNIQUE (\"email\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"users_email_key\" exists on (email)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "users_email_key",
+          "public",
+          "\"public\".\"users\"",
+          "u",
+          "[\"email\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.venue_type.venue_type_name_key",
+    "label": "Add unique constraint on \"venue_type\" (name)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "venue_type_name_key",
+        "table": "venue_type"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"venue_type_name_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "venue_type_name_key",
+          "public",
+          "\"public\".\"venue_type\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"venue_type_name_key\" on \"venue_type\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"venue_type_name_key\"",
+        "sql": "ALTER TABLE \"public\".\"venue_type\" ADD CONSTRAINT \"venue_type_name_key\" UNIQUE (\"name\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"venue_type_name_key\" exists on (name)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "venue_type_name_key",
+          "public",
+          "\"public\".\"venue_type\"",
+          "u",
+          "[\"name\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.working_hours.uq_working_hours_venue_weekday",
+    "label": "Add unique constraint on \"working_hours\" (venue_id, weekday)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "uq_working_hours_venue_weekday",
+        "table": "working_hours"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"uq_working_hours_venue_weekday\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "uq_working_hours_venue_weekday",
+          "public",
+          "\"public\".\"working_hours\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"uq_working_hours_venue_weekday\" on \"working_hours\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"uq_working_hours_venue_weekday\"",
+        "sql": "ALTER TABLE \"public\".\"working_hours\" ADD CONSTRAINT \"uq_working_hours_venue_weekday\" UNIQUE (\"venue_id\", \"weekday\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"uq_working_hours_venue_weekday\" exists on (venue_id, weekday)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "uq_working_hours_venue_weekday",
+          "public",
+          "\"public\".\"working_hours\"",
+          "u",
+          "[\"venue_id\",\"weekday\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.menu_item.fk_menu_item_venue",
+    "label": "Add foreign key \"fk_menu_item_venue\" on \"menu_item\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_menu_item_venue",
+        "table": "menu_item"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_menu_item_venue\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_menu_item_venue",
+          "public",
+          "\"public\".\"menu_item\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_menu_item_venue\" on \"menu_item\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_menu_item_venue\"",
+        "sql": "ALTER TABLE \"public\".\"menu_item\"\nADD CONSTRAINT \"fk_menu_item_venue\"\nFOREIGN KEY (\"venue_id\")\nREFERENCES \"public\".\"venue\" (\"venue_id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_menu_item_venue\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_menu_item_venue",
+          "public",
+          "\"public\".\"menu_item\"",
+          "f",
+          "[\"venue_id\"]",
+          "\"public\".\"venue\"",
+          "[\"venue_id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.moderation_action.fk_moderation_action_moderator",
+    "label": "Add foreign key \"fk_moderation_action_moderator\" on \"moderation_action\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_moderation_action_moderator",
+        "table": "moderation_action"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_moderation_action_moderator\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_moderation_action_moderator",
+          "public",
+          "\"public\".\"moderation_action\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_moderation_action_moderator\" on \"moderation_action\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_moderation_action_moderator\"",
+        "sql": "ALTER TABLE \"public\".\"moderation_action\"\nADD CONSTRAINT \"fk_moderation_action_moderator\"\nFOREIGN KEY (\"moderator_id\")\nREFERENCES \"public\".\"users\" (\"user_id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_moderation_action_moderator\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_moderation_action_moderator",
+          "public",
+          "\"public\".\"moderation_action\"",
+          "f",
+          "[\"moderator_id\"]",
+          "\"public\".\"users\"",
+          "[\"user_id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.moderation_action.fk_moderation_action_venue",
+    "label": "Add foreign key \"fk_moderation_action_venue\" on \"moderation_action\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_moderation_action_venue",
+        "table": "moderation_action"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_moderation_action_venue\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_moderation_action_venue",
+          "public",
+          "\"public\".\"moderation_action\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_moderation_action_venue\" on \"moderation_action\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_moderation_action_venue\"",
+        "sql": "ALTER TABLE \"public\".\"moderation_action\"\nADD CONSTRAINT \"fk_moderation_action_venue\"\nFOREIGN KEY (\"venue_id\")\nREFERENCES \"public\".\"venue\" (\"venue_id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_moderation_action_venue\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_moderation_action_venue",
+          "public",
+          "\"public\".\"moderation_action\"",
+          "f",
+          "[\"venue_id\"]",
+          "\"public\".\"venue\"",
+          "[\"venue_id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.photo.fk_photo_uploaded_by",
+    "label": "Add foreign key \"fk_photo_uploaded_by\" on \"photo\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_photo_uploaded_by",
+        "table": "photo"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_photo_uploaded_by\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_photo_uploaded_by",
+          "public",
+          "\"public\".\"photo\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_photo_uploaded_by\" on \"photo\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_photo_uploaded_by\"",
+        "sql": "ALTER TABLE \"public\".\"photo\"\nADD CONSTRAINT \"fk_photo_uploaded_by\"\nFOREIGN KEY (\"uploaded_by\")\nREFERENCES \"public\".\"users\" (\"user_id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_photo_uploaded_by\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_photo_uploaded_by",
+          "public",
+          "\"public\".\"photo\"",
+          "f",
+          "[\"uploaded_by\"]",
+          "\"public\".\"users\"",
+          "[\"user_id\"]",
+          "n",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.photo_review.fk_photo_review",
+    "label": "Add foreign key \"fk_photo_review\" on \"photo_review\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_photo_review",
+        "table": "photo_review"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_photo_review\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_photo_review",
+          "public",
+          "\"public\".\"photo_review\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_photo_review\" on \"photo_review\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_photo_review\"",
+        "sql": "ALTER TABLE \"public\".\"photo_review\"\nADD CONSTRAINT \"fk_photo_review\"\nFOREIGN KEY (\"review_id\")\nREFERENCES \"public\".\"review\" (\"review_id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_photo_review\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_photo_review",
+          "public",
+          "\"public\".\"photo_review\"",
+          "f",
+          "[\"review_id\"]",
+          "\"public\".\"review\"",
+          "[\"review_id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.photo_review.fk_photo_review_photo",
+    "label": "Add foreign key \"fk_photo_review_photo\" on \"photo_review\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_photo_review_photo",
+        "table": "photo_review"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_photo_review_photo\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_photo_review_photo",
+          "public",
+          "\"public\".\"photo_review\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_photo_review_photo\" on \"photo_review\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_photo_review_photo\"",
+        "sql": "ALTER TABLE \"public\".\"photo_review\"\nADD CONSTRAINT \"fk_photo_review_photo\"\nFOREIGN KEY (\"photo_id\")\nREFERENCES \"public\".\"photo\" (\"photo_id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_photo_review_photo\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_photo_review_photo",
+          "public",
+          "\"public\".\"photo_review\"",
+          "f",
+          "[\"photo_id\"]",
+          "\"public\".\"photo\"",
+          "[\"photo_id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.photo_venue.fk_photo_venue",
+    "label": "Add foreign key \"fk_photo_venue\" on \"photo_venue\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_photo_venue",
+        "table": "photo_venue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_photo_venue\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_photo_venue",
+          "public",
+          "\"public\".\"photo_venue\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_photo_venue\" on \"photo_venue\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_photo_venue\"",
+        "sql": "ALTER TABLE \"public\".\"photo_venue\"\nADD CONSTRAINT \"fk_photo_venue\"\nFOREIGN KEY (\"venue_id\")\nREFERENCES \"public\".\"venue\" (\"venue_id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_photo_venue\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_photo_venue",
+          "public",
+          "\"public\".\"photo_venue\"",
+          "f",
+          "[\"venue_id\"]",
+          "\"public\".\"venue\"",
+          "[\"venue_id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.photo_venue.fk_photo_venue_photo",
+    "label": "Add foreign key \"fk_photo_venue_photo\" on \"photo_venue\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_photo_venue_photo",
+        "table": "photo_venue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_photo_venue_photo\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_photo_venue_photo",
+          "public",
+          "\"public\".\"photo_venue\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_photo_venue_photo\" on \"photo_venue\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_photo_venue_photo\"",
+        "sql": "ALTER TABLE \"public\".\"photo_venue\"\nADD CONSTRAINT \"fk_photo_venue_photo\"\nFOREIGN KEY (\"photo_id\")\nREFERENCES \"public\".\"photo\" (\"photo_id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_photo_venue_photo\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_photo_venue_photo",
+          "public",
+          "\"public\".\"photo_venue\"",
+          "f",
+          "[\"photo_id\"]",
+          "\"public\".\"photo\"",
+          "[\"photo_id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.promotion.fk_promotion_created_by",
+    "label": "Add foreign key \"fk_promotion_created_by\" on \"promotion\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_promotion_created_by",
+        "table": "promotion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_promotion_created_by\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_promotion_created_by",
+          "public",
+          "\"public\".\"promotion\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_promotion_created_by\" on \"promotion\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_promotion_created_by\"",
+        "sql": "ALTER TABLE \"public\".\"promotion\"\nADD CONSTRAINT \"fk_promotion_created_by\"\nFOREIGN KEY (\"created_by\")\nREFERENCES \"public\".\"users\" (\"user_id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_promotion_created_by\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_promotion_created_by",
+          "public",
+          "\"public\".\"promotion\"",
+          "f",
+          "[\"created_by\"]",
+          "\"public\".\"users\"",
+          "[\"user_id\"]",
+          "n",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.promotion.fk_promotion_reviewed_by",
+    "label": "Add foreign key \"fk_promotion_reviewed_by\" on \"promotion\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_promotion_reviewed_by",
+        "table": "promotion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_promotion_reviewed_by\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_promotion_reviewed_by",
+          "public",
+          "\"public\".\"promotion\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_promotion_reviewed_by\" on \"promotion\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_promotion_reviewed_by\"",
+        "sql": "ALTER TABLE \"public\".\"promotion\"\nADD CONSTRAINT \"fk_promotion_reviewed_by\"\nFOREIGN KEY (\"reviewed_by\")\nREFERENCES \"public\".\"users\" (\"user_id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_promotion_reviewed_by\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_promotion_reviewed_by",
+          "public",
+          "\"public\".\"promotion\"",
+          "f",
+          "[\"reviewed_by\"]",
+          "\"public\".\"users\"",
+          "[\"user_id\"]",
+          "n",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.promotion.fk_promotion_venue",
+    "label": "Add foreign key \"fk_promotion_venue\" on \"promotion\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_promotion_venue",
+        "table": "promotion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_promotion_venue\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_promotion_venue",
+          "public",
+          "\"public\".\"promotion\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_promotion_venue\" on \"promotion\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_promotion_venue\"",
+        "sql": "ALTER TABLE \"public\".\"promotion\"\nADD CONSTRAINT \"fk_promotion_venue\"\nFOREIGN KEY (\"venue_id\")\nREFERENCES \"public\".\"venue\" (\"venue_id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_promotion_venue\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_promotion_venue",
+          "public",
+          "\"public\".\"promotion\"",
+          "f",
+          "[\"venue_id\"]",
+          "\"public\".\"venue\"",
+          "[\"venue_id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.promotion_stat.fk_promotion_stat_promotion",
+    "label": "Add foreign key \"fk_promotion_stat_promotion\" on \"promotion_stat\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_promotion_stat_promotion",
+        "table": "promotion_stat"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_promotion_stat_promotion\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_promotion_stat_promotion",
+          "public",
+          "\"public\".\"promotion_stat\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_promotion_stat_promotion\" on \"promotion_stat\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_promotion_stat_promotion\"",
+        "sql": "ALTER TABLE \"public\".\"promotion_stat\"\nADD CONSTRAINT \"fk_promotion_stat_promotion\"\nFOREIGN KEY (\"promotion_id\")\nREFERENCES \"public\".\"promotion\" (\"promotion_id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_promotion_stat_promotion\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_promotion_stat_promotion",
+          "public",
+          "\"public\".\"promotion_stat\"",
+          "f",
+          "[\"promotion_id\"]",
+          "\"public\".\"promotion\"",
+          "[\"promotion_id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.report.fk_report_handled_by",
+    "label": "Add foreign key \"fk_report_handled_by\" on \"report\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_report_handled_by",
+        "table": "report"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_report_handled_by\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_report_handled_by",
+          "public",
+          "\"public\".\"report\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_report_handled_by\" on \"report\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_report_handled_by\"",
+        "sql": "ALTER TABLE \"public\".\"report\"\nADD CONSTRAINT \"fk_report_handled_by\"\nFOREIGN KEY (\"handled_by\")\nREFERENCES \"public\".\"users\" (\"user_id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_report_handled_by\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_report_handled_by",
+          "public",
+          "\"public\".\"report\"",
+          "f",
+          "[\"handled_by\"]",
+          "\"public\".\"users\"",
+          "[\"user_id\"]",
+          "n",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.report.fk_report_reporter",
+    "label": "Add foreign key \"fk_report_reporter\" on \"report\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_report_reporter",
+        "table": "report"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_report_reporter\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_report_reporter",
+          "public",
+          "\"public\".\"report\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_report_reporter\" on \"report\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_report_reporter\"",
+        "sql": "ALTER TABLE \"public\".\"report\"\nADD CONSTRAINT \"fk_report_reporter\"\nFOREIGN KEY (\"reporter_id\")\nREFERENCES \"public\".\"users\" (\"user_id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_report_reporter\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_report_reporter",
+          "public",
+          "\"public\".\"report\"",
+          "f",
+          "[\"reporter_id\"]",
+          "\"public\".\"users\"",
+          "[\"user_id\"]",
+          "n",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.report_comment.fk_report_comment",
+    "label": "Add foreign key \"fk_report_comment\" on \"report_comment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_report_comment",
+        "table": "report_comment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_report_comment\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_report_comment",
+          "public",
+          "\"public\".\"report_comment\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_report_comment\" on \"report_comment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_report_comment\"",
+        "sql": "ALTER TABLE \"public\".\"report_comment\"\nADD CONSTRAINT \"fk_report_comment\"\nFOREIGN KEY (\"comment_id\")\nREFERENCES \"public\".\"review_comment\" (\"review_comment_id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_report_comment\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_report_comment",
+          "public",
+          "\"public\".\"report_comment\"",
+          "f",
+          "[\"comment_id\"]",
+          "\"public\".\"review_comment\"",
+          "[\"review_comment_id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.report_comment.fk_report_comment_report",
+    "label": "Add foreign key \"fk_report_comment_report\" on \"report_comment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_report_comment_report",
+        "table": "report_comment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_report_comment_report\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_report_comment_report",
+          "public",
+          "\"public\".\"report_comment\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_report_comment_report\" on \"report_comment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_report_comment_report\"",
+        "sql": "ALTER TABLE \"public\".\"report_comment\"\nADD CONSTRAINT \"fk_report_comment_report\"\nFOREIGN KEY (\"report_id\")\nREFERENCES \"public\".\"report\" (\"report_id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_report_comment_report\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_report_comment_report",
+          "public",
+          "\"public\".\"report_comment\"",
+          "f",
+          "[\"report_id\"]",
+          "\"public\".\"report\"",
+          "[\"report_id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.report_review.fk_report_review",
+    "label": "Add foreign key \"fk_report_review\" on \"report_review\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_report_review",
+        "table": "report_review"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_report_review\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_report_review",
+          "public",
+          "\"public\".\"report_review\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_report_review\" on \"report_review\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_report_review\"",
+        "sql": "ALTER TABLE \"public\".\"report_review\"\nADD CONSTRAINT \"fk_report_review\"\nFOREIGN KEY (\"review_id\")\nREFERENCES \"public\".\"review\" (\"review_id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_report_review\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_report_review",
+          "public",
+          "\"public\".\"report_review\"",
+          "f",
+          "[\"review_id\"]",
+          "\"public\".\"review\"",
+          "[\"review_id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.report_review.fk_report_review_report",
+    "label": "Add foreign key \"fk_report_review_report\" on \"report_review\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_report_review_report",
+        "table": "report_review"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_report_review_report\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_report_review_report",
+          "public",
+          "\"public\".\"report_review\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_report_review_report\" on \"report_review\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_report_review_report\"",
+        "sql": "ALTER TABLE \"public\".\"report_review\"\nADD CONSTRAINT \"fk_report_review_report\"\nFOREIGN KEY (\"report_id\")\nREFERENCES \"public\".\"report\" (\"report_id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_report_review_report\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_report_review_report",
+          "public",
+          "\"public\".\"report_review\"",
+          "f",
+          "[\"report_id\"]",
+          "\"public\".\"report\"",
+          "[\"report_id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.report_venue.fk_report_venue",
+    "label": "Add foreign key \"fk_report_venue\" on \"report_venue\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_report_venue",
+        "table": "report_venue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_report_venue\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_report_venue",
+          "public",
+          "\"public\".\"report_venue\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_report_venue\" on \"report_venue\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_report_venue\"",
+        "sql": "ALTER TABLE \"public\".\"report_venue\"\nADD CONSTRAINT \"fk_report_venue\"\nFOREIGN KEY (\"venue_id\")\nREFERENCES \"public\".\"venue\" (\"venue_id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_report_venue\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_report_venue",
+          "public",
+          "\"public\".\"report_venue\"",
+          "f",
+          "[\"venue_id\"]",
+          "\"public\".\"venue\"",
+          "[\"venue_id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.report_venue.fk_report_venue_report",
+    "label": "Add foreign key \"fk_report_venue_report\" on \"report_venue\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_report_venue_report",
+        "table": "report_venue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_report_venue_report\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_report_venue_report",
+          "public",
+          "\"public\".\"report_venue\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_report_venue_report\" on \"report_venue\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_report_venue_report\"",
+        "sql": "ALTER TABLE \"public\".\"report_venue\"\nADD CONSTRAINT \"fk_report_venue_report\"\nFOREIGN KEY (\"report_id\")\nREFERENCES \"public\".\"report\" (\"report_id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_report_venue_report\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_report_venue_report",
+          "public",
+          "\"public\".\"report_venue\"",
+          "f",
+          "[\"report_id\"]",
+          "\"public\".\"report\"",
+          "[\"report_id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.review.fk_review_user",
+    "label": "Add foreign key \"fk_review_user\" on \"review\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_review_user",
+        "table": "review"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_review_user\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_review_user",
+          "public",
+          "\"public\".\"review\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_review_user\" on \"review\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_review_user\"",
+        "sql": "ALTER TABLE \"public\".\"review\"\nADD CONSTRAINT \"fk_review_user\"\nFOREIGN KEY (\"user_id\")\nREFERENCES \"public\".\"users\" (\"user_id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_review_user\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_review_user",
+          "public",
+          "\"public\".\"review\"",
+          "f",
+          "[\"user_id\"]",
+          "\"public\".\"users\"",
+          "[\"user_id\"]",
+          "n",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.review.fk_review_venue",
+    "label": "Add foreign key \"fk_review_venue\" on \"review\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_review_venue",
+        "table": "review"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_review_venue\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_review_venue",
+          "public",
+          "\"public\".\"review\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_review_venue\" on \"review\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_review_venue\"",
+        "sql": "ALTER TABLE \"public\".\"review\"\nADD CONSTRAINT \"fk_review_venue\"\nFOREIGN KEY (\"venue_id\")\nREFERENCES \"public\".\"venue\" (\"venue_id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_review_venue\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_review_venue",
+          "public",
+          "\"public\".\"review\"",
+          "f",
+          "[\"venue_id\"]",
+          "\"public\".\"venue\"",
+          "[\"venue_id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.review_comment.fk_review_comment_parent",
+    "label": "Add foreign key \"fk_review_comment_parent\" on \"review_comment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_review_comment_parent",
+        "table": "review_comment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_review_comment_parent\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_review_comment_parent",
+          "public",
+          "\"public\".\"review_comment\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_review_comment_parent\" on \"review_comment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_review_comment_parent\"",
+        "sql": "ALTER TABLE \"public\".\"review_comment\"\nADD CONSTRAINT \"fk_review_comment_parent\"\nFOREIGN KEY (\"parent_comment_id\")\nREFERENCES \"public\".\"review_comment\" (\"review_comment_id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_review_comment_parent\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_review_comment_parent",
+          "public",
+          "\"public\".\"review_comment\"",
+          "f",
+          "[\"parent_comment_id\"]",
+          "\"public\".\"review_comment\"",
+          "[\"review_comment_id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.review_comment.fk_review_comment_review",
+    "label": "Add foreign key \"fk_review_comment_review\" on \"review_comment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_review_comment_review",
+        "table": "review_comment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_review_comment_review\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_review_comment_review",
+          "public",
+          "\"public\".\"review_comment\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_review_comment_review\" on \"review_comment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_review_comment_review\"",
+        "sql": "ALTER TABLE \"public\".\"review_comment\"\nADD CONSTRAINT \"fk_review_comment_review\"\nFOREIGN KEY (\"review_id\")\nREFERENCES \"public\".\"review\" (\"review_id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_review_comment_review\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_review_comment_review",
+          "public",
+          "\"public\".\"review_comment\"",
+          "f",
+          "[\"review_id\"]",
+          "\"public\".\"review\"",
+          "[\"review_id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.review_comment.fk_review_comment_user",
+    "label": "Add foreign key \"fk_review_comment_user\" on \"review_comment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_review_comment_user",
+        "table": "review_comment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_review_comment_user\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_review_comment_user",
+          "public",
+          "\"public\".\"review_comment\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_review_comment_user\" on \"review_comment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_review_comment_user\"",
+        "sql": "ALTER TABLE \"public\".\"review_comment\"\nADD CONSTRAINT \"fk_review_comment_user\"\nFOREIGN KEY (\"user_id\")\nREFERENCES \"public\".\"users\" (\"user_id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_review_comment_user\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_review_comment_user",
+          "public",
+          "\"public\".\"review_comment\"",
+          "f",
+          "[\"user_id\"]",
+          "\"public\".\"users\"",
+          "[\"user_id\"]",
+          "n",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.user_deletion.fk_user_deletion_user",
+    "label": "Add foreign key \"fk_user_deletion_user\" on \"user_deletion\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_user_deletion_user",
+        "table": "user_deletion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_user_deletion_user\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_user_deletion_user",
+          "public",
+          "\"public\".\"user_deletion\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_user_deletion_user\" on \"user_deletion\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_user_deletion_user\"",
+        "sql": "ALTER TABLE \"public\".\"user_deletion\"\nADD CONSTRAINT \"fk_user_deletion_user\"\nFOREIGN KEY (\"user_id\")\nREFERENCES \"public\".\"users\" (\"user_id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_user_deletion_user\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_user_deletion_user",
+          "public",
+          "\"public\".\"user_deletion\"",
+          "f",
+          "[\"user_id\"]",
+          "\"public\".\"users\"",
+          "[\"user_id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.user_favorite.fk_user_favorite_user",
+    "label": "Add foreign key \"fk_user_favorite_user\" on \"user_favorite\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_user_favorite_user",
+        "table": "user_favorite"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_user_favorite_user\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_user_favorite_user",
+          "public",
+          "\"public\".\"user_favorite\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_user_favorite_user\" on \"user_favorite\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_user_favorite_user\"",
+        "sql": "ALTER TABLE \"public\".\"user_favorite\"\nADD CONSTRAINT \"fk_user_favorite_user\"\nFOREIGN KEY (\"user_id\")\nREFERENCES \"public\".\"users\" (\"user_id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_user_favorite_user\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_user_favorite_user",
+          "public",
+          "\"public\".\"user_favorite\"",
+          "f",
+          "[\"user_id\"]",
+          "\"public\".\"users\"",
+          "[\"user_id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.user_favorite.fk_user_favorite_venue",
+    "label": "Add foreign key \"fk_user_favorite_venue\" on \"user_favorite\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_user_favorite_venue",
+        "table": "user_favorite"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_user_favorite_venue\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_user_favorite_venue",
+          "public",
+          "\"public\".\"user_favorite\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_user_favorite_venue\" on \"user_favorite\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_user_favorite_venue\"",
+        "sql": "ALTER TABLE \"public\".\"user_favorite\"\nADD CONSTRAINT \"fk_user_favorite_venue\"\nFOREIGN KEY (\"venue_id\")\nREFERENCES \"public\".\"venue\" (\"venue_id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_user_favorite_venue\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_user_favorite_venue",
+          "public",
+          "\"public\".\"user_favorite\"",
+          "f",
+          "[\"venue_id\"]",
+          "\"public\".\"venue\"",
+          "[\"venue_id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.venue.fk_venue_city",
+    "label": "Add foreign key \"fk_venue_city\" on \"venue\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_venue_city",
+        "table": "venue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_venue_city\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_venue_city",
+          "public",
+          "\"public\".\"venue\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_venue_city\" on \"venue\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_venue_city\"",
+        "sql": "ALTER TABLE \"public\".\"venue\"\nADD CONSTRAINT \"fk_venue_city\"\nFOREIGN KEY (\"city_id\")\nREFERENCES \"public\".\"city\" (\"city_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_venue_city\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_venue_city",
+          "public",
+          "\"public\".\"venue\"",
+          "f",
+          "[\"city_id\"]",
+          "\"public\".\"city\"",
+          "[\"city_id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.venue.fk_venue_created_by",
+    "label": "Add foreign key \"fk_venue_created_by\" on \"venue\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_venue_created_by",
+        "table": "venue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_venue_created_by\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_venue_created_by",
+          "public",
+          "\"public\".\"venue\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_venue_created_by\" on \"venue\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_venue_created_by\"",
+        "sql": "ALTER TABLE \"public\".\"venue\"\nADD CONSTRAINT \"fk_venue_created_by\"\nFOREIGN KEY (\"created_by\")\nREFERENCES \"public\".\"users\" (\"user_id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_venue_created_by\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_venue_created_by",
+          "public",
+          "\"public\".\"venue\"",
+          "f",
+          "[\"created_by\"]",
+          "\"public\".\"users\"",
+          "[\"user_id\"]",
+          "n",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.venue_claim.fk_venue_claim_claimant",
+    "label": "Add foreign key \"fk_venue_claim_claimant\" on \"venue_claim\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_venue_claim_claimant",
+        "table": "venue_claim"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_venue_claim_claimant\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_venue_claim_claimant",
+          "public",
+          "\"public\".\"venue_claim\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_venue_claim_claimant\" on \"venue_claim\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_venue_claim_claimant\"",
+        "sql": "ALTER TABLE \"public\".\"venue_claim\"\nADD CONSTRAINT \"fk_venue_claim_claimant\"\nFOREIGN KEY (\"claimant_id\")\nREFERENCES \"public\".\"users\" (\"user_id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_venue_claim_claimant\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_venue_claim_claimant",
+          "public",
+          "\"public\".\"venue_claim\"",
+          "f",
+          "[\"claimant_id\"]",
+          "\"public\".\"users\"",
+          "[\"user_id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.venue_claim.fk_venue_claim_reviewed_by",
+    "label": "Add foreign key \"fk_venue_claim_reviewed_by\" on \"venue_claim\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_venue_claim_reviewed_by",
+        "table": "venue_claim"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_venue_claim_reviewed_by\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_venue_claim_reviewed_by",
+          "public",
+          "\"public\".\"venue_claim\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_venue_claim_reviewed_by\" on \"venue_claim\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_venue_claim_reviewed_by\"",
+        "sql": "ALTER TABLE \"public\".\"venue_claim\"\nADD CONSTRAINT \"fk_venue_claim_reviewed_by\"\nFOREIGN KEY (\"reviewed_by\")\nREFERENCES \"public\".\"users\" (\"user_id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_venue_claim_reviewed_by\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_venue_claim_reviewed_by",
+          "public",
+          "\"public\".\"venue_claim\"",
+          "f",
+          "[\"reviewed_by\"]",
+          "\"public\".\"users\"",
+          "[\"user_id\"]",
+          "n",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.venue_claim.fk_venue_claim_venue",
+    "label": "Add foreign key \"fk_venue_claim_venue\" on \"venue_claim\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_venue_claim_venue",
+        "table": "venue_claim"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_venue_claim_venue\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_venue_claim_venue",
+          "public",
+          "\"public\".\"venue_claim\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_venue_claim_venue\" on \"venue_claim\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_venue_claim_venue\"",
+        "sql": "ALTER TABLE \"public\".\"venue_claim\"\nADD CONSTRAINT \"fk_venue_claim_venue\"\nFOREIGN KEY (\"venue_id\")\nREFERENCES \"public\".\"venue\" (\"venue_id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_venue_claim_venue\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_venue_claim_venue",
+          "public",
+          "\"public\".\"venue_claim\"",
+          "f",
+          "[\"venue_id\"]",
+          "\"public\".\"venue\"",
+          "[\"venue_id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.venue_feature.fk_venue_feature_feature",
+    "label": "Add foreign key \"fk_venue_feature_feature\" on \"venue_feature\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_venue_feature_feature",
+        "table": "venue_feature"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_venue_feature_feature\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_venue_feature_feature",
+          "public",
+          "\"public\".\"venue_feature\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_venue_feature_feature\" on \"venue_feature\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_venue_feature_feature\"",
+        "sql": "ALTER TABLE \"public\".\"venue_feature\"\nADD CONSTRAINT \"fk_venue_feature_feature\"\nFOREIGN KEY (\"feature_id\")\nREFERENCES \"public\".\"feature\" (\"feature_id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_venue_feature_feature\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_venue_feature_feature",
+          "public",
+          "\"public\".\"venue_feature\"",
+          "f",
+          "[\"feature_id\"]",
+          "\"public\".\"feature\"",
+          "[\"feature_id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.venue_feature.fk_venue_feature_venue",
+    "label": "Add foreign key \"fk_venue_feature_venue\" on \"venue_feature\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_venue_feature_venue",
+        "table": "venue_feature"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_venue_feature_venue\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_venue_feature_venue",
+          "public",
+          "\"public\".\"venue_feature\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_venue_feature_venue\" on \"venue_feature\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_venue_feature_venue\"",
+        "sql": "ALTER TABLE \"public\".\"venue_feature\"\nADD CONSTRAINT \"fk_venue_feature_venue\"\nFOREIGN KEY (\"venue_id\")\nREFERENCES \"public\".\"venue\" (\"venue_id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_venue_feature_venue\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_venue_feature_venue",
+          "public",
+          "\"public\".\"venue_feature\"",
+          "f",
+          "[\"venue_id\"]",
+          "\"public\".\"venue\"",
+          "[\"venue_id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.venue_staff.fk_venue_staff_added_by",
+    "label": "Add foreign key \"fk_venue_staff_added_by\" on \"venue_staff\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_venue_staff_added_by",
+        "table": "venue_staff"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_venue_staff_added_by\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_venue_staff_added_by",
+          "public",
+          "\"public\".\"venue_staff\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_venue_staff_added_by\" on \"venue_staff\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_venue_staff_added_by\"",
+        "sql": "ALTER TABLE \"public\".\"venue_staff\"\nADD CONSTRAINT \"fk_venue_staff_added_by\"\nFOREIGN KEY (\"added_by\")\nREFERENCES \"public\".\"users\" (\"user_id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_venue_staff_added_by\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_venue_staff_added_by",
+          "public",
+          "\"public\".\"venue_staff\"",
+          "f",
+          "[\"added_by\"]",
+          "\"public\".\"users\"",
+          "[\"user_id\"]",
+          "n",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.venue_staff.fk_venue_staff_user",
+    "label": "Add foreign key \"fk_venue_staff_user\" on \"venue_staff\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_venue_staff_user",
+        "table": "venue_staff"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_venue_staff_user\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_venue_staff_user",
+          "public",
+          "\"public\".\"venue_staff\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_venue_staff_user\" on \"venue_staff\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_venue_staff_user\"",
+        "sql": "ALTER TABLE \"public\".\"venue_staff\"\nADD CONSTRAINT \"fk_venue_staff_user\"\nFOREIGN KEY (\"user_id\")\nREFERENCES \"public\".\"users\" (\"user_id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_venue_staff_user\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_venue_staff_user",
+          "public",
+          "\"public\".\"venue_staff\"",
+          "f",
+          "[\"user_id\"]",
+          "\"public\".\"users\"",
+          "[\"user_id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.venue_staff.fk_venue_staff_venue",
+    "label": "Add foreign key \"fk_venue_staff_venue\" on \"venue_staff\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_venue_staff_venue",
+        "table": "venue_staff"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_venue_staff_venue\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_venue_staff_venue",
+          "public",
+          "\"public\".\"venue_staff\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_venue_staff_venue\" on \"venue_staff\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_venue_staff_venue\"",
+        "sql": "ALTER TABLE \"public\".\"venue_staff\"\nADD CONSTRAINT \"fk_venue_staff_venue\"\nFOREIGN KEY (\"venue_id\")\nREFERENCES \"public\".\"venue\" (\"venue_id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_venue_staff_venue\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_venue_staff_venue",
+          "public",
+          "\"public\".\"venue_staff\"",
+          "f",
+          "[\"venue_id\"]",
+          "\"public\".\"venue\"",
+          "[\"venue_id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.venue_type_assignment.fk_vta_type",
+    "label": "Add foreign key \"fk_vta_type\" on \"venue_type_assignment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_vta_type",
+        "table": "venue_type_assignment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_vta_type\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_vta_type",
+          "public",
+          "\"public\".\"venue_type_assignment\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_vta_type\" on \"venue_type_assignment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_vta_type\"",
+        "sql": "ALTER TABLE \"public\".\"venue_type_assignment\"\nADD CONSTRAINT \"fk_vta_type\"\nFOREIGN KEY (\"venue_type_id\")\nREFERENCES \"public\".\"venue_type\" (\"venue_type_id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_vta_type\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_vta_type",
+          "public",
+          "\"public\".\"venue_type_assignment\"",
+          "f",
+          "[\"venue_type_id\"]",
+          "\"public\".\"venue_type\"",
+          "[\"venue_type_id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.venue_type_assignment.fk_vta_venue",
+    "label": "Add foreign key \"fk_vta_venue\" on \"venue_type_assignment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_vta_venue",
+        "table": "venue_type_assignment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_vta_venue\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_vta_venue",
+          "public",
+          "\"public\".\"venue_type_assignment\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_vta_venue\" on \"venue_type_assignment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_vta_venue\"",
+        "sql": "ALTER TABLE \"public\".\"venue_type_assignment\"\nADD CONSTRAINT \"fk_vta_venue\"\nFOREIGN KEY (\"venue_id\")\nREFERENCES \"public\".\"venue\" (\"venue_id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_vta_venue\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_vta_venue",
+          "public",
+          "\"public\".\"venue_type_assignment\"",
+          "f",
+          "[\"venue_id\"]",
+          "\"public\".\"venue\"",
+          "[\"venue_id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.working_hours.fk_working_hours_venue",
+    "label": "Add foreign key \"fk_working_hours_venue\" on \"working_hours\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_working_hours_venue",
+        "table": "working_hours"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_working_hours_venue\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_working_hours_venue",
+          "public",
+          "\"public\".\"working_hours\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fk_working_hours_venue\" on \"working_hours\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_working_hours_venue\"",
+        "sql": "ALTER TABLE \"public\".\"working_hours\"\nADD CONSTRAINT \"fk_working_hours_venue\"\nFOREIGN KEY (\"venue_id\")\nREFERENCES \"public\".\"venue\" (\"venue_id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_working_hours_venue\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fk_working_hours_venue",
+          "public",
+          "\"public\".\"working_hours\"",
+          "f",
+          "[\"venue_id\"]",
+          "\"public\".\"venue\"",
+          "[\"venue_id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]
