@@ -26,7 +26,6 @@ model client {
   last_name         String           @db.VarChar(50)
   phone             String           @unique @db.VarChar(20)
   email             String           @unique @db.VarChar(100)
-  birth_date        DateTime?        @db.Date
   registration_date DateTime         @default(dbgenerated("CURRENT_DATE")) @db.Date
   is_active         Boolean          @default(true)
   booking           booking[]
