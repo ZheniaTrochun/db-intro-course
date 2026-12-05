@@ -1,0 +1,38 @@
+{
+  "name": "shawarmap",
+  "version": "1.0.0",
+  "description": "Цей репозиторій містить ресурси та налаштування середовища для курсу по базам даних.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "postinstall": "prisma skills sync || exit 0",
+    "contract:emit": "prisma contract emit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/therealsunfl0wer/shawarmap.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/therealsunfl0wer/shawarmap/issues"
+  },
+  "homepage": "https://github.com/therealsunfl0wer/shawarmap#readme",
+  "devDependencies": {
+    "@prisma/client": "^7.10.1",
+    "@types/node": "^26.6.11",
+    "prisma": "^8.0.0-rc.40"
+  },
+  "dependencies": {
+    "@prisma/orm-family-sql": "^8.0.0-rc.28",
+    "@prisma/orm-framework": "^8.0.0-rc.28",
+    "@prisma/orm-postgres": "^8.0.0-rc.28",
+    "@prisma/orm-target-postgres": "^8.0.0-rc.28",
+    "@prisma/orm-toolchain": "^8.0.0-rc.28",
+    "@types/pg": "^8.23.1",
+    "dotenv": "^18.0.10",
+    "pg": "^8.23.1",
+    "temporal-polyfill": "^1.0.9"
+  }
+}

@@ -9,3 +9,11 @@ dumps/*
 exercises/tests/golden_snapshots/**
 !exercises/tests/golden_snapshots/base/
 !exercises/tests/golden_snapshots/base/**
+/node_modules
+node_modules/
+dist/
+.env
+/.agents
+/.claude
+/.cursor
+/.devin
