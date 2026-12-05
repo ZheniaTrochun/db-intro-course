@@ -1,104 +1,111 @@
--- SELECT запити:
+-- Агрегаційні запити
 
--- Книги, які написані раніше 2025 року
-sql
-SELECT isbm, publication_date, pages, language
-FROM book_metadata
-WHERE publication_date < '2025-01-01 00:00:00';
+-- Загальна статистика книг і сторінок у бібліотеці
+SELECT
+    COUNT(*)                AS total_books,
+    SUM(pages)              AS total_pages,
+    ROUND(AVG(pages), 1)    AS avg_pages,
+    MIN(pages)              AS min_pages,
+    MAX(pages)              AS max_pages
+FROM book_metadata;
+
+-- Кількість книг за кожним статусом публікації
+
+SELECT
+    status,
+    COUNT(*) AS books_count
+FROM book
+GROUP BY status;
 
 
--- Користувачі без аватарки
-sql
-SELECT id, name, surname
-FROM user_profile
-WHERE avatar_image_url IS NULL;
+-- Книги з середнім рейтингом > 4
 
-
--- Відгуки, де текст довше 25 символів
-sql
-SELECT user_id, book_isbn, text, rating, type, status
+SELECT
+    book_isbn,
+    COUNT(rating)           AS reviews_count,
+    ROUND(AVG(rating), 2)   AS avg_rating
 FROM rate
-WHERE CHAR_LENGTH(text) > 25;
+WHERE rating IS NOT NULL
+GROUP BY book_isbn
+HAVING AVG(rating) >= 4.0;
+
+-- Кількість написаних книг у кожного автора в порядку спадання
+
+SELECT
+    u.nickname,
+    COUNT(ba.book_isbn) AS books_written
+FROM users u
+JOIN book_author ba ON u.id = ba.user_id
+GROUP BY u.nickname
+ORDER BY books_written DESC;
 
 
+-- Запити з різними типами JOIN
+ 
+-- Список опублікованих книг із їхніми авторами
 
--- INSERT запити:
-
--- Користувач 
-sql
-INSERT INTO users (nickname, email, pass_hash)
-VALUES ('mykhailo_kots', 'mykhailo@library.ua', '$2b$12$hashNewUser01');
-RETURNING *;
-
-
--- Книга
-sql
-INSERT INTO book (isbn, title, status, subscription_level)
-VALUES ('978-966-01-0006-6', 'Intermezzo', 'published', 'guest');
-RETURNING *;
+SELECT
+    b.isbn,
+    b.title     AS book_title,
+    u.nickname  AS author_nickname
+FROM book b
+INNER JOIN book_author ba ON b.isbn = ba.book_isbn
+INNER JOIN users u ON ba.user_id = u.id
+WHERE b.status = 'published';
 
 
--- Авторство книги за створеним користувачем
-sql
-INSERT INTO book_author (user_id, book_isbn)
-VALUES (
-    (SELECT id FROM users WHERE nickname = 'mykhailo_kots'),
-    '978-966-01-0006-6'
-)
-RETURNING *;
+-- Усі користувачі та їхні підписки
+
+SELECT
+    u.nickname,
+    u.role,
+    us.plan AS subscription_plan,
+    us.next_pay
+FROM users u
+LEFT JOIN user_subscription us ON u.id = us.user_id;
+
+-- Усі піджанри та їхні батьківські категорії
+
+SELECT
+    child.title     AS genre_title,
+    parent.title    AS parent_genre_title
+FROM genre parent
+RIGHT JOIN genre child ON child.parent_genre_id = parent.id;
 
 
--- UPDATE запити:
+-- Запити з підзапитами
 
--- Оновити статус коментаря з pending на rejected
+-- Користувачі та кількість їхніх відгуків
 
-UPDATE rate
-SET status = 'rejected'
-WHERE type = 'comment'
-  AND status = 'pending'
-  AND book_isbn = '978-966-01-0003-5'
-  AND user_id = (SELECT id FROM users WHERE nickname = 'ivan_reader')
-RETURNING *;
-
-
--- Оновити назву книги
-
-UPDATE book
-SET title = 'Хроніки Кібер-Києва: Перевидання'
-WHERE isbn = '978-966-01-0003-5'
-RETURNING *;
+SELECT
+    u.nickname,
+    u.role,
+    (SELECT COUNT(*)
+     FROM rate r
+     WHERE r.user_id = u.id) AS total_rates
+FROM users u;
 
 
--- Прибрати номер телефону користувачу
+-- Книги, обсяг яких перевищує середній по бібліотеці
 
-UPDATE user_profile
-SET phone = NULL
-WHERE user_id = (SELECT id FROM users WHERE nickname = 'ivan_reader')
-RETURNING *;
+SELECT
+    b.title,
+    bm.pages
+FROM book b
+JOIN book_metadata bm ON b.isbn = bm.book_isbn
+WHERE bm.pages > (
+    SELECT AVG(pages)
+    FROM book_metadata
+);
 
+-- Користувачі, які ще не написали жодної книги
 
--- DELETE запити:
-
--- Видалити книгу
-
-DELETE FROM book
-WHERE isbn = '978-966-01-0004-2';
-
-
-Видалити підписку користувача на жанр
-
-DELETE FROM on_genre_subscription
-WHERE subscriber_id = (SELECT id FROM users WHERE nickname = 'ivan_reader')
-  AND genre_id = (SELECT id FROM genre WHERE title = 'Фантастика' LIMIT 1);
-
-
--- Прибрати книгу з полиці
-
-DELETE FROM book_on_shelf
-WHERE book_isbn = '978-966-01-0001-1'
-  AND shelf_id = (
-      SELECT id FROM shelf
-      WHERE title = 'Для натхнення'
-        AND user_id = (SELECT id FROM users WHERE nickname = 'taras_writer')
-      LIMIT 1
-  );
+SELECT
+    id,
+    nickname,
+    email
+FROM users
+WHERE id NOT IN (
+    SELECT DISTINCT user_id
+    FROM book_author
+);
