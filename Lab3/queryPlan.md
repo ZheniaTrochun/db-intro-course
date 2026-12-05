@@ -82,12 +82,15 @@ RETURNING *;
 
 Видалити книгу
 ```
-
+DELETE FROM book
+WHERE isbn = '978-966-01-0004-2';
 ```
 
 Видалити підписку користувача на жанр
 ```
-
+DELETE FROM on_genre_subscription
+WHERE subscriber_id = (SELECT id FROM users WHERE nickname = 'ivan_reader')
+  AND genre_id = (SELECT id FROM genre WHERE title = 'Фантастика' LIMIT 1);
 ```
 
 Прибрати книгу з полиці
