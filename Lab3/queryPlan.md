@@ -2,21 +2,21 @@
 
 
 Книги, які написані раніше 2025 року
-```
+```sql
 SELECT isbm, publication_date, pages, language
 FROM book_metadata
 WHERE publication_date < '2025-01-01 00:00:00';
 ```
 
 Користувачі без аватарки
-```
+```sql
 SELECT id, name, surname
 FROM user_profile
 WHERE avatar_image_url IS NULL;
 ```
 
-Відгуки, де текст довше 25 симвоолів
-```
+Відгуки, де текст довше 25 символів
+```sql
 SELECT user_id, book_isbn, text, rating, type, status
 FROM rate
 WHERE CHAR_LENGTH(text) > 25;
@@ -26,18 +26,27 @@ WHERE CHAR_LENGTH(text) > 25;
 ## INSERT запити:
 
 Користувач 
-```
-
+```sql
+INSERT INTO users (nickname, email, pass_hash)
+VALUES ('mykhailo_kots', 'mykhailo@library.ua', '$2b$12$hashNewUser01');
+SELECT * FROM users
 ```
 
 Книга
+```sql
+INSERT INTO book (isbn, title, status, subscription_level)
+VALUES ('978-966-01-0006-6', 'Intermezzo', 'published', 'guest');
+SELECT * FROM book
 ```
 
-```
-
-Авторствоо книги за створеним користувачем
-```
-
+Авторство книги за створеним користувачем
+```sql
+INSERT INTO book_author (user_id, book_isbn)
+VALUES (
+    (SELECT id FROM users WHERE nickname = 'mykhailo_kots'),
+    '978-966-01-0006-6'
+);
+SELECT * FROM book_author
 ```
 
 ## UPDATE запити:
