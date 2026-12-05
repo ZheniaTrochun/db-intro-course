@@ -169,6 +169,7 @@ ALTER TABLE GroupClass DROP COLUMN club_id;
 |---|---|
 | ![](screenshots/01_club_1nf.png) | Club після 1НФ: окремі `city` і `address` |
 | ![](screenshots/02_tariff_3nf.png) | Membership після 3НФ: `tariff_id` замість `club_id, type, price` |
+| ![](screenshots/03_tariff_table.png) | нова таблиця Tariff: кожна ціна зберігається один раз |
 | ![](screenshots/04_groupclass_3nf.png) | GroupClass без `club_id`, запити працюють |
 | ![](screenshots/05_final_schema_check.png) | перевірка фінальної схеми |
 
