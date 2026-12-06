@@ -44,7 +44,7 @@
 
 **Завдання:**
 
-Використати Prisma ORM для роботи з базою даних VideoHub. Описати схему в `schema.prisma`, створити міграції для зміни схеми, перевірити результат через Prisma Studio.
+Використати Prisma ORM для роботи з базою даних VideoHub. Описати схему в `schema.prisma`, створити міграції для зміни схеми, перевірити результат через Prisma Studio та Prisma Client.
 
 **Що таке Prisma ORM:**
 
@@ -70,18 +70,34 @@ Prisma — Object-Relational Mapping (ORM) інструмент для Node.js/T
 ```bash
 npm install                    # залежності (prisma, @prisma/client)
 copy .env.example .env         # і вписати реальний DATABASE_URL
-npx prisma migrate dev         # застосувати три міграції: init → add_video_duration → add_video_category
+npx prisma migrate deploy      # застосувати чотири готові міграції: init → add_video_duration → add_video_category → drop_user_banner
 psql -U postgres -d videohub -f prisma/seed.sql   # тестові дані
+node test.js                   # insert + query через Prisma Client
 npx prisma studio              # GUI-перегляд результату
 ```
 
-Очікуваний результат — схема з 6 моделей застосована до бази `videohub`, таблиці заповнені тестовими даними з `seed.sql`, дані видно у Prisma Studio (скріншоти у звіті).
+Очікуваний результат — схема з 6 моделей застосована до бази `videohub`, таблиці заповнені тестовими даними з `seed.sql`, `test.js` успішно створює й читає пов'язані записи через Prisma Client, а дані також видно у Prisma Studio.
 
 ---
 
 ## Ініціалізація Prisma
 
 Створюємо Node.js-проєкт з Prisma:
+
+```bash
+npm init -y
+npm install prisma --save-dev
+npm install @prisma/client
+npx prisma init --datasource-provider postgresql
+```
+
+Після налаштування `DATABASE_URL` виконано зворотне зчитування існуючої бази з Lab 5:
+
+```bash
+npx prisma db pull
+```
+
+`db pull` аналізує реальні таблиці PostgreSQL і генерує початкові моделі у `schema.prisma`. Далі схема редагується вручну, а кожна зміна оформлюється окремою міграцією.
 
 ```json
 {
@@ -106,9 +122,15 @@ DATABASE_URL="postgresql://postgres:password@localhost:5432/videohub?schema=publ
 
 ## schema.prisma — схема VideoHub
 
-Описуємо моделі VideoHub — **ту саму фінальну схему, що в Lab 2**: композитні первинні ключі Like/Subscription, TIMESTAMPTZ для часових міток, генерація UUID через `uuid_generate_v4()`:
+Початковий `db pull` відповідав фінальній SQL-схемі з Lab 2: композитні первинні ключі Like/Subscription, TIMESTAMPTZ для часових міток, генерація UUID через `uuid_generate_v4()`. Далі схема розвивалась міграціями: додано `Video.duration`, додано довідник `Category` + зв'язок `Video → Category`, а застаріле поле `User.banner` видалено окремою drop-миграцією. Нижче — фінальний стан `schema.prisma` після всіх міграцій:
 
 ```prisma
+// ============================================
+// Lab 6: Prisma ORM — schema.prisma
+// Проєкт: VideoHub (відеохостинг-платформа)
+// Степаненко Денис, ІМ-051
+// ============================================
+
 generator client {
   provider = "prisma-client-js"
 }
@@ -118,6 +140,12 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// ============================================
+// МОДЕЛІ (стартують від фінальної схеми Lab 2:
+// композитні PK, TIMESTAMPTZ, uuid_generate_v4;
+// далі еволюціонують міграціями)
+// ============================================
+
 model User {
   id          String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
   email       String   @unique @db.VarChar(255)
@@ -126,7 +154,6 @@ model User {
   googleId    String?  @unique @map("google_id") @db.VarChar(255)
   description String?
   avatar      String?  @db.VarChar(500)
-  banner      String?  @db.VarChar(500)
   createdAt   DateTime @default(dbgenerated("now()")) @map("created_at") @db.Timestamptz
 
   videos        Video[]
@@ -145,10 +172,13 @@ model Video {
   url         String   @db.VarChar(500)
   thumbnail   String?  @db.VarChar(500)
   views       Int      @default(0)
+  duration    Int?
   createdAt   DateTime @default(dbgenerated("now()")) @map("created_at") @db.Timestamptz
   authorId    String   @map("author_id") @db.Uuid
+  categoryId  Int?     @map("category_id")
 
   author      User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  category    Category? @relation(fields: [categoryId], references: [id])
   comments    Comment[]
   likes       Like[]
 
@@ -192,6 +222,19 @@ model Subscription {
   @@id([subscriberId, channelId])
 
   @@map("Subscription")
+}
+
+// ============================================
+// МОДЕЛІ ДОДАНІ ЧЕРЕЗ МІГРАЦІЇ
+// ============================================
+
+model Category {
+  id    Int    @id @default(autoincrement())
+  name  String @unique @db.VarChar(100)
+
+  videos Video[]
+
+  @@map("Category")
 }
 ```
 
@@ -366,6 +409,87 @@ ALTER TABLE "Video" ADD CONSTRAINT "Video_category_id_fkey"
 
 ---
 
+## Міграція 4: drop-user-banner
+
+Останній обов'язковий тип зміни — **видалення колонки**. Поле `User.banner` дублювало декоративну частину профілю: для поточної версії VideoHub достатньо `avatar`, а окремий баннер не використовується інтерфейсом. Тому схема спрощується — менше зайвих nullable-полів і менше місця для неузгоджених даних.
+
+**До зміни у моделі User було поле:**
+
+```prisma
+model User {
+  // ... інші поля
+  avatar      String?  @db.VarChar(500)
+  banner      String?  @db.VarChar(500)
+  createdAt   DateTime @default(dbgenerated("now()")) @map("created_at") @db.Timestamptz
+}
+```
+
+**Після зміни поле прибране з моделі:**
+
+```prisma
+model User {
+  // ... інші поля
+  avatar      String?  @db.VarChar(500)
+  createdAt   DateTime @default(dbgenerated("now()")) @map("created_at") @db.Timestamptz
+}
+```
+
+```bash
+npx prisma migrate dev --name drop_user_banner
+```
+
+Згенерований SQL:
+
+```sql
+ALTER TABLE "User" DROP COLUMN "banner";
+```
+
+Це деструктивна міграція: на відміну від `ADD COLUMN`, вона видаляє дані без можливості автоматичного відкоту. Саме тому вона ізольована окремим кроком після некритичних змін (`duration`, `Category`) і документується явно. У реальному продакшені перед таким DROP роблять backup і спочатку прибирають використання поля з коду застосунку.
+
+---
+
+## Перевірка через Prisma Client
+
+Окремо від Prisma Studio створено скрипт `test.js`, який доводить обидві операції, потрібні за завданням: **insert** і **query** через `@prisma/client`. Скрипт створює тимчасову категорію та відео, читає відео разом із пов'язаними `author` і `category`, виводить результат, після чого видаляє саме ті два тестові записи, які сам створив.
+
+```javascript
+const category = await prisma.category.create({
+  data: { name: `Prisma Test ${stamp}` },
+});
+
+const video = await prisma.video.create({
+  data: {
+    title: `Prisma Client Insert Test ${stamp}`,
+    url: `https://cdn.videohub.com/videos/prisma-test-${stamp}.mp4`,
+    duration: 42,
+    authorId: author.id,
+    categoryId: category.id,
+  },
+});
+
+const inserted = await prisma.video.findUnique({
+  where: { id: video.id },
+  include: { author: true, category: true },
+});
+```
+
+Фактичний вивід успішного прогону:
+
+```text
+INSERT + QUERY OK
+{
+  title: 'Prisma Client Insert Test 1796595889164',
+  duration: 42,
+  author: 'anna_travel',
+  category: 'Prisma Test 1796595889164'
+}
+CLEANUP OK
+```
+
+Важливо, що перевірка задіює саме нові/змінені частини схеми: `Category` з міграції 3, `duration` з міграції 2 та фінальну модель `Video`. `include: { author: true, category: true }` замінює ручний JOIN: Prisma Client піднімає пов'язані записи одним типізованим запитом.
+
+---
+
 ## Prisma Studio
 
 Перевірка даних через Prisma Studio — GUI для перегляду та редагування:
@@ -481,7 +605,7 @@ Prisma Studio відкривається в браузері на порту 555
 - **Lab 3** — OLTP: CRUD-операції (SELECT, INSERT, UPDATE, DELETE) на тестових даних
 - **Lab 4** — OLAP: агрегація, GROUP BY, HAVING, JOIN на тестових даних
 - **Lab 5** — нормалізація: перевірка схеми на 1NF, 2NF, 3NF, виправлення через ALTER TABLE
-- **Lab 6** — Prisma ORM: опис фінальної схеми в `schema.prisma`, міграції, Prisma Studio
+- **Lab 6** — Prisma ORM: опис фінальної схеми в `schema.prisma`, міграції, перевірка через Prisma Client і Prisma Studio
 
 **Тестові дані:**
 
@@ -501,7 +625,7 @@ Prisma Studio відкривається в браузері на порту 555
 - Схема відповідає реальним вимогам і вже нормалізована
 - Тестові дані реалістичні (користувачі, відео, коментарі)
 - Лабораторні роботи логічно пов'язані — кожна наступна будується на попередній
-- Prisma-схема описує той самий фінальний стан, що Lab 2 — обидва підходи (SQL і ORM) дають ідентичну структуру
+- Початкова Prisma-схема відтворює фінальний стан Lab 2, а наступні міграції показують реальну еволюцію БД: нові поля/таблиці додаються, застарілі — видаляються контрольовано
 
 ---
 
@@ -524,3 +648,7 @@ Prisma Studio відкривається в браузері на порту 555
 - Prisma migrate dev автоматично: 1) порівнює schema.prisma з БД, 2) генерує SQL-міграцію, 3) застосовує до БД, 4) генерує клієнт. В продакшені використовується `prisma migrate deploy` (без генерації).
 
 - Міграції зберігаються в `prisma/migrations/` — це історія змін схеми. Кожна міграція має timestamp + name + migration.sql. Дозволяє відкотити зміни або відтворити схему на новій БД.
+
+- Міграція `drop_user_banner` навмисно ізольована окремим кроком, бо `DROP COLUMN` — деструктивна зміна. Після неї `seed.sql` оновлено: колонка `banner` більше не вставляється, тому скрипт відповідає фінальній схемі, а не проміжному стану після `init`.
+
+- У реальному робочому процесі після клонування репозиторію використовується `npx prisma migrate deploy`, бо міграції вже готові й закомічені. `npx prisma migrate dev --name ...` потрібен під час розробки, коли нова зміна схеми тільки створюється.

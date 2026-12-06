@@ -14,8 +14,9 @@ datasource db {
 }
 
 // ============================================
-// МОДЕЛІ (відповідають фінальній схемі з Lab 2:
-// композитні PK, TIMESTAMPTZ, uuid_generate_v4)
+// МОДЕЛІ (стартують від фінальної схеми Lab 2:
+// композитні PK, TIMESTAMPTZ, uuid_generate_v4;
+// далі еволюціонують міграціями)
 // ============================================
 
 model User {
@@ -26,7 +27,6 @@ model User {
   googleId    String?  @unique @map("google_id") @db.VarChar(255)
   description String?
   avatar      String?  @db.VarChar(500)
-  banner      String?  @db.VarChar(500)
   createdAt   DateTime @default(dbgenerated("now()")) @map("created_at") @db.Timestamptz
 
   videos        Video[]
