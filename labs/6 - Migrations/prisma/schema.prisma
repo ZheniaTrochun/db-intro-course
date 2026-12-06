@@ -37,6 +37,7 @@ model property {
   street           String            @db.VarChar(80)
   building_number  String            @db.VarChar(15)
   apartment_number String?           @db.VarChar(15)
+  area_sq_m        Float             
   application      application[]
   lease_agreement  lease_agreement[]
   property_review  property_review[]
