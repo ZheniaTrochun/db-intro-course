@@ -61,6 +61,16 @@ users:
 - created_at - TIMESTAMP - DEFAULT now
 - [other attributes]
 
+
+В [schema.prisma](..\prisma\schema.prisma), а саме в модель users було додано такі строки:
+```
+is_verified Boolean   @default(false)
+created_at  DateTime  @default(now()) @db.Timestamp(6)
+```
+
+Схему міграції зафіксовано в [migration.sql](..\prisma\migrations\20261206201131_add_user_verification_and_created_at\migration.sql)
+
+
 ## Міграція 3 - Видалення стовпця
 Буде видалено номер телефону з профілю користувачів
 

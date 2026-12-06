@@ -145,6 +145,8 @@ model users {
   email                                                             String                  @unique @db.VarChar(255)
   pass_hash                                                         String                  @db.VarChar(255)
   role                                                              user_role               @default(user)
+  is_verified														Boolean					@default(false)
+  created_at														DateTime				@default(now()) @db.Timestamp(6)
   book_author                                                       book_author[]
   on_genre_subscription                                             on_genre_subscription[]
   on_user_subscription_on_user_subscription_subscribed_on_idTousers on_user_subscription[]  @relation("on_user_subscription_subscribed_on_idTousers")
