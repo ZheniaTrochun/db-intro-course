@@ -60,50 +60,16 @@ model book_on_shelf {
   @@unique([book_isbn, shelf_id], map: "uq_book_on_shelf")
 }
 
-model factory_line {
-  id                String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  location          String              @db.VarChar(50)
-  factory_line_name String              @unique @db.VarChar(50)
-  machines_in_world machines_in_world[]
-}
-
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model genre {
   id                    String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   parent_genre_id       String?                 @db.Uuid
-  title                 String                  @db.VarChar(100)
+  title                 String                  @db.VarChar(150)
   description           String?
   book_genre            book_genre[]
   genre                 genre?                  @relation("genreTogenre", fields: [parent_genre_id], references: [id], onUpdate: NoAction)
   other_genre           genre[]                 @relation("genreTogenre")
   on_genre_subscription on_genre_subscription[]
-}
-
-model items {
-  id           Int            @id @default(autoincrement())
-  name         String         @unique @db.VarChar(50)
-  recipe_items recipe_items[]
-}
-
-/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
-model machine_types {
-  id                Int                 @id @default(autoincrement())
-  machine_name      String              @unique @db.VarChar(50)
-  energy_production Int                 @default(0)
-  machines_in_world machines_in_world[]
-}
-
-/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
-model machines_in_world {
-  id                  String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  machine_id          Int
-  recipe_id           Int?
-  factory_line_id     String        @db.Uuid
-  craft_speed_mult    Decimal       @default(1.00) @db.Decimal(10, 2)
-  energy_consume_mult Decimal       @default(1.00) @db.Decimal(10, 2)
-  factory_line        factory_line  @relation(fields: [factory_line_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  machine_types       machine_types @relation(fields: [machine_id], references: [id], onUpdate: NoAction)
-  recipes             recipes?      @relation(fields: [recipe_id], references: [id], onUpdate: NoAction)
 }
 
 model on_genre_subscription {
@@ -144,28 +110,6 @@ model rate {
   users     users       @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 }
 
-/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
-model recipe_items {
-  recipe_id Int
-  item_id   Int
-  is_input  Boolean @default(true)
-  quantity  Int
-  items     items   @relation(fields: [item_id], references: [id], onUpdate: NoAction)
-  recipes   recipes @relation(fields: [recipe_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-
-  @@id([recipe_id, item_id, is_input])
-}
-
-/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
-model recipes {
-  id                Int                 @id @default(autoincrement())
-  name              String              @unique @db.VarChar(50)
-  base_craft_time   Decimal             @db.Decimal(10, 2)
-  req_energy        Int                 @default(0)
-  machines_in_world machines_in_world[]
-  recipe_items      recipe_items[]
-}
-
 model shelf {
   id            String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   user_id       String?         @db.Uuid
@@ -179,8 +123,8 @@ model user_profile {
   user_id             String  @id @db.Uuid
   avatar_image_url    String?
   profile_description String?
-  name                String? @db.VarChar(100)
-  surname             String? @db.VarChar(100)
+  name                String? @db.VarChar(50)
+  surname             String? @db.VarChar(50)
   phone               String? @unique @db.VarChar(20)
   users               users   @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 }
