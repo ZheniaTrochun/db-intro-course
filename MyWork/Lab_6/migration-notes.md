@@ -696,6 +696,38 @@ Prisma Studio відкривається в браузері на порту 555
 
 </div>
 
+### Prisma Studio — таблиця Category з даними (5 категорій, кожна прив'язана до відео)
+
+<div style="text-align: center;">
+
+<img src="screenshots/prisma_studio_category.png" alt="Prisma Studio — таблиця Category" style="width: 100%; max-width: 800px;">
+
+</div>
+
+### Prisma Studio — таблиця Video з даними (category_id заповнений після seed)
+
+<div style="text-align: center;">
+
+<img src="screenshots/prisma_studio_video.png" alt="Prisma Studio — таблиця Video" style="width: 100%; max-width: 800px;">
+
+</div>
+
+### Prisma Studio — таблиця Tag з даними (довідник тегів з фінальної 3NF-схеми Lab 5)
+
+<div style="text-align: center;">
+
+<img src="screenshots/prisma_studio_tag.png" alt="Prisma Studio — таблиця Tag" style="width: 100%; max-width: 800px;">
+
+</div>
+
+### Prisma Studio — таблиця VideoTag (зв'язок відео ↔ теги, композитний PK)
+
+<div style="text-align: center;">
+
+<img src="screenshots/prisma_studio_videotag.png" alt="Prisma Studio — таблиця VideoTag" style="width: 100%; max-width: 800px;">
+
+</div>
+
 ---
 
 ## Походження бази даних
