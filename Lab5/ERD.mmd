@@ -20,7 +20,7 @@ erDiagram
     BookMetadata {
         VARCHAR(20) book_isbn PK,FK
         TEXT description
-        TIMESTAMP publicationDate
+        TIMESTAMP publication_date
         INTEGER pages
         enum language "uk, en, zh | NN"
     }
@@ -93,7 +93,7 @@ erDiagram
 
     Genre {
         UUID id PK
-        UUID parrent_genre_id FK "NULL = root"
+        UUID parent_genre_id FK "NULL = root"
         VARCHAR(150) title "NN"
         TEXT description
     }

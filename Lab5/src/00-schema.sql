@@ -19,8 +19,8 @@ CREATE TABLE user_profile (
     user_id             UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
     avatar_image_url    TEXT,
     profile_description TEXT,
-    name                VARCHAR(100),
-    surname             VARCHAR(100),
+    name                VARCHAR(50),
+    surname             VARCHAR(50),
     phone               VARCHAR(20) UNIQUE
 );
 
@@ -52,7 +52,7 @@ CREATE TABLE book_metadata (
 CREATE TABLE genre (
     id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     parent_genre_id UUID REFERENCES genre(id) ON DELETE SET NULL,
-    title           VARCHAR(100) NOT NULL,
+    title           VARCHAR(150) NOT NULL,
     description     TEXT,
 
     CONSTRAINT chk_genre_not_self_parent

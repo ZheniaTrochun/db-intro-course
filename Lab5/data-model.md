@@ -47,7 +47,7 @@
 ### BookMetadata:
 - **book_isbn - VARCHAR(20) - PK, FK** - поосилання на книгу для реалізації 1..1
 - **description - TEXT** - оопис книги
-- **publicationDate - TIMESTAMP** - дата публікації книги (може бути NULL, якщо книга не публіковалась)
+- **publication_date - TIMESTAMP** - дата публікації книги (може бути NULL, якщо книга не публіковалась)
 - **pages - INTEGER** - кількість сторінок
 - **language - enum(ukrainian, english, mandarin) NOT NULL** - мова, якою написана кнга
 
@@ -59,7 +59,7 @@
 
 ### Genre: 
 - **id - UUID - PK** - унікальний ідентифікатор жанру
-- **parrent_genre_id - UUID - FK** - посилання на батьківський жанр
+- **parent_genre_id - UUID - FK** - посилання на батьківський жанр
 - **title - VARCHAR(150) - NOT NULL** - назва жанру
 - **description - TEXT** - опис жанру
 
