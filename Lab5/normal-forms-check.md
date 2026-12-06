@@ -28,6 +28,9 @@
 
 Перевірка по таблицях:
 ### users:
+**Потенційні ключі:** id, nickname, email
+**Неключові поля:** pass_hash, role
+
 - id -> nickname
 - id -> email
 - id -> pass_hash
@@ -45,6 +48,9 @@ id -> nickname -> pass_hash/role та id -> email -> pass_hash/role не є по
 
 
 ### user_profile:
+**Потенційні ключі:** id, nickname, email
+**Неключові поля:**
+
 - user_id -> avatar_image_url
 - user_id -> profile_description
 - user_id -> name
@@ -59,36 +65,57 @@ id -> nickname -> pass_hash/role та id -> email -> pass_hash/role не є по
 Залежності через phone не порушують 3НФ, оскільки phone є потенційним ключем, а між іншими неключовими полями залежностей немає
 
 ### user_subscription:
+**Потенційні ключі:** user_id
+**Неключові поля:** subscription_date, next_pay, plan
 
 
 ### book:
+**Потенційні ключі:** isbn, title
+**Неключові поля:** status, subscription_level
 
 
 ### book_metadata:
-
+**Потенційні ключі:** book_isbn
+**Неключові поля:** description, publication_date, pages, language
 
 ### genre:
+**Потенційні ключі:** id
+**Неключові поля:** parent_genre_id, title, description
 
 
 ### shelf:
+**Потенційні ключі:** id
+**Неключові поля:** user_id, title, description
 
 
 ### rate:
+**Потенційні ключі:** id
+**Неключові поля:** user_id, book_isbn, text, rating, type, status
 
 
 ### book_author:
+**Потенційні ключі:** id, (user_id, book_isbn)
+**Неключові поля:** -
 
 
 ### book_on_shelf:
+**Потенційні ключі:** id, (book_isbn, shelf_id)
+**Неключові поля:** -
 
 
 ### book_genre:
+**Потенційні ключі:** id, (book_isbn, genre_id)
+**Неключові поля:** -
 
 
 ### on_user_subscription:
+**Потенційні ключі:** subscription_id, (subscriber_id, subscribed_on_id)
+**Неключові поля:** subscription_date, notification_settings
 
 
 ### on_genre_subscription:
+**Потенційні ключі:** subscription_id, (subscriber_id, genre_id)
+**Неключові поля:** subscription_date, notification_settings
 
 
 ## BCNF
