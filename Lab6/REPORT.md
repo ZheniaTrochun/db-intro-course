@@ -20,3 +20,26 @@ npx prisma db pull
 npx prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script -o prisma/migrations/0_init/migration.sql
 npx prisma migrate resolve --applied 0_init
 ```
+
+## Міграція 1 - додавання таблиці 
+Таблиця для відстеження прогресу читання книги користувачем 
+
+**reading_progress**
+- id - UUID
+- user_id - UUID
+- book_isbn - VARCHR(50)
+- current_page - INTEGER - DEFAULT 1
+- updated_at - TIMESTAMP - DEFAULT now
+- UNIQUE (user_id, book_isbn)
+
+## Міграція 2 - зміна існуючої таблиці
+Додамо в users прапорець верифікації пошти та дату реєстрації
+
+users:
+is_verified - BOOL
+created_at - TIMESTAMP - DEFAULT now
+[other attributes]
+
+## Міграція 3 - Видалення стовпця
+Буде видалено номер телефону з профілю користувачів
+
