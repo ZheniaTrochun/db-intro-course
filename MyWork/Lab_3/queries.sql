@@ -105,3 +105,28 @@ DELETE FROM "User" WHERE username = 'kate_art';
 -- Після: користувача немає, відео теж немає (CASCADE)
 SELECT * FROM "User" WHERE username = 'kate_art';
 SELECT * FROM "Video" WHERE title = 'Digital Painting Tutorial — Procreate';
+
+-- ============================================
+-- TRANSACTION — атомарність та відкат
+-- ============================================
+
+-- Демонстрація явної транзакції: тимчасово додаємо +100 переглядів,
+-- перевіряємо стан всередині транзакції, потім робимо ROLLBACK.
+-- Після відкату значення має повернутись до попереднього.
+
+-- До транзакції
+SELECT title, views FROM "Video" WHERE title = 'PostgreSQL Tutorial for Beginners';
+
+BEGIN;
+
+UPDATE "Video"
+SET views = views + 100
+WHERE title = 'PostgreSQL Tutorial for Beginners';
+
+-- Усередині транзакції зміна видима
+SELECT title, views FROM "Video" WHERE title = 'PostgreSQL Tutorial for Beginners';
+
+ROLLBACK;
+
+-- Після ROLLBACK — зміна скасована
+SELECT title, views FROM "Video" WHERE title = 'PostgreSQL Tutorial for Beginners';

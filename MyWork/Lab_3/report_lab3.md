@@ -233,6 +233,33 @@ SELECT * FROM "Video" WHERE title = 'Digital Painting Tutorial — Procreate';
 
 ---
 
+## TRANSACTION — атомарність та відкат
+
+Окрім окремих CRUD-операцій, у `queries.sql` додано явну демонстрацію транзакції. Це важливо для OLTP: короткі операції в реальних системах мають бути атомарними — або всі зміни транзакції застосовуються разом, або жодна не застосовується.
+
+```sql
+-- До транзакції
+SELECT title, views FROM "Video" WHERE title = 'PostgreSQL Tutorial for Beginners';
+
+BEGIN;
+
+UPDATE "Video"
+SET views = views + 100
+WHERE title = 'PostgreSQL Tutorial for Beginners';
+
+-- Усередині транзакції зміна видима
+SELECT title, views FROM "Video" WHERE title = 'PostgreSQL Tutorial for Beginners';
+
+ROLLBACK;
+
+-- Після ROLLBACK — зміна скасована
+SELECT title, views FROM "Video" WHERE title = 'PostgreSQL Tutorial for Beginners';
+```
+
+`BEGIN` відкриває транзакцію, `ROLLBACK` скасовує всі її незафіксовані зміни. У перевірці видно три стани: значення до транзакції, тимчасово збільшене значення всередині неї та початкове значення після відкату. Якби замість `ROLLBACK` було `COMMIT`, зміна залишилась би постійною. Це демонструє ключову властивість транзакцій — атомарність — без ризику зіпсувати основні дані.
+
+---
+
 ## Скріншоти
 
 SELECT — вибір усіх користувачів:

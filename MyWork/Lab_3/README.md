@@ -6,7 +6,7 @@ CRUD-операції в стилі **OLTP** — повсякденна робо
 
 ### Файли
 
-- `queries.sql` — 11 запитів: 4 SELECT, 3 INSERT, 2 UPDATE, 2 DELETE + перевірки до/після
+- `queries.sql` — 11 CRUD-операцій: 4 SELECT, 3 INSERT, 2 UPDATE, 2 DELETE + перевірки до/після і окрема BEGIN/ROLLBACK-демонстрація транзакції
 - `test.sql` — окрема перевірка `ON DELETE CASCADE` на тимчасових даних
 - `tasks.md` — завдання лабораторної
 - `report_lab3.md` / `report_lab3.pdf` — звіт
@@ -20,7 +20,7 @@ CRUD-операції в стилі **OLTP** — повсякденна робо
 
 ### Files
 
-- `queries.sql` — 11 queries: 4 SELECT, 3 INSERT, 2 UPDATE, 2 DELETE + before/after verifications
+- `queries.sql` — 11 CRUD operations: 4 SELECT, 3 INSERT, 2 UPDATE, 2 DELETE + before/after verifications and a separate BEGIN/ROLLBACK transaction demo
 - `test.sql` — separate `ON DELETE CASCADE` check on temporary data
 - `tasks.md` — lab assignment
 - `report_lab3.md` / `report_lab3.pdf` — report
