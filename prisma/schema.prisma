@@ -18,6 +18,7 @@ model book {
   book_metadata      book_metadata?
   book_on_shelf      book_on_shelf[]
   rate               rate[]
+  reading_progress reading_progress[]
 }
 
 model book_author {
@@ -152,6 +153,19 @@ model users {
   shelf                                                             shelf[]
   user_profile                                                      user_profile?
   user_subscription                                                 user_subscription?
+  reading_progress													reading_progress[]
+}
+
+model reading_progress {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id      String   @db.Uuid
+  book_isbn    String   @db.VarChar(20)
+  current_page Int      @default(1)
+  updated_at   DateTime @default(now()) @db.Timestamp(6)
+  users        users    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  book         book     @relation(fields: [book_isbn], references: [isbn], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([user_id, book_isbn], map: "uq_user_book_progress")
 }
 
 enum book_language {

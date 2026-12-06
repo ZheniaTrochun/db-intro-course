@@ -32,13 +32,34 @@ npx prisma migrate resolve --applied 0_init
 - updated_at - TIMESTAMP - DEFAULT now
 - UNIQUE (user_id, book_isbn)
 
+В [schema.prisma](..\prisma\schema.prisma) було додано такі строки:
+```
+model reading_progress {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id      String   @db.Uuid
+  book_isbn    String   @db.VarChar(20)
+  current_page Int      @default(1)
+  updated_at   DateTime @default(now()) @db.Timestamp(6)
+  users        users    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  book         book     @relation(fields: [book_isbn], references: [isbn], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([user_id, book_isbn], map: "uq_user_book_progress")
+}
+```
+Та зворотні зв'язки:
+```
+reading_progress reading_progress[]
+```
+
+Схему міграції зафіксовано в [migration.sql](..\prisma\migrations\20261206195700_add_reading_progress_table\migration.sql)
+
 ## Міграція 2 - зміна існуючої таблиці
 Додамо в users прапорець верифікації пошти та дату реєстрації
 
 users:
-is_verified - BOOL
-created_at - TIMESTAMP - DEFAULT now
-[other attributes]
+- is_verified - BOOL
+- created_at - TIMESTAMP - DEFAULT now
+- [other attributes]
 
 ## Міграція 3 - Видалення стовпця
 Буде видалено номер телефону з профілю користувачів
