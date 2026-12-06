@@ -44,7 +44,6 @@ model genre {
   genre_id               Int           @id @default(autoincrement())
   genre_name             String        @unique @db.VarChar(64)
   short_description      String?       @db.VarChar(2056)
-  additional_description Json?
   issue_genre            issue_genre[]
 }
 
