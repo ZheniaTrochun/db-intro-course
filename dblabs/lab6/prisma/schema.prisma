@@ -1,0 +1,167 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model adm_fine {
+  adm_fine_id Int         @id @default(autoincrement())
+  reader_id   Int
+  amount      Decimal     @db.Decimal(10, 2)
+  start_date  DateTime    @default(dbgenerated("CURRENT_DATE")) @db.Date
+  closed_date DateTime?   @db.Date
+  fine_type   fine_type
+  fine_status fine_status @default(unpaid)
+  description String      @db.VarChar(256)
+  reader      reader      @relation(fields: [reader_id], references: [reader_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model copy {
+  copy_id        Int            @id @default(autoincrement())
+  issue_id       Int
+  barcode        String         @unique @db.VarChar(32)
+  copy_condition copy_condition @default(good)
+  reg_date       DateTime       @default(dbgenerated("CURRENT_DATE")) @db.Date
+  issue          issue          @relation(fields: [issue_id], references: [issue_id], onDelete: NoAction, onUpdate: NoAction)
+  loan           loan[]
+}
+
+model creator {
+  creator_id    Int             @id @default(autoincrement())
+  first_name    String          @db.VarChar(64)
+  last_name     String?         @db.VarChar(64)
+  middle_name   String?         @db.VarChar(32)
+  pseudonym     String?         @db.VarChar(64)
+  issue_creator issue_creator[]
+}
+
+model genre {
+  genre_id               Int           @id @default(autoincrement())
+  genre_name             String        @unique @db.VarChar(64)
+  short_description      String?       @db.VarChar(2056)
+  additional_description Json?
+  issue_genre            issue_genre[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model issue {
+  issue_id         Int              @id @default(autoincrement())
+  isbn             String?          @unique @db.VarChar(32)
+  title            String           @db.VarChar(256)
+  publication_year Int?             @db.SmallInt
+  pages            Int
+  copy             copy[]
+  issue_creator    issue_creator[]
+  issue_genre      issue_genre[]
+  issue_language   issue_language[]
+}
+
+model issue_creator {
+  issue_id     Int
+  creator_id   Int
+  creator_role creator_role
+  creator      creator      @relation(fields: [creator_id], references: [creator_id], onDelete: Cascade, onUpdate: NoAction)
+  issue        issue        @relation(fields: [issue_id], references: [issue_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([issue_id, creator_id, creator_role])
+}
+
+model issue_genre {
+  issue_id Int
+  genre_id Int
+  genre    genre @relation(fields: [genre_id], references: [genre_id], onDelete: Cascade, onUpdate: NoAction)
+  issue    issue @relation(fields: [issue_id], references: [issue_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([issue_id, genre_id])
+}
+
+model issue_language {
+  issue_id    Int
+  language_id Int
+  issue       issue    @relation(fields: [issue_id], references: [issue_id], onDelete: Cascade, onUpdate: NoAction)
+  language    language @relation(fields: [language_id], references: [language_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([issue_id, language_id])
+}
+
+model language {
+  language_id    Int              @id @default(autoincrement())
+  language_name  String           @unique @db.VarChar(64)
+  issue_language issue_language[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model loan {
+  loan_id         Int             @id @default(autoincrement())
+  reader_id       Int
+  copy_id         Int
+  start_date      DateTime        @default(dbgenerated("CURRENT_DATE")) @db.Date
+  end_date        DateTime        @db.Date
+  closed_date     DateTime?       @db.Date
+  final_condition copy_condition?
+  copy            copy            @relation(fields: [copy_id], references: [copy_id], onDelete: NoAction, onUpdate: NoAction)
+  reader          reader          @relation(fields: [reader_id], references: [reader_id], onDelete: NoAction, onUpdate: NoAction)
+  loan_fine       loan_fine[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model loan_fine {
+  loan_fine_id Int         @id @default(autoincrement())
+  loan_id      Int
+  amount       Decimal     @db.Decimal(10, 2)
+  start_date   DateTime    @default(dbgenerated("CURRENT_DATE")) @db.Date
+  closed_date  DateTime?   @db.Date
+  fine_type    fine_type
+  fine_status  fine_status @default(unpaid)
+  description  String      @db.VarChar(256)
+  loan         loan        @relation(fields: [loan_id], references: [loan_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model reader {
+  reader_id     Int           @id @default(autoincrement())
+  tel_no        String        @unique @db.VarChar(32)
+  first_name    String        @db.VarChar(32)
+  last_name     String        @db.VarChar(32)
+  middle_name   String?       @db.VarChar(32)
+  reader_status reader_status @default(active)
+  reg_date      DateTime      @default(dbgenerated("CURRENT_DATE")) @db.Date
+  adm_fine      adm_fine[]
+  loan          loan[]
+}
+
+enum copy_condition {
+  good
+  normal
+  bad
+  lost
+}
+
+enum creator_role {
+  author
+  translator
+  compiler
+  illustrator
+}
+
+enum fine_status {
+  unpaid
+  paid
+  waived
+}
+
+enum fine_type {
+  overdue
+  damage
+  loss
+  violation
+}
+
+enum reader_status {
+  active
+  blocked
+}
