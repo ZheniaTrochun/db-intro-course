@@ -70,13 +70,14 @@ Prisma — Object-Relational Mapping (ORM) інструмент для Node.js/T
 ```bash
 npm install                    # залежності (prisma, @prisma/client)
 copy .env.example .env         # і вписати реальний DATABASE_URL
-npx prisma migrate deploy      # застосувати чотири готові міграції: init → add_video_duration → add_video_category → drop_user_banner
+npx prisma migrate deploy      # застосувати п'ять готових міграцій: init → add_video_duration → add_video_category → drop_user_banner → add_video_tags
+npx prisma generate            # згенерувати/оновити Prisma Client після migrate deploy
 psql -U postgres -d videohub -f prisma/seed.sql   # тестові дані
 node test.js                   # insert + query через Prisma Client
 npx prisma studio              # GUI-перегляд результату
 ```
 
-Очікуваний результат — схема з 6 моделей застосована до бази `videohub`, таблиці заповнені тестовими даними з `seed.sql`, `test.js` успішно створює й читає пов'язані записи через Prisma Client, а дані також видно у Prisma Studio.
+Очікуваний результат — схема з 8 моделей застосована до бази `videohub`, таблиці заповнені тестовими даними з `seed.sql`, `test.js` успішно створює й читає пов'язані записи через Prisma Client, а дані також видно у Prisma Studio.
 
 ---
 
@@ -122,7 +123,7 @@ DATABASE_URL="postgresql://postgres:password@localhost:5432/videohub?schema=publ
 
 ## schema.prisma — схема VideoHub
 
-Початковий `db pull` відповідав фінальній SQL-схемі з Lab 2: композитні первинні ключі Like/Subscription, TIMESTAMPTZ для часових міток, генерація UUID через `uuid_generate_v4()`. Далі схема розвивалась міграціями: додано `Video.duration`, додано довідник `Category` + зв'язок `Video → Category`, а застаріле поле `User.banner` видалено окремою drop-миграцією. Нижче — фінальний стан `schema.prisma` після всіх міграцій:
+Початковий `db pull` відповідав core-схемі з Lab 2: композитні первинні ключі Like/Subscription, TIMESTAMPTZ для часових міток, генерація UUID через `uuid_generate_v4()`. Далі схема розвивалась міграціями: додано `Video.duration`, додано довідник `Category` + зв'язок `Video → Category`, застаріле поле `User.banner` видалено окремою drop-миграцією, а `Tag`/`VideoTag` з фінальної 3NF-схеми Lab 5 додані п'ятою міграцією. Тобто фінальний Prisma-стан тепер узгоджений із нормалізованою схемою Lab 5. Нижче — фінальний стан `schema.prisma` після всіх міграцій:
 
 ```prisma
 // ============================================
@@ -141,9 +142,9 @@ datasource db {
 }
 
 // ============================================
-// МОДЕЛІ (стартують від фінальної схеми Lab 2:
+// МОДЕЛІ (стартують від core-схеми Lab 2:
 // композитні PK, TIMESTAMPTZ, uuid_generate_v4;
-// далі еволюціонують міграціями)
+// далі еволюціонують міграціями до узгодженого з Lab 5 3NF-стану)
 // ============================================
 
 model User {
@@ -181,6 +182,7 @@ model Video {
   category    Category? @relation(fields: [categoryId], references: [id])
   comments    Comment[]
   likes       Like[]
+  tags        VideoTag[]
 
   @@map("Video")
 }
@@ -236,6 +238,27 @@ model Category {
 
   @@map("Category")
 }
+
+model Tag {
+  id     String @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  name   String @unique @db.VarChar(50)
+
+  videos VideoTag[]
+
+  @@map("Tag")
+}
+
+model VideoTag {
+  videoId String @map("video_id") @db.Uuid
+  tagId   String @map("tag_id") @db.Uuid
+
+  video Video @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  tag   Tag   @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([videoId, tagId])
+
+  @@map("VideoTag")
+}
 ```
 
 **Особливості schema.prisma:**
@@ -245,6 +268,7 @@ model Category {
 - `@db.VarChar(n)` — точний тип колонки як в Lab 2 (VARCHAR(255) тощо); без нього Prisma створила б TEXT
 - `@db.Timestamptz` — час з часовою зоною (UTC всередині), як у фінальній схемі Lab 2
 - `@@id([userId, videoId])` — **композитний первинний ключ**: пара і є ідентичність лайка — окремий сурогатний `id` не потрібен (те саме рішення, що в Lab 2)
+- `@@id([videoId, tagId])` — такий самий композитний ключ для M:N зв'язку `VideoTag`: пара відео+тег унікальна, тому окремий surrogate id зайвий
 - `@unique` — унікальне обмеження
 - `@map("column_name")` / `@@map("table_name")` — мапінг імен (camelCase в коді → snake_case в БД)
 - `@relation(fields: [fk], references: [pk], onDelete: Cascade)` — зв'язок FK з каскадним видаленням
@@ -448,13 +472,81 @@ ALTER TABLE "User" DROP COLUMN "banner";
 
 ---
 
+## Міграція 5: add-video-tags
+
+П'ята міграція закриває стык Lab 5 → Lab 6: переносить у Prisma-workflow таблиці `Tag` і `VideoTag`, які присутні у фінальній нормалізованій 3NF-схемі Lab 5.
+
+```prisma
+model Tag {
+  id     String @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  name   String @unique @db.VarChar(50)
+
+  videos VideoTag[]
+
+  @@map("Tag")
+}
+
+model VideoTag {
+  videoId String @map("video_id") @db.Uuid
+  tagId   String @map("tag_id") @db.Uuid
+
+  video Video @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  tag   Tag   @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([videoId, tagId])
+
+  @@map("VideoTag")
+}
+```
+
+```bash
+npx prisma migrate dev --name add_video_tags
+```
+
+Згенерований SQL:
+
+```sql
+-- CreateTable: Tag — довідник тегів з фінальної 3NF-схеми Lab 5
+CREATE TABLE "Tag" (
+    "id" UUID NOT NULL DEFAULT uuid_generate_v4(),
+    "name" VARCHAR(50) NOT NULL,
+
+    CONSTRAINT "Tag_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Tag_name_key" ON "Tag"("name");
+
+-- CreateTable: VideoTag — M:N зв'язок між Video та Tag з композитним PK
+CREATE TABLE "VideoTag" (
+    "video_id" UUID NOT NULL,
+    "tag_id" UUID NOT NULL,
+
+    CONSTRAINT "VideoTag_pkey" PRIMARY KEY ("video_id", "tag_id")
+);
+
+-- AddForeignKey
+ALTER TABLE "VideoTag" ADD CONSTRAINT "VideoTag_video_id_fkey" FOREIGN KEY ("video_id") REFERENCES "Video"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "VideoTag" ADD CONSTRAINT "VideoTag_tag_id_fkey" FOREIGN KEY ("tag_id") REFERENCES "Tag"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+```
+
+`Tag` — довідник унікальних тегів; `VideoTag` — чиста join-таблиця для M:N. Композитний первинний ключ `(video_id, tag_id)` запобігає дублю одного й того самого тега на одному відео. `ON DELETE CASCADE` означає, що при видаленні відео або тега зникають лише зв'язки в `VideoTag`, а не самі пов'язані сутності з іншого боку. Після цієї міграції Prisma-модель відповідає фінальній 3NF-схемі з Lab 5, а не лише старішому core-варіанту з Lab 2.
+
+---
+
 ## Перевірка через Prisma Client
 
-Окремо від Prisma Studio створено скрипт `test.js`, який доводить обидві операції, потрібні за завданням: **insert** і **query** через `@prisma/client`. Скрипт створює тимчасову категорію та відео, читає відео разом із пов'язаними `author` і `category`, виводить результат, після чого видаляє саме ті два тестові записи, які сам створив.
+Окремо від Prisma Studio створено скрипт `test.js`, який доводить обидві операції, потрібні за завданням: **insert** і **query** через `@prisma/client`. Скрипт створює тимчасові `Category`, `Tag`, `Video` і `VideoTag`, читає відео разом із пов'язаними `author`, `category` і `tag`, виводить результат, після чого видаляє саме ті тестові записи, які сам створив.
 
 ```javascript
 const category = await prisma.category.create({
   data: { name: `Prisma Test ${stamp}` },
+});
+
+const tag = await prisma.tag.create({
+  data: { name: `prisma-test-${stamp}` },
 });
 
 const video = await prisma.video.create({
@@ -467,26 +559,38 @@ const video = await prisma.video.create({
   },
 });
 
+await prisma.videoTag.create({
+  data: {
+    videoId: video.id,
+    tagId: tag.id,
+  },
+});
+
 const inserted = await prisma.video.findUnique({
   where: { id: video.id },
-  include: { author: true, category: true },
+  include: {
+    author: true,
+    category: true,
+    tags: { include: { tag: true } },
+  },
 });
 ```
 
-Фактичний вивід успішного прогону:
+Фактичний вивід успішного прогону на чистій тестовій БД після всіх п'яти міграцій:
 
 ```text
 INSERT + QUERY OK
 {
-  title: 'Prisma Client Insert Test 1796595889164',
+  title: 'Prisma Client Insert Test 1796597421366',
   duration: 42,
   author: 'anna_travel',
-  category: 'Prisma Test 1796595889164'
+  category: 'Prisma Test 1796597421366',
+  tag: 'prisma-test-1796597421366'
 }
 CLEANUP OK
 ```
 
-Важливо, що перевірка задіює саме нові/змінені частини схеми: `Category` з міграції 3, `duration` з міграції 2 та фінальну модель `Video`. `include: { author: true, category: true }` замінює ручний JOIN: Prisma Client піднімає пов'язані записи одним типізованим запитом.
+Важливо, що перевірка задіює саме нові/змінені частини схеми: `duration` з міграції 2, `Category` з міграції 3, фінальну модель `Video` після drop-миграції та `Tag`/`VideoTag` з міграції 5. Вкладений `include: { tags: { include: { tag: true } } }` замінює ручний JOIN через M:N-таблицю: Prisma Client піднімає тег відео одним типізованим запитом.
 
 ---
 
@@ -609,7 +713,7 @@ Prisma Studio відкривається в браузері на порту 555
 
 **Тестові дані:**
 
-Для тестування БД використовувались тестові дані з файлу `prisma/seed.sql` — 5 користувачів, 5 відео, 5 коментарів, 5 лайків, 5 підписок. Ці дані дозволяють перевірити всі операції (CRUD, агрегацію, JOIN, нормалізацію) на реалістичних прикладах.
+Для тестування БД використовувались тестові дані з файлу `prisma/seed.sql` — 5 користувачів, 5 відео, 5 коментарів, 5 лайків, 5 підписок, 5 тегів і 5 зв'язків VideoTag. Ці дані дозволяють перевірити всі операції (CRUD, агрегацію, JOIN, нормалізацію) на реалістичних прикладах.
 
 | Таблиця | Кількість | Приклади |
 |---------|-----------|----------|
@@ -618,6 +722,8 @@ Prisma Studio відкривається в браузері на порту 555
 | Comment | 5 | коментарі до відео різних авторів |
 | Like | 5 | лайки між користувачами (композитний PK — пара) |
 | Subscription | 5 | підписки між користувачами (композитний PK — пара) |
+| Tag | 5 | postgresql, gaming, cooking, travel, music |
+| VideoTag | 5 | зв'язки відео з тегами (композитний PK — пара) |
 
 **Чому БД з проєкту, а не з нуля:**
 
@@ -625,7 +731,7 @@ Prisma Studio відкривається в браузері на порту 555
 - Схема відповідає реальним вимогам і вже нормалізована
 - Тестові дані реалістичні (користувачі, відео, коментарі)
 - Лабораторні роботи логічно пов'язані — кожна наступна будується на попередній
-- Початкова Prisma-схема відтворює фінальний стан Lab 2, а наступні міграції показують реальну еволюцію БД: нові поля/таблиці додаються, застарілі — видаляються контрольовано
+- Початкова Prisma-схема відтворює core-стан Lab 2, а наступні міграції показують реальну еволюцію БД: нові поля/таблиці додаються, застарілі — видаляються контрольовано, а фінальний стан узгоджується з нормалізованою 3NF-схемою Lab 5
 
 ---
 
@@ -650,5 +756,7 @@ Prisma Studio відкривається в браузері на порту 555
 - Міграції зберігаються в `prisma/migrations/` — це історія змін схеми. Кожна міграція має timestamp + name + migration.sql. Дозволяє відкотити зміни або відтворити схему на новій БД.
 
 - Міграція `drop_user_banner` навмисно ізольована окремим кроком, бо `DROP COLUMN` — деструктивна зміна. Після неї `seed.sql` оновлено: колонка `banner` більше не вставляється, тому скрипт відповідає фінальній схемі, а не проміжному стану після `init`.
+
+- Міграція `add_video_tags` синхронізує Prisma-модель із фінальною 3NF-схемою Lab 5: `Tag` і `VideoTag` не з'являються в `init` лише тому, що початкова migration baseline відтворювала core-схему; вони додаються окремим контрольованим кроком, як це і відбувається в реальній еволюції production-схеми.
 
 - У реальному робочому процесі після клонування репозиторію використовується `npx prisma migrate deploy`, бо міграції вже готові й закомічені. `npx prisma migrate dev --name ...` потрібен під час розробки, коли нова зміна схеми тільки створюється.

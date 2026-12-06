@@ -2,13 +2,13 @@
 
 ## 🇺🇦 Українською
 
-Управління схемою БД через **міграції Prisma ORM**: декларативна схема в `schema.prisma` (моделі, відношення, `@map`/`@@map`, `onDelete: Cascade`/`SetNull`) і чотири версійовані міграції — `init` → додано `Video.duration` → додано `Category` з `ON DELETE SET NULL` → видалено застаріле `User.banner`. Плюс `seed.sql` для наповнення, `test.js` для insert/query через Prisma Client та Prisma Studio як GUI-переглядач.
+Управління схемою БД через **міграції Prisma ORM**: декларативна схема в `schema.prisma` (моделі, відношення, `@map`/`@@map`, `onDelete: Cascade`/`SetNull`) і п'ять версійованих міграцій — `init` → додано `Video.duration` → додано `Category` з `ON DELETE SET NULL` → видалено застаріле `User.banner` → додано `Tag`/`VideoTag` з фінальної 3NF-схеми Lab 5. Плюс `seed.sql` для наповнення, `test.js` для insert/query через Prisma Client та Prisma Studio як GUI-переглядач.
 
 ### Файли
 
-- `prisma/schema.prisma` — моделі User, Video, Comment, Like, Subscription, Category
-- `prisma/migrations/` — чотири міграції з SQL-файлами
-- `prisma/seed.sql` — тестові дані (5 користувачів, відео, коментарі, лайки, підписки)
+- `prisma/schema.prisma` — моделі User, Video, Comment, Like, Subscription, Category, Tag, VideoTag
+- `prisma/migrations/` — п'ять міграцій з SQL-файлами
+- `prisma/seed.sql` — тестові дані (5 користувачів, відео, коментарі, лайки, підписки, теги та зв'язки VideoTag)
 - `test.js` — перевірка insert + query через `@prisma/client`
 - `package.json` — залежності та npm-скрипти
 - `.env.example` — шаблон `DATABASE_URL` (реальний `.env` у `.gitignore`)
@@ -21,13 +21,13 @@
 
 ## 🇬🇧 English
 
-Database schema management via **Prisma ORM migrations**: a declarative `schema.prisma` (models, relations, `@map`/`@@map`, `onDelete: Cascade`/`SetNull`) and four versioned migrations — `init` → added `Video.duration` → added `Category` with `ON DELETE SET NULL` → dropped legacy `User.banner`. Plus `seed.sql` for test data, `test.js` for insert/query through Prisma Client, and Prisma Studio as a GUI browser.
+Database schema management via **Prisma ORM migrations**: a declarative `schema.prisma` (models, relations, `@map`/`@@map`, `onDelete: Cascade`/`SetNull`) and five versioned migrations — `init` → added `Video.duration` → added `Category` with `ON DELETE SET NULL` → dropped legacy `User.banner` → added `Tag`/`VideoTag` from the final Lab 5 3NF schema. Plus `seed.sql` for test data, `test.js` for insert/query through Prisma Client, and Prisma Studio as a GUI browser.
 
 ### Files
 
-- `prisma/schema.prisma` — User, Video, Comment, Like, Subscription, Category models
-- `prisma/migrations/` — four migrations with SQL files
-- `prisma/seed.sql` — test data (5 users, videos, comments, likes, subscriptions)
+- `prisma/schema.prisma` — User, Video, Comment, Like, Subscription, Category, Tag, VideoTag models
+- `prisma/migrations/` — five migrations with SQL files
+- `prisma/seed.sql` — test data (5 users, videos, comments, likes, subscriptions, tags, and VideoTag links)
 - `test.js` — insert + query verification through `@prisma/client`
 - `package.json` — dependencies and npm scripts
 - `.env.example` — `DATABASE_URL` template (real `.env` is gitignored)

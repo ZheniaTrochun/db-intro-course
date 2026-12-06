@@ -14,9 +14,9 @@ datasource db {
 }
 
 // ============================================
-// МОДЕЛІ (стартують від фінальної схеми Lab 2:
+// МОДЕЛІ (стартують від core-схеми Lab 2:
 // композитні PK, TIMESTAMPTZ, uuid_generate_v4;
-// далі еволюціонують міграціями)
+// далі еволюціонують міграціями до узгодженого з Lab 5 3NF-стану)
 // ============================================
 
 model User {
@@ -54,6 +54,7 @@ model Video {
   category    Category? @relation(fields: [categoryId], references: [id])
   comments    Comment[]
   likes       Like[]
+  tags        VideoTag[]
 
   @@map("Video")
 }
@@ -108,4 +109,25 @@ model Category {
   videos Video[]
 
   @@map("Category")
+}
+
+model Tag {
+  id     String @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  name   String @unique @db.VarChar(50)
+
+  videos VideoTag[]
+
+  @@map("Tag")
+}
+
+model VideoTag {
+  videoId String @map("video_id") @db.Uuid
+  tagId   String @map("tag_id") @db.Uuid
+
+  video Video @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  tag   Tag   @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([videoId, tagId])
+
+  @@map("VideoTag")
 }
