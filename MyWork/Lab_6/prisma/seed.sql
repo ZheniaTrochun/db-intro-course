@@ -21,7 +21,22 @@ INSERT INTO "Video" (id, title, description, url, thumbnail, views, author_id) V
     ('b2c3d4e5-0005-0000-0000-000000000005', 'Acoustic Guitar Cover — Wonderwall', 'My acoustic cover of Oasis Wonderwall.', 'https://cdn.videohub.com/videos/vid5.mp4', 'https://cdn.videohub.com/thumbs/vid5.jpg', 12750, 'a1b2c3d4-0005-0000-0000-000000000005')
 ON CONFLICT DO NOTHING;
 
--- 3. Коментарі (5 рядків)
+-- 3. Категорії (5 рядків) + прив'язка відео до категорій
+INSERT INTO "Category" (name) VALUES
+    ('Education'),
+    ('Gaming'),
+    ('Cooking'),
+    ('Travel'),
+    ('Music')
+ON CONFLICT (name) DO NOTHING;
+
+UPDATE "Video" SET category_id = (SELECT id FROM "Category" WHERE name = 'Education') WHERE id = 'b2c3d4e5-0001-0000-0000-000000000001';
+UPDATE "Video" SET category_id = (SELECT id FROM "Category" WHERE name = 'Gaming') WHERE id = 'b2c3d4e5-0002-0000-0000-000000000002';
+UPDATE "Video" SET category_id = (SELECT id FROM "Category" WHERE name = 'Cooking') WHERE id = 'b2c3d4e5-0003-0000-0000-000000000003';
+UPDATE "Video" SET category_id = (SELECT id FROM "Category" WHERE name = 'Travel') WHERE id = 'b2c3d4e5-0004-0000-0000-000000000004';
+UPDATE "Video" SET category_id = (SELECT id FROM "Category" WHERE name = 'Music') WHERE id = 'b2c3d4e5-0005-0000-0000-000000000005';
+
+-- 4. Коментарі (5 рядків)
 INSERT INTO "Comment" (id, text, user_id, video_id) VALUES
     ('c3d4e5f6-0001-0000-0000-000000000001', 'Great tutorial, finally understood JOINs!', 'a1b2c3d4-0002-0000-0000-000000000002', 'b2c3d4e5-0001-0000-0000-000000000001'),
     ('c3d4e5f6-0002-0000-0000-000000000002', 'That boss fight was insane!', 'a1b2c3d4-0001-0000-0000-000000000001', 'b2c3d4e5-0002-0000-0000-000000000002'),
@@ -30,7 +45,7 @@ INSERT INTO "Comment" (id, text, user_id, video_id) VALUES
     ('c3d4e5f6-0005-0000-0000-000000000005', 'Best cover of this song I have heard.', 'a1b2c3d4-0003-0000-0000-000000000003', 'b2c3d4e5-0005-0000-0000-000000000005')
 ON CONFLICT DO NOTHING;
 
--- 4. Лайки (5 рядків) — композитний PK: пара юзер+відео, без id
+-- 5. Лайки (5 рядків) — композитний PK: пара юзер+відео, без id
 INSERT INTO "Like" (user_id, video_id) VALUES
     ('a1b2c3d4-0002-0000-0000-000000000002', 'b2c3d4e5-0001-0000-0000-000000000001'),
     ('a1b2c3d4-0001-0000-0000-000000000001', 'b2c3d4e5-0002-0000-0000-000000000002'),
@@ -39,7 +54,7 @@ INSERT INTO "Like" (user_id, video_id) VALUES
     ('a1b2c3d4-0003-0000-0000-000000000003', 'b2c3d4e5-0005-0000-0000-000000000005')
 ON CONFLICT DO NOTHING;
 
--- 5. Підписки (5 рядків) — композитний PK: channel_id як у Lab 2
+-- 6. Підписки (5 рядків) — композитний PK: channel_id як у Lab 2
 INSERT INTO "Subscription" (subscriber_id, channel_id) VALUES
     ('a1b2c3d4-0002-0000-0000-000000000002', 'a1b2c3d4-0001-0000-0000-000000000001'),
     ('a1b2c3d4-0001-0000-0000-000000000001', 'a1b2c3d4-0002-0000-0000-000000000002'),
@@ -48,7 +63,7 @@ INSERT INTO "Subscription" (subscriber_id, channel_id) VALUES
     ('a1b2c3d4-0003-0000-0000-000000000003', 'a1b2c3d4-0005-0000-0000-000000000005')
 ON CONFLICT DO NOTHING;
 
--- 6. Теги (5 рядків) — довідник з фінальної 3NF-схеми Lab 5
+-- 7. Теги (5 рядків) — довідник з фінальної 3NF-схеми Lab 5
 INSERT INTO "Tag" (id, name) VALUES
     ('d4e5f6a7-0001-0000-0000-000000000001', 'postgresql'),
     ('d4e5f6a7-0002-0000-0000-000000000002', 'gaming'),
@@ -57,7 +72,7 @@ INSERT INTO "Tag" (id, name) VALUES
     ('d4e5f6a7-0005-0000-0000-000000000005', 'music')
 ON CONFLICT DO NOTHING;
 
--- 7. VideoTag (5 рядків) — композитний PK: пара відео+тег
+-- 8. VideoTag (5 рядків) — композитний PK: пара відео+тег
 INSERT INTO "VideoTag" (video_id, tag_id) VALUES
     ('b2c3d4e5-0001-0000-0000-000000000001', 'd4e5f6a7-0001-0000-0000-000000000001'),
     ('b2c3d4e5-0002-0000-0000-000000000002', 'd4e5f6a7-0002-0000-0000-000000000002'),

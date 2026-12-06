@@ -51,7 +51,7 @@ model Video {
   categoryId  Int?     @map("category_id")
 
   author      User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  category    Category? @relation(fields: [categoryId], references: [id])
+  category    Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   comments    Comment[]
   likes       Like[]
   tags        VideoTag[]

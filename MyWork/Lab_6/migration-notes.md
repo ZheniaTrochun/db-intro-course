@@ -179,7 +179,7 @@ model Video {
   categoryId  Int?     @map("category_id")
 
   author      User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  category    Category? @relation(fields: [categoryId], references: [id])
+  category    Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   comments    Comment[]
   likes       Like[]
   tags        VideoTag[]
@@ -402,7 +402,7 @@ model Category {
 
 model Video {
   // ... існуючі поля
-  category    Category? @relation(fields: [categoryId], references: [id])
+  category    Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   categoryId  Int?      @map("category_id")    // нове поле FK
 }
 ```
@@ -429,7 +429,7 @@ ALTER TABLE "Video" ADD CONSTRAINT "Video_category_id_fkey"
     ON DELETE SET NULL ON UPDATE CASCADE;
 ```
 
-`Category?` — nullable FK (відео може не мати категорії). `ON DELETE SET NULL` — при видаленні категорії, `category_id` відео стає NULL (не видаляється відео). `@default(autoincrement())` — автоінкремент для id категорії (SERIAL в PostgreSQL).
+`Category?` — nullable FK (відео може не мати категорії). У моделі явно вказано `onDelete: SetNull`: при видаленні категорії `category_id` відео стає NULL, а саме відео не видаляється. Тобто декларативна схема Prisma і згенерований SQL міграції збігаються один в один. `@default(autoincrement())` — автоінкремент для id категорії (SERIAL в PostgreSQL).
 
 ---
 
@@ -581,11 +581,11 @@ const inserted = await prisma.video.findUnique({
 ```text
 INSERT + QUERY OK
 {
-  title: 'Prisma Client Insert Test 1796597421366',
+  title: 'Prisma Client Insert Test 1796597953158',
   duration: 42,
   author: 'anna_travel',
-  category: 'Prisma Test 1796597421366',
-  tag: 'prisma-test-1796597421366'
+  category: 'Prisma Test 1796597953158',
+  tag: 'prisma-test-1796597953158'
 }
 CLEANUP OK
 ```
@@ -713,12 +713,13 @@ Prisma Studio відкривається в браузері на порту 555
 
 **Тестові дані:**
 
-Для тестування БД використовувались тестові дані з файлу `prisma/seed.sql` — 5 користувачів, 5 відео, 5 коментарів, 5 лайків, 5 підписок, 5 тегів і 5 зв'язків VideoTag. Ці дані дозволяють перевірити всі операції (CRUD, агрегацію, JOIN, нормалізацію) на реалістичних прикладах.
+Для тестування БД використовувались тестові дані з файлу `prisma/seed.sql` — 5 користувачів, 5 відео, 5 категорій, 5 коментарів, 5 лайків, 5 підписок, 5 тегів і 5 зв'язків VideoTag. Ці дані дозволяють перевірити всі операції (CRUD, агрегацію, JOIN, нормалізацію) на реалістичних прикладах.
 
 | Таблиця | Кількість | Приклади |
 |---------|-----------|----------|
 | User | 5 | denys_dev, maria_gaming, oleg_cook, anna_travel, max_music |
 | Video | 5 | PostgreSQL Tutorial, Elden Ring, Pasta Carbonara, Tokyo, Wonderwall |
+| Category | 5 | Education, Gaming, Cooking, Travel, Music |
 | Comment | 5 | коментарі до відео різних авторів |
 | Like | 5 | лайки між користувачами (композитний PK — пара) |
 | Subscription | 5 | підписки між користувачами (композитний PK — пара) |
@@ -756,6 +757,8 @@ Prisma Studio відкривається в браузері на порту 555
 - Міграції зберігаються в `prisma/migrations/` — це історія змін схеми. Кожна міграція має timestamp + name + migration.sql. Дозволяє відкотити зміни або відтворити схему на новій БД.
 
 - Міграція `drop_user_banner` навмисно ізольована окремим кроком, бо `DROP COLUMN` — деструктивна зміна. Після неї `seed.sql` оновлено: колонка `banner` більше не вставляється, тому скрипт відповідає фінальній схемі, а не проміжному стану після `init`.
+
+- `seed.sql` ідемпотентний: вставки мають `ON CONFLICT DO NOTHING`, а категорії прив'язуються до відео через `UPDATE` за назвою категорії. Тому повторний запуск seed не створює дублів і не падає, але все одно відновлює очікувані зв'язки Video → Category.
 
 - Міграція `add_video_tags` синхронізує Prisma-модель із фінальною 3NF-схемою Lab 5: `Tag` і `VideoTag` не з'являються в `init` лише тому, що початкова migration baseline відтворювала core-схему; вони додаються окремим контрольованим кроком, як це і відбувається в реальній еволюції production-схеми.
 

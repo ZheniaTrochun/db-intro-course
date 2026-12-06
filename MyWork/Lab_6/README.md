@@ -8,7 +8,7 @@
 
 - `prisma/schema.prisma` — моделі User, Video, Comment, Like, Subscription, Category, Tag, VideoTag
 - `prisma/migrations/` — п'ять міграцій з SQL-файлами
-- `prisma/seed.sql` — тестові дані (5 користувачів, відео, коментарі, лайки, підписки, теги та зв'язки VideoTag)
+- `prisma/seed.sql` — тестові дані (5 користувачів, відео, категорії, коментарі, лайки, підписки, теги та зв'язки VideoTag)
 - `test.js` — перевірка insert + query через `@prisma/client`
 - `package.json` — залежності та npm-скрипти
 - `.env.example` — шаблон `DATABASE_URL` (реальний `.env` у `.gitignore`)
@@ -27,7 +27,7 @@ Database schema management via **Prisma ORM migrations**: a declarative `schema.
 
 - `prisma/schema.prisma` — User, Video, Comment, Like, Subscription, Category, Tag, VideoTag models
 - `prisma/migrations/` — five migrations with SQL files
-- `prisma/seed.sql` — test data (5 users, videos, comments, likes, subscriptions, tags, and VideoTag links)
+- `prisma/seed.sql` — test data (5 users, videos, categories, comments, likes, subscriptions, tags, and VideoTag links)
 - `test.js` — insert + query verification through `@prisma/client`
 - `package.json` — dependencies and npm scripts
 - `.env.example` — `DATABASE_URL` template (real `.env` is gitignored)
