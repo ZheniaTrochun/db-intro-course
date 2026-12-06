@@ -81,3 +81,16 @@ phone String? @unique @db.VarChar(20)
 
 Схему міграції зафіксовано в [migration.sql](..\prisma\migrations\20261206203012_drop_profile_phone\migration.sql)
 
+
+## Тести:
+
+Для перевірки коректності оновленої схеми база даних була відкрита через Prisma Studio та візуально переглянуто зміни в таблицях: наявність нової таблиці, 2х нових колонок в таблиці users (+ 1 колонка зв'язку) та відсутність колонки з номерами телефонів в профілях юзерів
+
+![](./test-screenshots/test-prisma-profiles.png)
+![](./test-screenshots/test-prisma-users.png)
+
+Далі для перевірки були виконані [INSERT](./src/05-additional-test-info.sql) запити та зафіксовано нову інформацію в таблицях:
+
+![](./test-screenshots/users.png)
+![](./test-screenshots/user-profiles.png)
+![](./test-screenshots/reading-progress.png)
