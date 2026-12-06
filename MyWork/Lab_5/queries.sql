@@ -136,18 +136,75 @@ FROM "VideoDenormalized"
 WHERE split_part(category_and_subcategory, '/', 1) = 'Tech';
 
 -- ============================================
+-- ДОДАТКОВИЙ ПРИКЛАД — ПОРУШЕННЯ 2NF
+-- У VideoDenormalized ключ простий (id), тому часткова залежність
+-- там неможлива за визначенням. Для чесної демонстрації 2NF потрібен
+-- складений ключ. Тут ключ (video_id, tag_name), але атрибути відео
+-- залежать лише від video_id, а опис тега — лише від tag_name.
+-- ============================================
+
+CREATE TABLE "VideoTagDenormalized" (
+    video_id        UUID NOT NULL,
+    tag_name        VARCHAR(50) NOT NULL,
+    video_title     VARCHAR(255) NOT NULL,
+    video_url       VARCHAR(500) NOT NULL,
+    tag_description VARCHAR(255) NOT NULL,
+    PRIMARY KEY (video_id, tag_name)
+);
+
+INSERT INTO "VideoTagDenormalized"
+    (video_id, tag_name, video_title, video_url, tag_description)
+VALUES
+    ('b2c3d4e5-0001-0000-0000-000000000001', 'postgresql',
+     'PostgreSQL Tutorial for Beginners', 'https://cdn.videohub.com/videos/vid1.mp4',
+     'Posts about PostgreSQL'),
+    ('b2c3d4e5-0001-0000-0000-000000000001', 'database',
+     'PostgreSQL Tutorial for Beginners', 'https://cdn.videohub.com/videos/vid1.mp4',
+     'Posts about databases'),
+    ('b2c3d4e5-0002-0000-0000-000000000002', 'gaming',
+     'Elden Ring — Final Boss Fight', 'https://cdn.videohub.com/videos/vid2.mp4',
+     'Posts about video games');
+
+SELECT * FROM "VideoTagDenormalized";
+
+-- Діагноз 2NF: video_title/video_url повторюються для кожного тега
+-- того самого відео. Зміна назви відео змушує оновити кілька рядків —
+-- класична аномалія оновлення через часткову залежність від частини ключа.
+SELECT video_id, video_title, COUNT(*) AS duplicated_rows
+FROM "VideoTagDenormalized"
+GROUP BY video_id, video_title
+HAVING COUNT(*) > 1;
+
+-- Нормалізація 2NF — проєкції без втрат:
+-- 1) відео: video_id → video_title, video_url
+SELECT DISTINCT video_id, video_title, video_url
+FROM "VideoTagDenormalized";
+
+-- 2) тег: tag_name → tag_description
+SELECT DISTINCT tag_name, tag_description
+FROM "VideoTagDenormalized";
+
+-- 3) зв'язок M:N: лише повний складений ключ (video_id, tag_name)
+SELECT video_id, tag_name
+FROM "VideoTagDenormalized";
+
+-- Демонстраційна таблиця більше не потрібна — робоча нормалізована
+-- форма цього зв'язку вже моделюється через Tag + VideoTag нижче.
+DROP TABLE "VideoTagDenormalized";
+
+-- ============================================
 -- ЛІКУВАННЯ КРОК 1 — M:N ДЛЯ ТЕГІВ
 -- Tag — довідник (ім'я унікальне, живе один раз);
 -- VideoTag — junction зі складеним PK: пара і є
 -- ідентичність зв'язку. CASCADE обидва — сиріт не буває.
 -- ============================================
 
-CREATE TABLE "Tag" (
+CREATE TABLE IF NOT EXISTS "Tag" (
     id   UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     name VARCHAR(50) UNIQUE NOT NULL
 );
 
-CREATE TABLE "VideoTag" (
+CREATE TABLE IF NOT EXISTS "VideoTag" (
     video_id UUID NOT NULL REFERENCES "Video"(id) ON DELETE CASCADE,
     tag_id   UUID NOT NULL REFERENCES "Tag"(id) ON DELETE CASCADE,
     PRIMARY KEY (video_id, tag_id)

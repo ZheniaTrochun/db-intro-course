@@ -66,7 +66,9 @@
 psql -U postgres -d videohub -f queries.sql
 ```
 
-Скрипт виконується повністю згори донизу, порядок критичний: перевірки 1NF/2NF/3NF поточної схеми → створення денормалізованої `VideoDenormalized` → запити-діагнози аномалій → лікування (ALTER-запити + junction-таблиці `Tag`/`VideoTag`) → фінальна верифікація, що дані не втрачені. Очікуваний результат кожного кроку вказаний у коментарях файлу й у відповідних розділах звіту.
+Скрипт виконується повністю згори донизу, порядок критичний: перевірки 1NF/2NF/3NF поточної схеми → створення денормалізованої `VideoDenormalized` → запити-діагнози аномалій → додаткова демонстрація порушення 2NF на складеному ключі → лікування (ALTER-запити + junction-таблиці `Tag`/`VideoTag`) → фінальна верифікація, що дані не втрачені. Очікуваний результат кожного кроку вказаний у коментарях файлу й у відповідних розділах звіту.
+
+Окремо додано `normalized_schema.sql` — канонічний DDL фінальної 3NF-схеми після нормалізації. Він **не запускається разом із queries.sql на робочій базі**, бо перестворює таблиці через `DROP TABLE IF EXISTS`; його призначення — відтворити чисту фінальну структуру на окремій тестовій базі або показати кінцевий результат нормалізації одним файлом.
 
 ---
 
@@ -120,6 +122,26 @@ WHERE table_name = 'Video'
 
 ---
 
+## Функціональні залежності початкової схеми
+
+Позначення `A → B` означає: якщо два рядки мають однакове значення `A`, вони зобов'язані мати однакове значення `B`. Нижче — мінімальні нетривіальні залежності, важливі для нормалізації. Тривіальні залежності виду `A → A` не виписуються.
+
+| Таблиця | Ключ / ключі | Функціональні залежності | Наслідок для NF |
+|---|---|---|---|
+| `User` | первинний `id`; альтернативні унікальні ключі `email`, `username`, `google_id` | `id → email, username, password, google_id, avatar, banner, description, created_at`; `email → id`; `username → id`; `google_id → id` | усі неключові атрибути залежать від ключа, а не один від одного — 3NF |
+| `Video` | `id` | `id → title, description, url, thumbnail, views, created_at, author_id` | `author_id` — лише FK, атрибути автора не дублюються; транзитивного ланцюжка всередині таблиці немає — 3NF |
+| `Comment` | `id` | `id → text, created_at, user_id, video_id` | весь факт коментаря визначається його ключем — 3NF |
+| `Like` | складений `(user_id, video_id)` | `(user_id, video_id) → created_at` | `created_at` залежить від усієї пари, а не від `user_id` чи `video_id` окремо — 2NF виконано |
+| `Subscription` | складений `(subscriber_id, channel_id)` | `(subscriber_id, channel_id) → created_at` | аналогічно: залежність від повного складеного ключа, часткової залежності немає — 2NF/3NF |
+| `Tag` (після розширення схеми) | первинний `id`; альтернативний унікальний `name` | `id → name`; `name → id` | довідник містить одне значення тега один раз — 3NF |
+| `VideoTag` | складений `(video_id, tag_id)` | нетривіальних залежностей неключових атрибутів немає, бо неключових атрибутів немає | часткові й транзитивні залежності неможливі — 3NF |
+
+Залежність `google_id → id` стосується лише не-NULL значень: у SQL кілька рядків можуть мати `NULL` у колонці з UNIQUE, бо `NULL` не порівнюється як звичайне значення. Це не порушує нормалізацію — йдеться про унікальність автентифікатора, коли він існує.
+
+**Найвища нормальна форма початкової схеми:** 3NF. Це не формальне твердження «на око», а наслідок трьох перевірок: значення атомарні (1NF), у композитних ключах `Like`/`Subscription` неключовий `created_at` залежить від повної пари (2NF), а атрибути автора не транзитивно дублюються у `Video` (3NF). Саме тому для демонстрації порушень далі створюється окрема денормалізована таблиця: робоча схема вже нормалізована.
+
+---
+
 ## «Хвора» таблиця — денормалізований приклад
 
 Оскільки головна схема чиста, порушення створюються навмисно — три діагнози в одній таблиці:
@@ -143,6 +165,16 @@ CREATE TABLE "VideoDenormalized" (
 1. **`tags` списком через кому** — порушення 1NF: у комірці список, а не одне значення
 2. **`category_and_subcategory` = 'Tech/Databases'** — порушення 1NF: два факти в одній комірці
 3. **`author_username`, `author_email`** — порушення 3NF: транзитивна залежність `id → author_id → username/email` — атрибути автора залежать не від ключа відео, а через автора
+
+**Функціональні залежності «хворої» таблиці:**
+
+```text
+id        → title, url, views, author_id, author_username,
+            author_email, tags, category_and_subcategory
+author_id → author_username, author_email
+```
+
+Перша залежність очікувана: `id` — первинний ключ, тому визначає весь рядок. Друга — проблемна: атрибути автора визначаються не ключем відео напряму, а через `author_id`. Звідси транзитивний ланцюжок `id → author_id → author_username, author_email`, який і є порушенням 3NF.
 
 Зверніть увагу: у таблиці **немає жодних обмежень** (FK, CHECK) — це частина «хвороби»: денормалізовані копії нічого не захищають.
 
@@ -190,17 +222,62 @@ WHERE split_part(category_and_subcategory, '/', 1) = 'Tech';
 
 ---
 
+## Окрема демонстрація порушення 2NF
+
+У `VideoDenormalized` первинний ключ простий (`id`), тому **часткова залежність там неможлива за визначенням**: частини ключа просто немає. Щоб показати справжнє порушення 2NF, потрібен складений ключ. Для цього у скрипті тимчасово створюється таблиця:
+
+```sql
+CREATE TABLE "VideoTagDenormalized" (
+    video_id        UUID NOT NULL,
+    tag_name        VARCHAR(50) NOT NULL,
+    video_title     VARCHAR(255) NOT NULL,
+    video_url       VARCHAR(500) NOT NULL,
+    tag_description VARCHAR(255) NOT NULL,
+    PRIMARY KEY (video_id, tag_name)
+);
+```
+
+Її мінімальні функціональні залежності:
+
+```text
+(video_id, tag_name) → video_title, video_url, tag_description
+video_id             → video_title, video_url
+tag_name             → tag_description
+```
+
+Перший рядок — залежність від повного ключа. Але другий і третій — **часткові залежності**: неключові атрибути залежать лише від частини складеного ключа. Саме тому таблиця перебуває в 1NF, але не в 2NF. Аномалія видна відразу: якщо у відео кілька тегів, `video_title` і `video_url` повторюються в кожному рядку; зміна назви відео змушує оновлювати кілька рядків.
+
+Нормалізація полягає в декомпозиції без втрат на три проєкції:
+
+```sql
+-- відео: video_id → video_title, video_url
+SELECT DISTINCT video_id, video_title, video_url
+FROM "VideoTagDenormalized";
+
+-- тег: tag_name → tag_description
+SELECT DISTINCT tag_name, tag_description
+FROM "VideoTagDenormalized";
+
+-- зв'язок M:N: тільки повний складений ключ
+SELECT video_id, tag_name
+FROM "VideoTagDenormalized";
+```
+
+У фінальній схемі ці проєкції відповідають вже існуючим `Video`, `Tag` та `VideoTag`. Демонстраційна таблиця після перевірки видаляється — це навчальний контрприклад, а не частина робочої схеми.
+
+---
+
 ## Нормалізація — лікування
 
 **Крок 1: зв'язок багато-до-багатьох для тегів.**
 
 ```sql
-CREATE TABLE "Tag" (
+CREATE TABLE IF NOT EXISTS "Tag" (
     id   UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     name VARCHAR(50) UNIQUE NOT NULL
 );
 
-CREATE TABLE "VideoTag" (
+CREATE TABLE IF NOT EXISTS "VideoTag" (
     video_id UUID NOT NULL REFERENCES "Video"(id) ON DELETE CASCADE,
     tag_id   UUID NOT NULL REFERENCES "Tag"(id) ON DELETE CASCADE,
     PRIMARY KEY (video_id, tag_id)
@@ -260,6 +337,23 @@ ON CONFLICT DO NOTHING;
 
 ---
 
+## Проміжні етапи нормалізації — таблиці, атрибути, ключі
+
+Щоб процес був видний не лише як набір ALTER-команд, зведемо переходи у явні реляційні схеми.
+
+| Етап | Таблиці та атрибути | Ключі | Статус / проблема |
+|---|---|---|---|
+| Початковий денормалізований стан | `VideoDenormalized(id, title, url, views, author_id, author_username, author_email, tags, category_and_subcategory)` | PK: `id` | Не 1NF: `tags` — список, `category_and_subcategory` — два факти в одній комірці; додатково є транзитивна залежність автора |
+| Перехід до 1NF | `VideoFixed(id, title, url, views, author_id, author_username, author_email, category, subcategory)`; `Tag(id, name)`; `VideoTag(video_id, tag_id)` | PK: `VideoFixed.id`; PK: `Tag.id`; PK: `(video_id, tag_id)` | Значення атомарні: теги винесені в M:N, категорія й підкатегорія розділені. Але в `VideoFixed` ще лишаються `author_username`/`author_email` |
+| Перехід до 2NF | Для складеного ключа використано контрприклад `VideoTagDenormalized(video_id, tag_name, video_title, video_url, tag_description)` | PK: `(video_id, tag_name)` | Порушення 2NF: `video_title, video_url` залежать лише від `video_id`, а `tag_description` — лише від `tag_name` |
+| Результат 2NF | Проєкції `Video(video_id, video_title, video_url)`, `Tag(tag_name, tag_description)`, `VideoTag(video_id, tag_name)` | PK: `video_id`; PK: `tag_name`; PK: `(video_id, tag_name)` | Неключові атрибути залежать від повного ключа свого відношення; часткові залежності усунені |
+| Перехід до 3NF | `VideoFixed(id, title, url, views, author_id, category, subcategory)` + існуюча `User(id, email, username, ...)` | PK: `VideoFixed.id`; FK: `author_id → User.id` | `author_username` і `author_email` видалені з відео: вони належать `User`, тому транзитивного ланцюжка `id → author_id → email` більше немає |
+| Фінальна схема | `User`, `Video`, `Comment`, `Like`, `Subscription`, `Tag`, `VideoTag` | Усі PK/FK показані у `normalized_schema.sql` та ER-діаграмі | 3NF: атомарність є, часткові залежності усунені, транзитивні залежності розірвані |
+
+Важливий нюанс: `VideoFixed` — лише демонстраційна «вилікувана» копія, а не нова робоча таблиця платформи. У реальній схемі `Video` і так не містив атрибутів автора; саме тому після демонстрації `VideoFixed` видаляється, а `Tag`/`VideoTag` лишаються як коректне розширення моделі тегів.
+
+---
+
 ## Верифікація — дані не втрачені, переупаковані
 
 **1. Відео з тегами — чесний JOIN замість LIKE-хака:**
@@ -305,7 +399,34 @@ ORDER BY video_count DESC, t.name;
 
 ---
 
+## Фінальна нормалізована схема
+
+Після лікування робоча схема складається з семи таблиць: п'ять базових (`User`, `Video`, `Comment`, `Like`, `Subscription`) плюс дві таблиці для правильно змодельованих тегів (`Tag`, `VideoTag`). Оновлена ER-діаграма:
+
+<div style="text-align: center;">
+
+<img src="screenshots/er_normalized.png" alt="ER-діаграма фінальної нормалізованої схеми" style="width: 100%; max-width: 800px;">
+
+</div>
+
+Канонічний DDL збережено у файлі `normalized_schema.sql`. Він містить `DROP TABLE IF EXISTS` для контрольованого перестворення схеми на тестовій базі та фінальні `CREATE TABLE` усіх семи таблиць із первинними ключами, зовнішніми ключами, `CHECK` і `UNIQUE`. Це окремий артефакт саме для вимоги лабораторної: показати кінцеву структуру таблиць у 3NF, а не лише кроки ALTER-демонстрації.
+
+```bash
+# лише на окремій тестовій базі — скрипт перестворює таблиці
+psql -U postgres -d videohub_test -f normalized_schema.sql
+```
+
+---
+
 ## Скріншоти
+
+Оновлена ER-діаграма фінальної нормалізованої схеми (додано Tag та VideoTag):
+
+<div style="text-align: center;">
+
+<img src="screenshots/er_normalized.png" alt="ER-діаграма нормалізованої схеми VideoHub" style="width: 100%; max-width: 800px;">
+
+</div>
 
 Карта обмежень схеми (PK, FK, CHECK, UNIQUE всіх таблиць):
 
@@ -413,8 +534,16 @@ VideoDenormalized не має FK та CHECK — це частина демонс
 
 **4. Ідемпотентність наповнення.**
 
-ON CONFLICT DO NOTHING у вставці тегів і зв'язків робить скрипт повторюваним: повторний прогін не падає на унікальності і не створює дублів.
+ON CONFLICT DO NOTHING у вставці тегів і зв'язків плюс CREATE TABLE IF NOT EXISTS для Tag/VideoTag роблять повторний прогін демонстрації безпечним: дані не дублюються, а існуючі довідник та junction не перестворюються хибно.
 
 **5. VideoTag посилається на головний Video.**
 
 Junction-таблиця побудована на справжніх відео головної схеми (FK → "Video"), а не на копіях — зв'язки живуть на першоджерелі. Після демонстрації таблиця VideoFixed видалена; Tag та VideoTag лишились як легітимне розширення схеми (теги тепер змодельовані правильно).
+
+**6. Додаткова таблиця для 2NF тимчасова.**
+
+`VideoTagDenormalized` створюється лише для чесної демонстрації часткової залежності на складеному ключі `(video_id, tag_name)`. Вона не є частиною кінцевої схеми й видаляється одразу після перевірки декомпозиції.
+
+**7. normalized_schema.sql — перестворення, а не міграція наживо.**
+
+Фінальний DDL-файл починається з `DROP TABLE IF EXISTS`, бо його задача — чисто відтворити кінцеву 3NF-структуру на тестовій базі. Для живої еволюції даних правильний підхід показаний окремо: ADD → перенесення → перевірка → DROP, а не руйнівне пересоздання таблиць.
