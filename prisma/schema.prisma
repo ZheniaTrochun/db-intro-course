@@ -1,0 +1,217 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model book {
+  isbn               String             @id @db.VarChar(20)
+  title              String             @unique @db.VarChar(255)
+  status             book_status        @default(draft)
+  subscription_level subscription_level @default(guest)
+  book_author        book_author[]
+  book_genre         book_genre[]
+  book_metadata      book_metadata?
+  book_on_shelf      book_on_shelf[]
+  rate               rate[]
+  reading_progress reading_progress[]
+}
+
+model book_author {
+  id        String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id   String @db.Uuid
+  book_isbn String @db.VarChar(20)
+  book      book   @relation(fields: [book_isbn], references: [isbn], onDelete: Cascade, onUpdate: NoAction)
+  users     users  @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([user_id, book_isbn], map: "uq_book_author")
+}
+
+model book_genre {
+  id        String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  book_isbn String @db.VarChar(20)
+  genre_id  String @db.Uuid
+  book      book   @relation(fields: [book_isbn], references: [isbn], onDelete: Cascade, onUpdate: NoAction)
+  genre     genre  @relation(fields: [genre_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([book_isbn, genre_id], map: "uq_book_genre")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model book_metadata {
+  book_isbn        String        @id @db.VarChar(20)
+  description      String?
+  publication_date DateTime?     @db.Timestamp(6)
+  pages            Int?
+  language         book_language @default(uk)
+  book             book          @relation(fields: [book_isbn], references: [isbn], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model book_on_shelf {
+  id        String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  book_isbn String @db.VarChar(20)
+  shelf_id  String @db.Uuid
+  book      book   @relation(fields: [book_isbn], references: [isbn], onDelete: Cascade, onUpdate: NoAction)
+  shelf     shelf  @relation(fields: [shelf_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([book_isbn, shelf_id], map: "uq_book_on_shelf")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model genre {
+  id                    String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  parent_genre_id       String?                 @db.Uuid
+  title                 String                  @db.VarChar(150)
+  description           String?
+  book_genre            book_genre[]
+  genre                 genre?                  @relation("genreTogenre", fields: [parent_genre_id], references: [id], onUpdate: NoAction)
+  other_genre           genre[]                 @relation("genreTogenre")
+  on_genre_subscription on_genre_subscription[]
+}
+
+model on_genre_subscription {
+  subscription_id       String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  subscriber_id         String               @db.Uuid
+  genre_id              String               @db.Uuid
+  subscription_date     DateTime             @default(now()) @db.Timestamp(6)
+  notification_settings notification_setting @default(all)
+  genre                 genre                @relation(fields: [genre_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users                 users                @relation(fields: [subscriber_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([subscriber_id, genre_id], map: "uq_genre_subscription")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model on_user_subscription {
+  subscription_id                                    String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  subscriber_id                                      String               @db.Uuid
+  subscribed_on_id                                   String               @db.Uuid
+  subscription_date                                  DateTime             @default(now()) @db.Timestamp(6)
+  notification_settings                              notification_setting @default(all)
+  users_on_user_subscription_subscribed_on_idTousers users                @relation("on_user_subscription_subscribed_on_idTousers", fields: [subscribed_on_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users_on_user_subscription_subscriber_idTousers    users                @relation("on_user_subscription_subscriber_idTousers", fields: [subscriber_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([subscriber_id, subscribed_on_id], map: "uq_user_subscription")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model rate {
+  id        String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id   String      @db.Uuid
+  book_isbn String      @db.VarChar(20)
+  text      String?
+  rating    Int?
+  type      rate_type
+  status    rate_status @default(pending)
+  book      book        @relation(fields: [book_isbn], references: [isbn], onDelete: Cascade, onUpdate: NoAction)
+  users     users       @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model shelf {
+  id            String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id       String?         @db.Uuid
+  title         String          @db.VarChar(150)
+  description   String?
+  book_on_shelf book_on_shelf[]
+  users         users?          @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model user_profile {
+  user_id             String  @id @db.Uuid
+  avatar_image_url    String?
+  profile_description String?
+  name                String? @db.VarChar(50)
+  surname             String? @db.VarChar(50)
+  users               users   @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model user_subscription {
+  user_id           String            @id @db.Uuid
+  subscription_date DateTime?         @db.Timestamp(6)
+  next_pay          DateTime?         @db.Timestamp(6)
+  plan              subscription_plan
+  users             users             @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model users {
+  id                                                                String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nickname                                                          String                  @unique @db.VarChar(50)
+  email                                                             String                  @unique @db.VarChar(255)
+  pass_hash                                                         String                  @db.VarChar(255)
+  role                                                              user_role               @default(user)
+  is_verified														Boolean					@default(false)
+  created_at														DateTime				@default(now()) @db.Timestamp(6)
+  book_author                                                       book_author[]
+  on_genre_subscription                                             on_genre_subscription[]
+  on_user_subscription_on_user_subscription_subscribed_on_idTousers on_user_subscription[]  @relation("on_user_subscription_subscribed_on_idTousers")
+  on_user_subscription_on_user_subscription_subscriber_idTousers    on_user_subscription[]  @relation("on_user_subscription_subscriber_idTousers")
+  rate                                                              rate[]
+  shelf                                                             shelf[]
+  user_profile                                                      user_profile?
+  user_subscription                                                 user_subscription?
+  reading_progress													reading_progress[]
+}
+
+model reading_progress {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id      String   @db.Uuid
+  book_isbn    String   @db.VarChar(20)
+  current_page Int      @default(1)
+  updated_at   DateTime @default(now()) @db.Timestamp(6)
+  users        users    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  book         book     @relation(fields: [book_isbn], references: [isbn], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([user_id, book_isbn], map: "uq_user_book_progress")
+}
+
+enum book_language {
+  uk
+  en
+  zh
+}
+
+enum book_status {
+  draft
+  published
+  archived
+}
+
+enum notification_setting {
+  all
+  recomend
+  nothing
+}
+
+enum rate_status {
+  draft
+  pending
+  approved
+  rejected
+}
+
+enum rate_type {
+  comment
+  review
+}
+
+enum subscription_level {
+  guest
+  basic
+  premium
+}
+
+enum subscription_plan {
+  basic
+  premium
+}
+
+enum user_role {
+  user
+  mod
+  admin
+}
