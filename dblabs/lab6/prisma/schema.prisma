@@ -134,6 +134,12 @@ model reader {
   loan          loan[]
 }
 
+model book_series {
+  book_series_id Int @id @default(autoincrement())
+  book_series_name String @unique @db.VarChar(256)
+  book_series_description String? @db.VarChar(2048)
+}
+
 enum copy_condition {
   good
   normal
