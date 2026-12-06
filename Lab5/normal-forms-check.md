@@ -24,7 +24,71 @@
 
 ## 3NF
 
+База даних перебуває в 3НФ, якщо вона в 2НФ і відсутні транзитивні залежності
+
+Перевірка по таблицях:
+### users:
+- id -> nickname
+- id -> email
+- id -> pass_hash
+- id -> role
+- nickname -> pass_hash
+- nickname -> role
+- email -> pass_hash
+- email -> role
+- nickname -> id
+- nickname -> email
+- email -> id
+- email -> nickname
+
+id -> nickname -> pass_hash/role та id -> email -> pass_hash/role не є порушенням 3НФ, так як nickname та email є потенційними ключами
+
+
+### user_profile:
+- user_id -> avatar_image_url
+- user_id -> profile_description
+- user_id -> name
+- user_id -> surname
+- user_id -> phone
+- phone -> user_id
+- phone -> avatar_image_url
+- phone -> profile_description
+- phone -> name
+- phone -> surname
+
+Залежності через phone не порушують 3НФ, оскільки phone є потенційним ключем, а між іншими неключовими полями залежностей немає
+
+### user_subscription:
+
+
+### book:
+
+
+### book_metadata:
+
+
+### genre:
+
+
+### shelf:
+
+
+### rate:
+
+
+### book_author:
+
+
+### book_on_shelf:
+
+
+### book_genre:
+
+
+### on_user_subscription:
+
+
+### on_genre_subscription:
 
 
 ## BCNF
-
