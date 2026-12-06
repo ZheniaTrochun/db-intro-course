@@ -74,3 +74,10 @@ created_at  DateTime  @default(now()) @db.Timestamp(6)
 ## Міграція 3 - Видалення стовпця
 Буде видалено номер телефону з профілю користувачів
 
+Зі [schema.prisma](..\prisma\schema.prisma), а саме з моделі user_profile було видалено таку строку:
+```
+phone String? @unique @db.VarChar(20)
+```
+
+Схему міграції зафіксовано в [migration.sql](..\prisma\migrations\20261206203012_drop_profile_phone\migration.sql)
+
