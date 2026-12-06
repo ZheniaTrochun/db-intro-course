@@ -59,6 +59,8 @@ model issue {
   issue_creator    issue_creator[]
   issue_genre      issue_genre[]
   issue_language   issue_language[]
+  book_series_id Int?
+  book_series book_series? @relation(fields: [book_series_id], references: [book_series_id], onDelete: SetNull, onUpdate: NoAction)
 }
 
 model issue_creator {
@@ -138,6 +140,7 @@ model book_series {
   book_series_id Int @id @default(autoincrement())
   book_series_name String @unique @db.VarChar(256)
   book_series_description String? @db.VarChar(2048)
+  issue issue[]
 }
 
 enum copy_condition {
