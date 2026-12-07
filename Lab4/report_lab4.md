@@ -64,7 +64,7 @@ OLAP-запити та аналітична обробка даних у Postgre
 - `video_likes` — вподобання користувачів;
 - `subscriptions` — підписки користувачів на канали.
 
-Перед виконанням запитів база даних повинна містити початкові тестові дані з лабораторної роботи №2.
+Під час виконання запитів база даних містила тестові дані, сформовані в попередніх лабораторних роботах.
 
 ---
 
@@ -246,7 +246,41 @@ ORDER BY username;
 
 ## Скріншоти виконання
 
-Після запуску запитів у PostgreSQL сюди будуть додані реальні скріншоти виконання кожного запиту та отриманого результату.
+### 1. Агрегатні функції
+
+<img src="screenshots/01_aggregate_functions.png" style="width: 100%; max-width: 800px;">
+
+### 2. GROUP BY
+
+<img src="screenshots/02_group_by.png" style="width: 100%; max-width: 800px;">
+
+### 3. GROUP BY + HAVING
+
+<img src="screenshots/03_group_by_having.png" style="width: 100%; max-width: 800px;">
+
+### 4. INNER JOIN
+
+<img src="screenshots/04_inner_join.png" style="width: 100%; max-width: 800px;">
+
+### 5. LEFT JOIN
+
+<img src="screenshots/05_left_join.png" style="width: 100%; max-width: 800px;">
+
+### 6. FULL OUTER JOIN
+
+<img src="screenshots/06_full_outer_join.png" style="width: 100%; max-width: 800px;">
+
+### 7. CROSS JOIN
+
+<img src="screenshots/07_cross_join.png" style="width: 100%; max-width: 800px;">
+
+### 8. Підзапит із AVG
+
+<img src="screenshots/08_subquery_avg.png" style="width: 100%; max-width: 800px;">
+
+### 9. Підзапит із IN
+
+<img src="screenshots/09_subquery_subscriptions.png" style="width: 100%; max-width: 800px;">
 
 ---
 
