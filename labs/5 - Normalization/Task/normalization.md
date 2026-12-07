@@ -1,6 +1,9 @@
 # звіт
 
+## Результати нормалізації
+
 Завданням лабораторної роботи була перевірка схеми лабораторної роботи 2 на дотримання правил нормалізації та виправлення порушень нормалізації, де присутні. Усі таблиці лабораторної роботи 2 дотримувалися правил нормалізації. Єдиною зміною було додавання до таблиць поля "id SERIAL PRIMARY KEY", де до цього його не існувало.
+
 Таблиці бік-о-бік:
 
 <table>
@@ -115,7 +118,7 @@ VALUES
 </td>
 <td width="50%" valign="top">
 
-**Виправлений вміст**
+**Перероблений вміст**
 
 <pre><code class="language-sql">
 
@@ -228,3 +231,154 @@ VALUES
 </td>
 </tr>
 </table>
+
+## Функціональні залежності та пояснення нормалізації
+
+Таблиця "categories":
+``` sql
+CREATE TABLE categories (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) UNIQUE NOT NULL
+);
+```
+- id -> name
+- name -> id
+Кроки нормалізації:
+1NF - Умова виконується. Кожен атрибут є атомарним(кожен стовпець може містити лише одне значення)
+2NF - Умова виконується. Таблиця знаходиться в 1NF та жоден неключовий атрибут не залежить лише від частини ключа(ключ не є композитним, тому ця умова виконується автоматично).
+3NF - Умова виконується. Таблиця знаходиться в 2NF та жоден неключовий атрибут не залежить від іншого неключового атрибута.
+
+Таблиця "languages":
+``` sql
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) UNIQUE NOT NULL
+```
+- id -> name
+- name -> id
+
+Таблиця "users":
+``` sql
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) UNIQUE NOT NULL
+```
+- id -> name
+- name -> id
+
+Таблиця "sources":
+``` sql
+id SERIAL PRIMARY KEY,
+name VARCHAR(100) NOT NULL,
+url VARCHAR(1000) UNIQUE NOT NULL
+```
+    
+- id -> name, url
+- url -> id, name
+
+Таблиця "articles":
+``` sql
+id SERIAL PRIMARY KEY,
+name VARCHAR(100) NOT NULL,
+language VARCHAR(100) REFERENCES languages(name)
+```
+- id -> name, language
+
+Таблиця "revisions":
+``` sql
+article_id INT REFERENCES articles(id),
+relative_id INT NOT NULL CHECK (relative_id >= 1),
+"user" VARCHAR(100) REFERENCES users(name),
+date DATE,
+content TEXT,
+PRIMARY KEY(article_id, relative_id)
+```
+- (article_id, relative_id) -> user, date, content
+
+Таблиця "article_category":
+``` sql
+article_id INT,
+category INT REFERENCES categories(id),
+PRIMARY KEY(article_id, category)
+```
+Немає функціональних залежностей.
+
+Таблиця "article_source":
+```
+article_id INT REFERENCES articles(id),
+source INT REFERENCES sources(id),
+PRIMARY KEY(article_id, source)
+```
+Немає функціональних залежностей.
+
+## Пояснення нормалізації
+
+1. Таблиця "categories":
+``` sql
+CREATE TABLE categories (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) UNIQUE NOT NULL
+);
+```
+1NF - Умова виконується. Кожен атрибут є атомарним(кожен стовпець може містити лише одне значення)
+2NF - Умова виконується. Таблиця знаходиться в 1NF та жоден неключовий атрибут не залежить лише від частини ключа(ключ не є композитним, тому ця умова виконується автоматично).
+3NF - Умова виконується. Таблиця знаходиться в 2NF та жоден неключовий атрибут не залежить від іншого неключового атрибута.
+
+2. Таблиця "languages":
+``` sql
+CREATE TABLE languages (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) UNIQUE NOT NULL
+);
+```
+1NF - Умова виконується. Кожен атрибут є атомарним(кожен стовпець може містити лише одне значення)
+2NF - Умова виконується. Таблиця знаходиться в 1NF та жоден неключовий атрибут не залежить лише від частини ключа(ключ не є композитним, тому ця умова виконується автоматично).
+3NF - Умова виконується. Таблиця знаходиться в 2NF та жоден неключовий атрибут не залежить від іншого неключового атрибута.
+
+3. Таблиця "users":
+``` sql
+CREATE TABLE users (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) UNIQUE NOT NULL
+);
+```
+1NF - Умова виконується. Кожен атрибут є атомарним(кожен стовпець може містити лише одне значення)
+2NF - Умова виконується. Таблиця знаходиться в 1NF та жоден неключовий атрибут не залежить лише від частини ключа(ключ не є композитним, тому ця умова виконується автоматично).
+3NF - Умова виконується. Таблиця знаходиться в 2NF та жоден неключовий атрибут не залежить від іншого неключового атрибута.
+
+4. Таблиця "sources":
+``` sql
+CREATE TABLE sources (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    url VARCHAR(1000) UNIQUE NOT NULL
+);
+```
+1NF - Умова виконується. Кожен атрибут є атомарним(кожен стовпець може містити лише одне значення)
+2NF - Умова виконується. Таблиця знаходиться в 1NF та жоден неключовий атрибут не залежить лише від частини ключа(ключ не є композитним, тому ця умова виконується автоматично).
+3NF - Умова виконується. Таблиця знаходиться в 2NF та жоден неключовий атрибут не залежить від іншого неключового атрибута.
+
+5. Таблиця "articles":
+``` sql
+CREATE TABLE articles (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    language VARCHAR(100) REFERENCES languages(name)
+);
+```
+1NF - Умова виконується. Кожен атрибут є атомарним(кожен стовпець може містити лише одне значення)
+2NF - Умова виконується. Таблиця знаходиться в 1NF та жоден неключовий атрибут не залежить лише від частини ключа(ключ не є композитним, тому ця умова виконується автоматично).
+3NF - Умова виконується. Таблиця знаходиться в 2NF та жоден неключовий атрибут не залежить від іншого неключового атрибута.
+
+6. Таблиця "revisions":
+``` sql
+CREATE TABLE revisions (
+    article_id INT REFERENCES articles(id),
+    relative_id INT NOT NULL CHECK (relative_id >= 1),
+    "user" VARCHAR(100) REFERENCES users(name),
+    date DATE,
+    content TEXT,
+    PRIMARY KEY(article_id, relative_id)
+);
+```
+1NF - Умова виконується. Кожен атрибут є атомарним(кожен стовпець може містити лише одне значення)
+2NF - Умова виконується. Таблиця знаходиться в 1NF та жоден неключовий атрибут не залежить лише від частини ключа.
+3NF - Умова виконується. Таблиця знаходиться в 2NF та жоден неключовий атрибут не залежить від іншого неключового атрибута.
