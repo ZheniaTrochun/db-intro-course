@@ -72,3 +72,9 @@ CROSS JOIN categories;
 
 SELECT * FROM articles
 FULL JOIN article_source ON articles.id = article_source.article_id;
+
+-- 
+SELECT article_category.category, COUNT(*) as used_count
+FROM article_category
+GROUP BY article_category.category
+ORDER BY used_count DESC;
