@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model students {
+  id         Int        @id @default(autoincrement())
+  full_name  String     @db.VarChar(100)
+  group_name String     @db.VarChar(20)
+  email      String     @unique @db.VarChar(100)
+  homeworks  homeworks[]
+  lessons    lessons[]
+  notes      notes[]
+}
+
+model teachers {
+  id         Int       @id @default(autoincrement())
+  full_name  String    @db.VarChar(100)
+  department String    @db.VarChar(100)
+  subjects   subjects[]
+}
+
+model subjects {
+  id         Int        @id @default(autoincrement())
+  name       String     @db.VarChar(100)
+  teacher_id Int?
+  homeworks  homeworks[]
+  lessons    lessons[]
+  notes      notes[]
+  teachers   teachers?  @relation(fields: [teacher_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model lessons {
+  id         Int      @id @default(autoincrement())
+  student_id Int
+  subject_id Int
+  day_of_week String  @db.VarChar(10)
+  start_time DateTime @db.Time
+  end_time   DateTime @db.Time
+  students   students @relation(fields: [student_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  subjects   subjects @relation(fields: [subject_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model homeworks {
+  id         Int        @id @default(autoincrement())
+  student_id Int
+  subject_id Int
+  title      String     @db.VarChar(200)
+  start_date DateTime   @db.Date
+  deadline   DateTime?  @db.Date
+  status     String     @db.VarChar(20)
+  priority   String     @default("normal")
+  reminders  reminders[]
+  students   students   @relation(fields: [student_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  subjects   subjects   @relation(fields: [subject_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model notes {
+  id         Int      @id @default(autoincrement())
+  student_id Int
+  subject_id Int
+  title      String   @db.VarChar(200)
+  content    String?
+  students   students @relation(fields: [student_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  subjects   subjects @relation(fields: [subject_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model reminders {
+  id          Int       @id @default(autoincrement())
+  homework_id Int
+  remind_at   DateTime
+  sent        Boolean   @default(false)
+  homeworks   homeworks @relation(fields: [homework_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
