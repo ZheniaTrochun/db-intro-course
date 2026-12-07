@@ -125,7 +125,9 @@ CREATE TABLE OrderItem (
 
     FOREIGN KEY (DishID)
         REFERENCES Dish(DishID)
-        ON DELETE RESTRICT
+        ON DELETE RESTRICT,
+    
+    UNIQUE (OrderID, DishID)
 );
 
 
