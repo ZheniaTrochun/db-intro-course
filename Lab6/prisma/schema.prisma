@@ -58,7 +58,6 @@ model restaurant_tables {
 model reviews {
   id           Int        @id @default(autoincrement())
   rating       Int
-  comment      String?
   menu_item_id Int
   menu_items   menu_items @relation(fields: [menu_item_id], references: [id])
 }
