@@ -119,7 +119,7 @@ ALTER TABLE ticket ADD CONSTRAINT uq_ticket_seat_showtime
 
 ### Оновлена ER-діаграма
 
-![alt text](image.png)
+![Оновлена ER-діаграма (3НФ)](er_3nf.png)
 
 ## 7. Що не нормалізували і чому
 * Жанр (`movie.genre`) та спосіб оплати (`paymentmethod`) залишені текстовими полями, щоб не ускладнювати вибірки зайвими `JOIN` на поточному етапі.
