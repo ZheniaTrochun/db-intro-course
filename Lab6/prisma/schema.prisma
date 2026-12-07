@@ -21,6 +21,7 @@ model menu_items {
   name        String        @db.VarChar(100)
   price       Decimal       @db.Decimal(10, 2)
   order_items order_items[]
+  reviews reviews[]
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -51,4 +52,12 @@ model restaurant_tables {
   number   Int      @unique
   capacity Int
   orders   orders[]
+}
+
+model reviews {
+  id           Int        @id @default(autoincrement())
+  rating       Int
+  comment      String?
+  menu_item_id Int
+  menu_items   menu_items @relation(fields: [menu_item_id], references: [id])
 }
