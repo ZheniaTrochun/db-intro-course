@@ -16,15 +16,15 @@ WITH student_avg AS (
         s.student_id,
         AVG(e.grade) AS avg_grade
     FROM student s
-    LEFT JOIN enrolment e ON s.student_id = e.student_id
+    INNER JOIN enrolment e ON s.student_id = e.student_id
     GROUP BY s.student_id
 ),
 group_avg AS (
     SELECT
         sga.group_id,
-        AVG(sa.avg_grade) AS avg_grade
+        AVG(e.grade) AS avg_grade
     FROM student_group_assignment sga
-    INNER JOIN student_avg sa ON sga.student_id = sa.student_id
+    INNER JOIN enrolment e ON sga.student_id = e.student_id
     GROUP BY sga.group_id
 )
 SELECT
