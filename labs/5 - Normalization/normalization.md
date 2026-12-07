@@ -116,7 +116,6 @@
 Нижче наведено DDL-команди модифікації початкових таблиць (`MediaItem`, `UserMediaStats`, `MediaStaff`, `MediaCharacters`):
 
 ```sql
--- 1. Нові таблиці для 3NF
 CREATE TABLE MediaType (
     type_id SERIAL PRIMARY KEY,
     type_name VARCHAR(30) NOT NULL UNIQUE
@@ -137,10 +136,38 @@ CREATE TABLE StaffRole (
     role_name VARCHAR(100) NOT NULL UNIQUE
 );
 
--- 2. Заміна текстових type та status на FK в MediaItem
+
+INSERT INTO MediaType (type_name)
+SELECT DISTINCT type FROM MediaItem WHERE type IS NOT NULL
+ON CONFLICT (type_name) DO NOTHING;
+
+INSERT INTO MediaStatus (status_name)
+SELECT DISTINCT status FROM MediaItem WHERE status IS NOT NULL
+ON CONFLICT (status_name) DO NOTHING;
+
+INSERT INTO WatchStatus (status_name)
+SELECT DISTINCT user_status FROM UserMediaStats WHERE user_status IS NOT NULL
+ON CONFLICT (status_name) DO NOTHING;
+
+INSERT INTO StaffRole (role_name)
+SELECT DISTINCT role FROM MediaStaff WHERE role IS NOT NULL
+ON CONFLICT (role_name) DO NOTHING;
+
+-- переносимо ID в mediaitem
+
 ALTER TABLE MediaItem
-    ADD COLUMN type_id INTEGER REFERENCES MediaType(type_id) ON DELETE RESTRICT,
-    ADD COLUMN status_id INTEGER REFERENCES MediaStatus(status_id) ON DELETE RESTRICT;
+    ADD COLUMN IF NOT EXISTS type_id INTEGER REFERENCES MediaType(type_id) ON DELETE RESTRICT,
+    ADD COLUMN IF NOT EXISTS status_id INTEGER REFERENCES MediaStatus(status_id) ON DELETE RESTRICT;
+
+UPDATE MediaItem m
+SET type_id = mt.type_id
+FROM MediaType mt
+WHERE m.type = mt.type_name;
+
+UPDATE MediaItem m
+SET status_id = ms.status_id
+FROM MediaStatus ms
+WHERE m.status = ms.status_name;
 
 ALTER TABLE MediaItem
     ALTER COLUMN type_id SET NOT NULL,
@@ -148,25 +175,38 @@ ALTER TABLE MediaItem
     DROP COLUMN type,
     DROP COLUMN status;
 
--- 3. Заміна текстового user_status на FK в UserMediaStats
+--
+
 ALTER TABLE UserMediaStats
     ADD COLUMN status_id INTEGER REFERENCES WatchStatus(status_id) ON DELETE RESTRICT;
+
+UPDATE UserMediaStats ums
+SET status_id = ws.status_id
+FROM WatchStatus ws
+WHERE ums.user_status = ws.status_name;
 
 ALTER TABLE UserMediaStats
     ALTER COLUMN status_id SET NOT NULL,
     DROP COLUMN user_status;
 
--- 4. Заміна текстової role на FK role_id в MediaStaff
+-- 
+
 ALTER TABLE MediaStaff
     DROP CONSTRAINT mediastaff_pkey,
     ADD COLUMN role_id INTEGER REFERENCES StaffRole(role_id) ON DELETE RESTRICT;
+
+UPDATE MediaStaff ms
+SET role_id = sr.role_id
+FROM StaffRole sr
+WHERE ms.role = sr.role_name;
 
 ALTER TABLE MediaStaff
     ALTER COLUMN role_id SET NOT NULL,
     DROP COLUMN role,
     ADD PRIMARY KEY (title_id, person_id, role_id);
 
--- 5. Декомпозиція MediaCharacters на MediaCharacters та CharacterVoiceCast
+--
+
 ALTER TABLE MediaCharacters RENAME TO CharacterVoiceCast;
 
 CREATE TABLE MediaCharacters (
@@ -175,6 +215,12 @@ CREATE TABLE MediaCharacters (
     character_role VARCHAR(20) NOT NULL DEFAULT 'Main' CHECK (character_role IN ('Main', 'Supporting')),
     PRIMARY KEY (title_id, character_id)
 );
+
+-- 
+
+INSERT INTO MediaCharacters (title_id, character_id)
+SELECT DISTINCT title_id, character_id
+FROM CharacterVoiceCast;
 
 ALTER TABLE CharacterVoiceCast
     DROP CONSTRAINT mediacharacters_title_id_fkey,
