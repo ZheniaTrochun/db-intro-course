@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model clients {
+  id     Int      @id
+  name   String   @db.VarChar(100)
+  phone  String   @db.VarChar(20)
+  orders orders[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model menu_items {
+  id          Int           @id
+  name        String        @db.VarChar(100)
+  price       Decimal       @db.Decimal(10, 2)
+  order_items order_items[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model order_items {
+  id           Int        @id
+  quantity     Int
+  unit_price   Decimal    @db.Decimal(10, 2)
+  order_id     Int
+  menu_item_id Int
+  menu_items   menu_items @relation(fields: [menu_item_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  orders       orders     @relation(fields: [order_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model orders {
+  id                Int               @id
+  date              DateTime          @db.Date
+  status            String            @db.VarChar(30)
+  client_id         Int
+  table_id          Int
+  order_items       order_items[]
+  clients           clients           @relation(fields: [client_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  restaurant_tables restaurant_tables @relation(fields: [table_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model restaurant_tables {
+  id       Int      @id
+  number   Int      @unique
+  capacity Int
+  orders   orders[]
+}
