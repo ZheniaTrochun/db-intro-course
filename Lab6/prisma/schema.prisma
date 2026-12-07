@@ -22,6 +22,7 @@ model menu_items {
   price       Decimal       @db.Decimal(10, 2)
   order_items order_items[]
   reviews reviews[]
+  is_available Boolean @default(true)
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
