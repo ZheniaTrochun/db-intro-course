@@ -1,0 +1,105 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model characteristic {
+  characteristic_id   Int                   @id @default(autoincrement())
+  name                String                @unique @db.VarChar(100)
+  unit                String?               @db.VarChar(30)
+  item_characteristic item_characteristic[]
+}
+
+model item {
+  item_id             Int                   @id @default(autoincrement())
+  name                String                @unique @db.VarChar(255)
+  class_id            Int
+  item_class          item_class            @relation(fields: [class_id], references: [class_id], map: "fk_item_class")
+  item_characteristic item_characteristic[]
+  player_inventory    player_inventory[]
+}
+
+model item_characteristic {
+  item_id           Int
+  characteristic_id Int
+  char_value        String         @db.VarChar(255)
+  characteristic    characteristic @relation(fields: [characteristic_id], references: [characteristic_id], map: "fk_ic_characteristic")
+  item              item           @relation(fields: [item_id], references: [item_id], onDelete: Cascade, map: "fk_ic_item")
+
+  @@id([item_id, characteristic_id], map: "pk_item_characteristic")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model item_class {
+  class_id   Int    @id @default(autoincrement())
+  class_name String @unique @db.VarChar(100)
+  category   String @db.VarChar(50)
+  item       item[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model match {
+  match_id     Int            @id @default(autoincrement())
+  server_id    Int
+  match_date   DateTime       @default(now()) @db.Timestamp(6)
+  duration     Int
+  server       server         @relation(fields: [server_id], references: [server_id], map: "fk_match_server")
+  match_player match_player[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model match_player {
+  match_id         Int
+  player_id        Int
+  result           String @db.VarChar(20)
+  score            Int    @default(0)
+  resources_earned Int    @default(0)
+  kills            Int    @default(0)
+  deaths           Int    @default(0)
+  match            match  @relation(fields: [match_id], references: [match_id], onDelete: Cascade, map: "fk_mp_match")
+  player           player @relation(fields: [player_id], references: [player_id], onDelete: Cascade, map: "fk_mp_player")
+
+  @@id([match_id, player_id], map: "pk_match_player")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model player {
+  player_id        Int                @id @default(autoincrement())
+  server_id        Int
+  nickname         String             @unique @db.VarChar(32)
+  email            String             @unique @db.VarChar(255)
+  created_at       DateTime           @default(now()) @db.Timestamp(6)
+  level            Int                @default(1)
+  rating           Int                @default(1000)
+  match_player     match_player[]
+  server           server             @relation(fields: [server_id], references: [server_id], map: "fk_player_server")
+  player_inventory player_inventory[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model player_inventory {
+  player_id     Int
+  item_id       Int
+  quantity      Int      @default(1)
+  item_level    Int?
+  acquired_date DateTime @default(dbgenerated("CURRENT_DATE")) @db.Date
+  item          item     @relation(fields: [item_id], references: [item_id], map: "fk_inventory_item")
+  player        player   @relation(fields: [player_id], references: [player_id], onDelete: Cascade, map: "fk_inventory_player")
+
+  @@id([player_id, item_id], map: "pk_player_inventory")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model server {
+  server_id    Int      @id @default(autoincrement())
+  name         String   @unique @db.VarChar(255)
+  region       String   @db.VarChar(50)
+  max_capacity Int
+  match        match[]
+  player       player[]
+}
