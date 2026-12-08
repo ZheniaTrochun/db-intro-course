@@ -108,6 +108,7 @@ model restaurant {
   category     category[]
   orders       orders[]
   restaurantreviews restaurantreview[]
+  rating           Decimal?          @db.Decimal(3, 2)
 }
 
 

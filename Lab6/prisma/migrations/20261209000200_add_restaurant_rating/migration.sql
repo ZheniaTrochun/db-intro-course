@@ -1,0 +1,1 @@
+ALTER TABLE "restaurant" ADD COLUMN "rating" DECIMAL(3, 2);
