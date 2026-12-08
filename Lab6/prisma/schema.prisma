@@ -31,7 +31,6 @@ model courier {
   firstname   String  @db.VarChar(100)
   lastname    String  @db.VarChar(100)
   phone       String  @db.VarChar(20)
-  vehicletype String  @db.VarChar(50)
   orders      orders?
 }
 

@@ -1,0 +1,1 @@
+ALTER TABLE "courier" DROP COLUMN "vehicletype";
