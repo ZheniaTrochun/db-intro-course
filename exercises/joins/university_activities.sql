@@ -17,9 +17,9 @@ SELECT
 CASE WHEN e.student_id IS NOT NULL THEN 'запис на курс' ELSE 'викладання курсу' END AS activity_type
 FROM enrolment e
 FULL JOIN course_teacher ct ON FALSE
-LEFT JOIN student s ON e.student_id = s.student_id
-LEFT JOIN professor pr ON ct.professor_id = pr.professor_id
-JOIN person p ON p.person_id = COALESCE(s.person_id, pr.person_id)
 JOIN course c ON c.course_id = COALESCE(e.course_id, ct.course_id)
+LEFT JOIN student s ON s.student_id = e.student_id
+LEFT JOIN professor prof ON prof.professor_id = ct.professor_id
+JOIN person p ON p.person_id = COALESCE(s.person_id, prof.person_id)
 WHERE c.course_status = 'active'
-ORDER BY course_name, activity_type, full_name;
+ORDER BY c.course_name, activity_type, full_name;
