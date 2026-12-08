@@ -43,6 +43,7 @@ model customer {
   email      String    @unique @db.VarChar(255)
   address    address[]
   orders     orders[]
+  restaurantreviews restaurantreview[]
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -106,4 +107,17 @@ model restaurant {
   phone        String     @db.VarChar(20)
   category     category[]
   orders       orders[]
+  restaurantreviews restaurantreview[]
+}
+
+
+model restaurantreview {
+  reviewid     Int        @id @default(autoincrement())
+  customerid   Int
+  restaurantid Int
+  rating       Int
+  comment      String?
+  reviewdate   DateTime   @default(now()) @db.Timestamp(6)
+  customer     customer   @relation(fields: [customerid], references: [customerid], onDelete: Cascade, onUpdate: NoAction)
+  restaurant   restaurant @relation(fields: [restaurantid], references: [restaurantid], onDelete: Cascade, onUpdate: NoAction)
 }
