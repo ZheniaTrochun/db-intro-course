@@ -1,0 +1,1117 @@
+{
+  "id": "00000000-0000-0000-0000-000000000000",
+  "prevId": "",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.ticket_segment": {
+      "name": "ticket_segment",
+      "schema": "",
+      "columns": {
+        "ticket_id": {
+          "name": "ticket_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "passenger_id": {
+          "name": "passenger_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "trip_id": {
+          "name": "trip_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "seat_id": {
+          "name": "seat_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "carriage_id": {
+          "name": "carriage_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "from_station_id": {
+          "name": "from_station_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "to_station_id": {
+          "name": "to_station_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "from_stop_order": {
+          "name": "from_stop_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "to_stop_order": {
+          "name": "to_stop_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ticket_status": {
+          "name": "ticket_status",
+          "type": "ticket_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'HELD'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "hold_expires_at": {
+          "name": "hold_expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "(now() + '00:10:00'::interval)"
+        },
+        "paid_at": {
+          "name": "paid_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cancelled_at": {
+          "name": "cancelled_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "price": {
+          "name": "price",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "payment_transaction_id": {
+          "name": "payment_transaction_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "pdf_url": {
+          "name": "pdf_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "passenger_lastname": {
+          "name": "passenger_lastname",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "passenger_name": {
+          "name": "passenger_name",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "from_station_name": {
+          "name": "from_station_name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "to_station_name": {
+          "name": "to_station_name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "departure_time": {
+          "name": "departure_time",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "arrival_time": {
+          "name": "arrival_time",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "boarded_at": {
+          "name": "boarded_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "ticket_segment_user_id_fkey": {
+          "name": "ticket_segment_user_id_fkey",
+          "tableFrom": "ticket_segment",
+          "tableTo": "users",
+          "schemaTo": "public",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "user_id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "ticket_segment_passenger_id_fkey": {
+          "name": "ticket_segment_passenger_id_fkey",
+          "tableFrom": "ticket_segment",
+          "tableTo": "passengers",
+          "schemaTo": "public",
+          "columnsFrom": [
+            "passenger_id"
+          ],
+          "columnsTo": [
+            "passenger_id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "ticket_segment_trip_id_fkey": {
+          "name": "ticket_segment_trip_id_fkey",
+          "tableFrom": "ticket_segment",
+          "tableTo": "trips",
+          "schemaTo": "public",
+          "columnsFrom": [
+            "trip_id"
+          ],
+          "columnsTo": [
+            "trip_id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "ticket_segment_carriage_id_fkey": {
+          "name": "ticket_segment_carriage_id_fkey",
+          "tableFrom": "ticket_segment",
+          "tableTo": "carriages",
+          "schemaTo": "public",
+          "columnsFrom": [
+            "carriage_id"
+          ],
+          "columnsTo": [
+            "carriage_id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "ticket_segment_seat_id_fkey": {
+          "name": "ticket_segment_seat_id_fkey",
+          "tableFrom": "ticket_segment",
+          "tableTo": "seat_templates_list",
+          "schemaTo": "public",
+          "columnsFrom": [
+            "seat_id"
+          ],
+          "columnsTo": [
+            "seat_id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "ticket_segment_from_station_id_fkey": {
+          "name": "ticket_segment_from_station_id_fkey",
+          "tableFrom": "ticket_segment",
+          "tableTo": "stations",
+          "schemaTo": "public",
+          "columnsFrom": [
+            "from_station_id"
+          ],
+          "columnsTo": [
+            "station_id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "ticket_segment_to_station_id_fkey": {
+          "name": "ticket_segment_to_station_id_fkey",
+          "tableFrom": "ticket_segment",
+          "tableTo": "stations",
+          "schemaTo": "public",
+          "columnsFrom": [
+            "to_station_id"
+          ],
+          "columnsTo": [
+            "station_id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "ticket_segment_payment_transaction_id_key": {
+          "columns": [
+            "payment_transaction_id"
+          ],
+          "nullsNotDistinct": false,
+          "name": "ticket_segment_payment_transaction_id_key"
+        }
+      },
+      "checkConstraints": {
+        "ticket_segment_price_check": {
+          "name": "ticket_segment_price_check",
+          "value": "price > 0"
+        },
+        "chk_ticket_stop_order": {
+          "name": "chk_ticket_stop_order",
+          "value": "from_stop_order < to_stop_order"
+        },
+        "chk_ticket_times": {
+          "name": "chk_ticket_times",
+          "value": "arrival_time > departure_time"
+        },
+        "chk_ticket_stations": {
+          "name": "chk_ticket_stations",
+          "value": "from_station_id <> to_station_id"
+        }
+      },
+      "policies": {},
+      "isRLSEnabled": false
+    },
+    "public.users": {
+      "name": "users",
+      "schema": "",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "user_name": {
+          "name": "user_name",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "hashed_password": {
+          "name": "hashed_password",
+          "type": "varchar(400)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_role": {
+          "name": "user_role",
+          "type": "user_role",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'PASSENGER'"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "users_email_key": {
+          "columns": [
+            "email"
+          ],
+          "nullsNotDistinct": false,
+          "name": "users_email_key"
+        }
+      },
+      "checkConstraints": {},
+      "policies": {},
+      "isRLSEnabled": false
+    },
+    "public.passengers": {
+      "name": "passengers",
+      "schema": "",
+      "columns": {
+        "passenger_id": {
+          "name": "passenger_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "passenger_lastname": {
+          "name": "passenger_lastname",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "passenger_name": {
+          "name": "passenger_name",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "passengers_user_id_fkey": {
+          "name": "passengers_user_id_fkey",
+          "tableFrom": "passengers",
+          "tableTo": "users",
+          "schemaTo": "public",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "user_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {},
+      "policies": {},
+      "isRLSEnabled": false
+    },
+    "public.carriage_type_list": {
+      "name": "carriage_type_list",
+      "schema": "",
+      "columns": {
+        "carriage_type_id": {
+          "name": "carriage_type_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "carriage_type": {
+          "name": "carriage_type",
+          "type": "carriage_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "carriage_type_price_multiplier": {
+          "name": "carriage_type_price_multiplier",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 100
+        },
+        "number_of_seats": {
+          "name": "number_of_seats",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "carriage_type_list_carriage_type_key": {
+          "columns": [
+            "carriage_type"
+          ],
+          "nullsNotDistinct": false,
+          "name": "carriage_type_list_carriage_type_key"
+        }
+      },
+      "checkConstraints": {
+        "carriage_type_list_carriage_type_price_multiplier_check": {
+          "name": "carriage_type_list_carriage_type_price_multiplier_check",
+          "value": "carriage_type_price_multiplier > 0"
+        },
+        "carriage_type_list_number_of_seats_check": {
+          "name": "carriage_type_list_number_of_seats_check",
+          "value": "number_of_seats > 0"
+        }
+      },
+      "policies": {},
+      "isRLSEnabled": false
+    },
+    "public.carriages": {
+      "name": "carriages",
+      "schema": "",
+      "columns": {
+        "carriage_id": {
+          "name": "carriage_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "carriage_type_id": {
+          "name": "carriage_type_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "route_id": {
+          "name": "route_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "carriage_number": {
+          "name": "carriage_number",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "carriages_carriage_type_id_fkey": {
+          "name": "carriages_carriage_type_id_fkey",
+          "tableFrom": "carriages",
+          "tableTo": "carriage_type_list",
+          "schemaTo": "public",
+          "columnsFrom": [
+            "carriage_type_id"
+          ],
+          "columnsTo": [
+            "carriage_type_id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "carriages_route_id_fkey": {
+          "name": "carriages_route_id_fkey",
+          "tableFrom": "carriages",
+          "tableTo": "routes",
+          "schemaTo": "public",
+          "columnsFrom": [
+            "route_id"
+          ],
+          "columnsTo": [
+            "route_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "uq_carriages_route_number": {
+          "columns": [
+            "route_id",
+            "carriage_number"
+          ],
+          "nullsNotDistinct": false,
+          "name": "uq_carriages_route_number"
+        }
+      },
+      "checkConstraints": {
+        "carriages_carriage_number_check": {
+          "name": "carriages_carriage_number_check",
+          "value": "carriage_number > 0"
+        }
+      },
+      "policies": {},
+      "isRLSEnabled": false
+    },
+    "public.routes": {
+      "name": "routes",
+      "schema": "",
+      "columns": {
+        "route_id": {
+          "name": "route_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "route_name": {
+          "name": "route_name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "base_segment_price": {
+          "name": "base_segment_price",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 50
+        },
+        "route_number": {
+          "name": "route_number",
+          "type": "varchar(10)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "route_status": {
+          "name": "route_status",
+          "type": "route_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'INACTIVE'"
+        },
+        "schedule_rule": {
+          "name": "schedule_rule",
+          "type": "schedule_rule",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "train_type": {
+          "name": "train_type",
+          "type": "train_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'INTERCITY'"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "routes_route_number_key": {
+          "columns": [
+            "route_number"
+          ],
+          "nullsNotDistinct": false,
+          "name": "routes_route_number_key"
+        }
+      },
+      "checkConstraints": {
+        "routes_base_segment_price_check": {
+          "name": "routes_base_segment_price_check",
+          "value": "base_segment_price > 0"
+        }
+      },
+      "policies": {},
+      "isRLSEnabled": false
+    },
+    "public.stops": {
+      "name": "stops",
+      "schema": "",
+      "columns": {
+        "stop_id": {
+          "name": "stop_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "route_id": {
+          "name": "route_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "station_id": {
+          "name": "station_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "arrival_offset_minutes": {
+          "name": "arrival_offset_minutes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "departure_offset_minutes": {
+          "name": "departure_offset_minutes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "stop_order": {
+          "name": "stop_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "stops_route_id_fkey": {
+          "name": "stops_route_id_fkey",
+          "tableFrom": "stops",
+          "tableTo": "routes",
+          "schemaTo": "public",
+          "columnsFrom": [
+            "route_id"
+          ],
+          "columnsTo": [
+            "route_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "stops_station_id_fkey": {
+          "name": "stops_station_id_fkey",
+          "tableFrom": "stops",
+          "tableTo": "stations",
+          "schemaTo": "public",
+          "columnsFrom": [
+            "station_id"
+          ],
+          "columnsTo": [
+            "station_id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "uq_stops_route_order": {
+          "columns": [
+            "stop_order",
+            "route_id"
+          ],
+          "nullsNotDistinct": false,
+          "name": "uq_stops_route_order"
+        },
+        "uq_stops_route_station": {
+          "columns": [
+            "station_id",
+            "route_id"
+          ],
+          "nullsNotDistinct": false,
+          "name": "uq_stops_route_station"
+        }
+      },
+      "checkConstraints": {
+        "stops_arrival_offset_minutes_check": {
+          "name": "stops_arrival_offset_minutes_check",
+          "value": "arrival_offset_minutes >= 0"
+        },
+        "stops_stop_order_check": {
+          "name": "stops_stop_order_check",
+          "value": "stop_order > 0"
+        },
+        "chk_stops_offsets": {
+          "name": "chk_stops_offsets",
+          "value": "departure_offset_minutes >= arrival_offset_minutes"
+        }
+      },
+      "policies": {},
+      "isRLSEnabled": false
+    },
+    "public.seat_templates_list": {
+      "name": "seat_templates_list",
+      "schema": "",
+      "columns": {
+        "seat_id": {
+          "name": "seat_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "carriage_type_id": {
+          "name": "carriage_type_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "seat_number": {
+          "name": "seat_number",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "is_side": {
+          "name": "is_side",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tier_type": {
+          "name": "tier_type",
+          "type": "tier_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'DOWN'"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "seat_templates_list_carriage_type_id_fkey": {
+          "name": "seat_templates_list_carriage_type_id_fkey",
+          "tableFrom": "seat_templates_list",
+          "tableTo": "carriage_type_list",
+          "schemaTo": "public",
+          "columnsFrom": [
+            "carriage_type_id"
+          ],
+          "columnsTo": [
+            "carriage_type_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "uq_seat_templates_type_number": {
+          "columns": [
+            "seat_number",
+            "carriage_type_id"
+          ],
+          "nullsNotDistinct": false,
+          "name": "uq_seat_templates_type_number"
+        }
+      },
+      "checkConstraints": {
+        "seat_templates_list_seat_number_check": {
+          "name": "seat_templates_list_seat_number_check",
+          "value": "seat_number > 0"
+        }
+      },
+      "policies": {},
+      "isRLSEnabled": false
+    },
+    "public.stations": {
+      "name": "stations",
+      "schema": "",
+      "columns": {
+        "station_id": {
+          "name": "station_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "station_name": {
+          "name": "station_name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "city": {
+          "name": "city",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "uq_stations_name_city": {
+          "columns": [
+            "station_name",
+            "city"
+          ],
+          "nullsNotDistinct": false,
+          "name": "uq_stations_name_city"
+        }
+      },
+      "checkConstraints": {},
+      "policies": {},
+      "isRLSEnabled": false
+    },
+    "public.trips": {
+      "name": "trips",
+      "schema": "",
+      "columns": {
+        "trip_id": {
+          "name": "trip_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "route_id": {
+          "name": "route_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "departure_time": {
+          "name": "departure_time",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "trip_status": {
+          "name": "trip_status",
+          "type": "trip_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'SCHEDULED'"
+        },
+        "delay_minutes": {
+          "name": "delay_minutes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "trips_route_id_fkey": {
+          "name": "trips_route_id_fkey",
+          "tableFrom": "trips",
+          "tableTo": "routes",
+          "schemaTo": "public",
+          "columnsFrom": [
+            "route_id"
+          ],
+          "columnsTo": [
+            "route_id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "uq_trips_route_departure": {
+          "columns": [
+            "route_id",
+            "departure_time"
+          ],
+          "nullsNotDistinct": false,
+          "name": "uq_trips_route_departure"
+        }
+      },
+      "checkConstraints": {
+        "trips_delay_minutes_check": {
+          "name": "trips_delay_minutes_check",
+          "value": "delay_minutes >= 0"
+        }
+      },
+      "policies": {},
+      "isRLSEnabled": false
+    },
+    "public.refunds": {
+      "name": "refunds",
+      "schema": "",
+      "columns": {
+        "refund_id": {
+          "name": "refund_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "ticket_id": {
+          "name": "ticket_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "amount": {
+          "name": "amount",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reason": {
+          "name": "reason",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "refund_status": {
+          "name": "refund_status",
+          "type": "refund_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'COMPLETED'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "refunds_ticket_id_fkey": {
+          "name": "refunds_ticket_id_fkey",
+          "tableFrom": "refunds",
+          "tableTo": "ticket_segment",
+          "schemaTo": "public",
+          "columnsFrom": [
+            "ticket_id"
+          ],
+          "columnsTo": [
+            "ticket_id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "refunds_ticket_id_key": {
+          "columns": [
+            "ticket_id"
+          ],
+          "nullsNotDistinct": false,
+          "name": "refunds_ticket_id_key"
+        }
+      },
+      "checkConstraints": {
+        "refunds_amount_check": {
+          "name": "refunds_amount_check",
+          "value": "amount >= 0"
+        }
+      },
+      "policies": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "public.carriage_type": {
+      "name": "carriage_type",
+      "values": [
+        "COUPE",
+        "PLATZKART",
+        "LUX",
+        "SEAT"
+      ],
+      "schema": "public"
+    },
+    "public.refund_status": {
+      "name": "refund_status",
+      "values": [
+        "PENDING",
+        "COMPLETED",
+        "REJECTED"
+      ],
+      "schema": "public"
+    },
+    "public.route_status": {
+      "name": "route_status",
+      "values": [
+        "ACTIVE",
+        "INACTIVE"
+      ],
+      "schema": "public"
+    },
+    "public.schedule_rule": {
+      "name": "schedule_rule",
+      "values": [
+        "MONDAY",
+        "TUESDAY",
+        "WEDNESDAY",
+        "THURSDAY",
+        "FRIDAY",
+        "SATURDAY",
+        "SUNDAY",
+        "DAILY",
+        "WEEKDAYS",
+        "WEEKENDS"
+      ],
+      "schema": "public"
+    },
+    "public.ticket_status": {
+      "name": "ticket_status",
+      "values": [
+        "HELD",
+        "PAID",
+        "RETURNED",
+        "EXPIRED"
+      ],
+      "schema": "public"
+    },
+    "public.tier_type": {
+      "name": "tier_type",
+      "values": [
+        "TOP",
+        "DOWN",
+        "SEAT"
+      ],
+      "schema": "public"
+    },
+    "public.train_type": {
+      "name": "train_type",
+      "values": [
+        "INTERCITY",
+        "REGIONAL",
+        "PASSENGER",
+        "FAST",
+        "FIRM"
+      ],
+      "schema": "public"
+    },
+    "public.trip_status": {
+      "name": "trip_status",
+      "values": [
+        "SCHEDULED",
+        "DEPARTED",
+        "CANCELLED",
+        "COMPLETED"
+      ],
+      "schema": "public"
+    },
+    "public.user_role": {
+      "name": "user_role",
+      "values": [
+        "PASSENGER",
+        "ADMIN",
+        "CONDUCTOR"
+      ],
+      "schema": "public"
+    }
+  },
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "tables": {
+      "ticket_segment": {
+        "columns": {
+          "hold_expires_at": {
+            "isDefaultAnExpression": true
+          }
+        }
+      }
+    }
+  }
+}
