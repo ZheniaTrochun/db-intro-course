@@ -1,0 +1,164 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model characters {
+  character_id          Int               @id @default(autoincrement())
+  character_name        String            @db.VarChar(50)
+  character_description String?
+  mediacharacters       mediacharacters[]
+}
+
+model charactervoicecast {
+  title_id        Int
+  character_id    Int
+  person_id       Int
+  language        String          @default("Japanese") @db.VarChar(30)
+  person          person          @relation(fields: [person_id], references: [person_id], onDelete: Cascade, onUpdate: NoAction)
+  mediacharacters mediacharacters @relation(fields: [title_id, character_id], references: [title_id, character_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_media_characters")
+
+  @@id([title_id, character_id, person_id])
+}
+
+model genre {
+  genre_id   Int          @id @default(autoincrement())
+  genre_name String       @unique @db.VarChar(50)
+  mediagenre mediagenre[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model mediacharacters {
+  title_id           Int
+  character_id       Int
+  character_role     String               @default("Main") @db.VarChar(20)
+  charactervoicecast charactervoicecast[]
+  characters         characters           @relation(fields: [character_id], references: [character_id], onDelete: Cascade, onUpdate: NoAction)
+  mediaitem          mediaitem            @relation(fields: [title_id], references: [title_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([title_id, character_id])
+}
+
+model mediagenre {
+  title_id  Int
+  genre_id  Int
+  genre     genre     @relation(fields: [genre_id], references: [genre_id], onDelete: Cascade, onUpdate: NoAction)
+  mediaitem mediaitem @relation(fields: [title_id], references: [title_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([title_id, genre_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model mediaitem {
+  title_id        Int               @id @default(autoincrement())
+  title_name      String            @db.VarChar(200)
+  type_id         Int
+  release_date    DateTime?         @db.Date
+  status_id       Int
+  score           Decimal?          @db.Decimal(4, 2)
+  synopsis        String?
+  episodes        Int?
+  mediacharacters mediacharacters[]
+  mediagenre      mediagenre[]
+  mediastatus     mediastatus       @relation(fields: [status_id], references: [status_id], onUpdate: NoAction)
+  mediatype       mediatype         @relation(fields: [type_id], references: [type_id], onUpdate: NoAction)
+  mediastaff      mediastaff[]
+  mediastudio     mediastudio[]
+  usermediastats  usermediastats[]
+  reviews         Review[]
+}
+
+model mediastaff {
+  title_id  Int
+  person_id Int
+  role_id   Int
+  person    person    @relation(fields: [person_id], references: [person_id], onDelete: Cascade, onUpdate: NoAction)
+  staffrole staffrole @relation(fields: [role_id], references: [role_id], onUpdate: NoAction)
+  mediaitem mediaitem @relation(fields: [title_id], references: [title_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([title_id, person_id, role_id])
+}
+
+model mediastatus {
+  status_id   Int         @id @default(autoincrement())
+  status_name String      @unique @db.VarChar(30)
+  mediaitem   mediaitem[]
+}
+
+model mediastudio {
+  title_id  Int
+  studio_id Int
+  studio    studio    @relation(fields: [studio_id], references: [studio_id], onDelete: Cascade, onUpdate: NoAction)
+  mediaitem mediaitem @relation(fields: [title_id], references: [title_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([title_id, studio_id])
+}
+
+model mediatype {
+  type_id   Int         @id @default(autoincrement())
+  type_name String      @unique @db.VarChar(30)
+  mediaitem mediaitem[]
+}
+
+model person {
+  person_id          Int                  @id @default(autoincrement())
+  full_name          String               @db.VarChar(50)
+  birth_date         DateTime?            @db.Date
+  biography          String?
+  charactervoicecast charactervoicecast[]
+  mediastaff         mediastaff[]
+}
+
+model staffrole {
+  role_id    Int          @id @default(autoincrement())
+  role_name  String       @unique @db.VarChar(100)
+  mediastaff mediastaff[]
+}
+
+model studio {
+  studio_id          Int           @id @default(autoincrement())
+  studio_name        String        @unique @db.VarChar(50)
+  establishment_date DateTime?     @db.Date
+  mediastudio        mediastudio[]
+}
+
+model userdata {
+  user_id          Int              @id @default(autoincrement())
+  user_name        String           @unique @db.VarChar(50)
+  usermediastats   usermediastats[]
+  reviews          Review[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model usermediastats {
+  user_id     Int
+  title_id    Int
+  user_score  Int?
+  status_id   Int
+  watchstatus watchstatus @relation(fields: [status_id], references: [status_id], onUpdate: NoAction)
+  mediaitem   mediaitem   @relation(fields: [title_id], references: [title_id], onDelete: Cascade, onUpdate: NoAction)
+  userdata    userdata    @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([user_id, title_id])
+}
+
+model watchstatus {
+  status_id      Int              @id @default(autoincrement())
+  status_name    String           @unique @db.VarChar(30)
+  usermediastats usermediastats[]
+}
+
+model Review {
+  review_id  Int       @id @default(autoincrement())
+  title      String    @db.VarChar(150)
+  body       String
+  created_at DateTime  @default(now())
+  user_id    Int
+  title_id   Int
+  user       userdata  @relation(fields: [user_id], references: [user_id], onDelete: Cascade)
+  media      mediaitem @relation(fields: [title_id], references: [title_id], onDelete: Cascade)
+}
