@@ -9,3 +9,17 @@
 --          - кількістю курсів студента (спадання), потім за іменем студента, потім за ідентифікатор студента
 
 -- Рішення:
+WITH student_courses AS (
+    SELECT student_id, COUNT(*) AS course_number
+    FROM enrolment
+    GROUP BY student_id
+)
+SELECT s.student_id,
+       p.first_name || ' ' || p.last_name AS full_name,
+       sc.course_number,
+       ROUND((SELECT AVG(course_number) FROM student_courses), 2) AS avg_number
+FROM student_courses sc
+JOIN student s ON s.student_id = sc.student_id
+JOIN person p ON p.person_id = s.person_id
+WHERE sc.course_number > (SELECT AVG(course_number) FROM student_courses)
+ORDER BY sc.course_number DESC, full_name, s.student_id;
