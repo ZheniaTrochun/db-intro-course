@@ -1,0 +1,109 @@
+generator client {
+  provider        = "prisma-client"
+  output          = "../generated/prisma"
+  previewFeatures = ["partialIndexes"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model address {
+  addressid      Int      @id @default(autoincrement())
+  customerid     Int
+  addressdetails String
+  customer       customer @relation(fields: [customerid], references: [customerid], onDelete: Cascade, onUpdate: NoAction)
+  orders         orders[]
+}
+
+model category {
+  categoryid   Int        @id @default(autoincrement())
+  restaurantid Int
+  name         String     @db.VarChar(100)
+  restaurant   restaurant @relation(fields: [restaurantid], references: [restaurantid], onUpdate: NoAction)
+  dish         dish[]
+
+  @@unique([restaurantid, name])
+}
+
+model courier {
+  courierid   Int     @id @default(autoincrement())
+  firstname   String  @db.VarChar(100)
+  lastname    String  @db.VarChar(100)
+  phone       String  @db.VarChar(20)
+  vehicletype String  @db.VarChar(50)
+  orders      orders?
+}
+
+model customer {
+  customerid Int       @id @default(autoincrement())
+  firstname  String    @db.VarChar(100)
+  lastname   String    @db.VarChar(100)
+  phone      String    @db.VarChar(20)
+  email      String    @unique @db.VarChar(255)
+  address    address[]
+  orders     orders[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model dish {
+  dishid      Int         @id @default(autoincrement())
+  categoryid  Int
+  name        String      @db.VarChar(150)
+  description String?
+  price       Decimal     @db.Decimal(10, 2)
+  isavailable Boolean     @default(true)
+  imageurl    String?
+  category    category    @relation(fields: [categoryid], references: [categoryid], onUpdate: NoAction)
+  orderitem   orderitem[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model orderitem {
+  orderitemid Int     @id @default(autoincrement())
+  orderid     Int
+  dishid      Int
+  quantity    Int
+  unitprice   Decimal @db.Decimal(10, 2)
+  dish        dish    @relation(fields: [dishid], references: [dishid], onUpdate: NoAction)
+  orders      orders  @relation(fields: [orderid], references: [orderid], onDelete: Cascade, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model orders {
+  orderid       Int         @id @default(autoincrement())
+  customerid    Int
+  restaurantid  Int
+  addressid     Int
+  courierid     Int?        @unique(map: "uniqueorderpercourier", where: raw("((courierid IS NOT NULL) AND ((status)::text = ANY ((ARRAY['Created'::character varying, 'Preparing'::character varying, 'Ready'::character varying, 'Delivering'::character varying])::text[])))"))
+  orderdatetime DateTime    @default(now()) @db.Timestamp(6)
+  status        String      @default("Created") @db.VarChar(20)
+  totalamount   Decimal     @db.Decimal(12, 2)
+  orderitem     orderitem[]
+  address       address     @relation(fields: [addressid], references: [addressid], onUpdate: NoAction)
+  courier       courier?    @relation(fields: [courierid], references: [courierid], onUpdate: NoAction)
+  customer      customer    @relation(fields: [customerid], references: [customerid], onUpdate: NoAction)
+  restaurant    restaurant  @relation(fields: [restaurantid], references: [restaurantid], onUpdate: NoAction)
+  payment       payment?
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model payment {
+  paymentid     Int       @id @default(autoincrement())
+  orderid       Int       @unique
+  amount        Decimal   @db.Decimal(12, 2)
+  paymentmethod String    @db.VarChar(10)
+  paymentstatus String    @default("Pending") @db.VarChar(10)
+  paymentdate   DateTime? @db.Timestamp(6)
+  orders        orders    @relation(fields: [orderid], references: [orderid], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model restaurant {
+  restaurantid Int        @id @default(autoincrement())
+  name         String     @db.VarChar(150)
+  cuisinetype  String     @db.VarChar(100)
+  address      String
+  phone        String     @db.VarChar(20)
+  category     category[]
+  orders       orders[]
+}
