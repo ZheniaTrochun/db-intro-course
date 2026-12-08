@@ -7,3 +7,11 @@
 --          - повним іменем викладача
 
 -- Рішення:
+SELECT pe.first_name || ' ' || pe.last_name AS professor_name,
+       pr.job_title
+FROM professor pr
+JOIN person pe ON pe.person_id = pr.person_id
+LEFT JOIN student_group sg ON sg.curator_id = pr.professor_id
+WHERE pr.professor_status = 'active'
+  AND sg.group_id IS NULL
+ORDER BY pe.first_name || ' ' || pe.last_name;
