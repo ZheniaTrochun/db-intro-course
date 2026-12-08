@@ -35,4 +35,4 @@ JOIN student AS s ON s.student_id = sa.student_id
 JOIN person AS p ON p.person_id = s.person_id
 JOIN student_group AS sg ON sg.group_id = sa.group_id
 WHERE ROUND(sa.avg_student_grade, 2) > ROUND(ga.avg_group_grade, 2)
-ORDER BY sg.group_name, sa.avg_student_grade DESC, full_name, s.student_id;
+ORDER BY sg.group_name, avg_student_grade DESC, full_name, s.student_id;
