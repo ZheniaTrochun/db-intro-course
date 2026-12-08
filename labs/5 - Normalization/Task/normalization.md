@@ -12,7 +12,7 @@
 
 **Оригінальний вміст**
 
-<pre><code class="language-sql">
+``` sql
 
 DROP TABLE IF EXISTS
 "article_category", "article_source", "categories", "languages", "users", "sources",
@@ -113,14 +113,14 @@ VALUES
 (1, 'ddd://source.com'),
 (2, 'ddd://third_source.com');
 
-</code></pre>
+```
 
 </td>
 <td width="50%" valign="top">
 
 **Перероблений вміст**
 
-<pre><code class="language-sql">
+``` sql
 
 DROP TABLE IF EXISTS
 "article_category", "article_source", "categories", "languages", "users", "sources",
@@ -226,7 +226,7 @@ VALUES
 (1, 2),
 (2, 3);
 
-</code></pre>
+```
 
 </td>
 </tr>
