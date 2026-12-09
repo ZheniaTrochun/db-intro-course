@@ -480,6 +480,13 @@
                   "kind": "scalar"
                 }
               },
+              "isActive": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "productDescription": {
                 "nullable": true,
                 "type": {
@@ -568,6 +575,9 @@
               "fields": {
                 "categoryId": {
                   "column": "category_id"
+                },
+                "isActive": {
+                  "column": "is_active"
                 },
                 "productDescription": {
                   "column": "product_description"
@@ -1190,6 +1200,15 @@
                   "dataType": "pg/int4",
                   "nullable": false
                 },
+                "is_active": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
                 "product_description": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -1441,7 +1460,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "ada3611e1ad9af2d53f98043506a4c5427943bad2f6de340e1c71503481297f0"
+    "storageHash": "32304b8e51261cf944f8fe87df09b3761bb5c1f227f46b9ba22711a1af3d3e27"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

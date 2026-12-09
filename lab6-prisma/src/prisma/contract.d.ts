@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'ada3611e1ad9af2d53f98043506a4c5427943bad2f6de340e1c71503481297f0'>;
+  StorageHashBase<'32304b8e51261cf944f8fe87df09b3761bb5c1f227f46b9ba22711a1af3d3e27'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
@@ -385,6 +385,7 @@ export namespace Models {
   };
   export type public_Product = {
     categoryId: FieldOutputTypes['public']['Product']['categoryId'];
+    isActive: FieldOutputTypes['public']['Product']['isActive'];
     productDescription: FieldOutputTypes['public']['Product']['productDescription'];
     productId: FieldOutputTypes['public']['Product']['productId'];
     productName: FieldOutputTypes['public']['Product']['productName'];
@@ -742,6 +743,16 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly is_active: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
                   readonly many: false;
                 };
                 readonly product_description: {
@@ -1284,6 +1295,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly isActive: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
               readonly productDescription: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -1350,6 +1365,7 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly categoryId: { readonly column: 'category_id' };
+                readonly isActive: { readonly column: 'is_active' };
                 readonly productDescription: { readonly column: 'product_description' };
                 readonly productId: { readonly column: 'product_id' };
                 readonly productName: { readonly column: 'product_name' };

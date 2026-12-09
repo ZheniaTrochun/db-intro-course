@@ -41,6 +41,7 @@ namespace public {
     productName        String(storage: varchar, length: 150) @map("product_name")
     productDescription String?                               @map("product_description")
     productPrice       Decimal(precision: 10, scale: 2)      @map("product_price")
+    isActive           Boolean                               @default(true) @map("is_active")
     productItems       ProductItem[]
     reviews            Review[]
     category           Category                              @relation(fields: [categoryId], references: [categoryId], map: "product_category_id_fkey")
