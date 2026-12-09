@@ -1,0 +1,1 @@
+ALTER TABLE "realtor" DROP COLUMN "middle_name";
