@@ -1,0 +1,76 @@
+erDiagram
+    oblast {
+        int oblast_id PK
+        varchar name UK
+    }
+
+    city {
+        int city_id PK
+        int oblast_id FK
+        varchar name
+        numeric latitude
+        numeric longitude
+        int population
+    }
+
+    user_account {
+        int user_id PK
+        varchar full_name
+        varchar email UK
+        varchar telegram_chat_id
+        timestamp created_at
+    }
+
+    data_source {
+        int source_id PK
+        varchar name
+        varchar source_kind
+        int reliability
+    }
+
+    target_type {
+        int target_type_id PK
+        varchar name UK
+        varchar category
+        int max_speed_kmh
+        numeric weight_kg
+    }
+
+    air_target {
+        int target_id PK
+        int source_id FK
+        int target_type_id FK
+        varchar status
+        numeric latitude
+        numeric longitude
+        int speed_kmh
+        timestamp last_seen_at
+    }
+
+    subscription {
+        int subscription_id PK
+        int user_id FK
+        int city_id FK
+        int radius_km
+        int min_threat_level
+        boolean is_active
+        timestamp created_at
+    }
+
+    alert {
+        int alert_id PK
+        int subscription_id FK
+        int target_id FK
+        numeric distance_km
+        int threat_level
+        timestamp created_at
+        varchar delivery_status
+    }
+
+    oblast ||--o{ city : "містить"
+    city ||--o{ subscription : "відстежується в"
+    user_account ||--o{ subscription : "оформлює"
+    data_source ||--o{ air_target : "повідомляє про"
+    target_type ||--o{ air_target : "класифікує"
+    subscription ||--o{ alert : "породжує"
+    air_target ||--o{ alert : "викликає"

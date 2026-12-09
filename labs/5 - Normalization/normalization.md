@@ -81,7 +81,63 @@
 3. Перехід до 3НФ: Транзитивних залежностей між неключовими атрибутами немає: `oblast` винесено з `city`, `data_source` винесено з `air_target`, `user_account` і `city` винесено з `subscription`. Змін немає.
 
 
+## 5. Додаткові зміни
 
+Оскільки схема вже відповідає вимогам 3НФ, я вирішив її доповнити, трішки декомпозувати air_target та використати команду ALTER TABLE.
+
+Я створив окрему таблицю TARGET_TYPE де будуть назви(Кинжал, FP-5, FP-7, FP-9, Іскандер, Сапсан, Фламінго, Шахед, Ланцет, Бандероль), типи(дрон, крилата, балістична ракета), їх основні характеристики(макс швидкість, вага) та сам target_type вже буде братися з цієї таблиці
+
+```sql
+CREATE TABLE target_type (
+    target_type_id SERIAL PRIMARY KEY,
+    name           VARCHAR(100) NOT NULL UNIQUE,
+    category       VARCHAR(30)  NOT NULL
+                   CONSTRAINT ck_target_category
+                   CHECK (category IN ('drone', 'cruise_missile', 'ballistic_missile')),
+    max_speed_kmh  INTEGER      CHECK (max_speed_kmh >= 0),
+    weight_kg      NUMERIC(8,1) CHECK (weight_kg >= 0)
+);
+
+INSERT INTO target_type (name, category, max_speed_kmh, weight_kg) VALUES
+    ('Шахед',           'drone',              185,    200),
+    ('Ланцет',          'drone',              110,     12),
+    ('Бандероль',       'drone',              650,   150),
+    ('Фламінго (FP-5)', 'cruise_missile',     900,   6000),
+    ('Кинжал',          'ballistic_missile', 12000,  4300),
+    ('Іскандер',        'ballistic_missile',  7000,  3800),
+    ('Сапсан',          'ballistic_missile', 6000,   3500),
+    ('FP-7',            'ballistic_missile', 5400,   NULL),
+    ('FP-9',            'ballistic_missile', 8000,   NULL);
+
+-- додаємо зовнішній ключ
+ALTER TABLE air_target
+    ADD COLUMN target_type_id INTEGER;
+
+-- міграція існуючих даних
+UPDATE air_target a
+SET target_type_id = (
+    SELECT t.target_type_id
+    FROM target_type t
+    WHERE t.name = CASE a.target_type
+                       WHEN 'drone'             THEN 'Шахед'
+                       WHEN 'cruise_missile'    THEN 'Фламінго (FP-5)'
+                       WHEN 'ballistic_missile' THEN 'Іскандер'
+                   END
+);
+
+-- обов'язковість і зовнішній ключ
+ALTER TABLE air_target
+    ALTER COLUMN target_type_id SET NOT NULL;
+
+ALTER TABLE air_target
+    ADD CONSTRAINT fk_air_target_type
+    FOREIGN KEY (target_type_id) REFERENCES target_type(target_type_id);
+
+-- видаляємо старий текстовий стовпець
+ALTER TABLE air_target
+    DROP COLUMN target_type;`
+
+```
 
 
 
