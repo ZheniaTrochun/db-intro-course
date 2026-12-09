@@ -58,7 +58,6 @@ model realtor {
   realtor_id      Int               @id @default(autoincrement())
   last_name       String            @db.VarChar(40)
   first_name      String            @db.VarChar(40)
-  phone_number    String            @unique @db.VarChar(20)
   commission_rate Decimal           @db.Decimal(5, 2)
   lease_agreement lease_agreement[]
 }

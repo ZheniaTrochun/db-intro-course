@@ -6,7 +6,8 @@
 
 -було:
 
-```model property {
+```
+model property {
   property_id      Int               @id @default(autoincrement())
   owner_id         Int
   city             String            @db.VarChar(50)
@@ -126,3 +127,40 @@ ALTER TABLE "property" ADD COLUMN     "area_sq_m" DOUBLE PRECISION NOT NULL;
 
 ALTER TABLE "property" ADD CONSTRAINT "chk_property_area_positive" CHECK ("area_sq_m" > 0);
 ```
+
+## ()
+
+### shema.prisma:
+
+було:
+
+```
+model realtor {
+  realtor_id      Int               @id @default(autoincrement())
+  last_name       String            @db.VarChar(40)
+  first_name      String            @db.VarChar(40)
+  middle_name     String?           @db.VarChar(40)
+  phone_number    String            @unique @db.VarChar(20)
+  commission_rate Decimal           @db.Decimal(5, 2)
+  lease_agreement lease_agreement[]
+}
+```
+
+стало:
+
+```
+realtor_id      Int               @id @default(autoincrement())
+  last_name       String            @db.VarChar(40)
+  first_name      String            @db.VarChar(40)
+  phone_number    String            @unique @db.VarChar(20)
+  commission_rate Decimal           @db.Decimal(5, 2)
+  lease_agreement lease_agreement[]
+```
+
+### migration.sql:
+
+```
+ALTER TABLE "realtor" DROP COLUMN "middle_name";
+```
+
+## risma.studio:
