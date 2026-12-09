@@ -8,3 +8,10 @@
 --          - назвою курсу, потім за назвою пре-реквізиту
 
 -- Рішення:
+select
+    c.course_name,
+    pre.course_name as prerequisite_name
+from course c
+left join course_prerequisite cp on cp.course_id = c.course_id
+left join course pre on pre.course_id = cp.prerequisite_course_id
+order by c.course_name, prerequisite_name;
