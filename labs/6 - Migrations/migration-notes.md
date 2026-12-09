@@ -164,3 +164,5 @@ ALTER TABLE "realtor" DROP COLUMN "middle_name";
 ```
 
 ## risma.studio:
+
+![alt text](image.png)
