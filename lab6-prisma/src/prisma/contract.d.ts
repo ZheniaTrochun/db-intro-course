@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'32304b8e51261cf944f8fe87df09b3761bb5c1f227f46b9ba22711a1af3d3e27'>;
+  StorageHashBase<'e9c04a1a8d27e2909871d0f5e86004f92da466a226b2a01cb4650257e19993d8'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
@@ -386,9 +386,7 @@ export namespace Models {
   export type public_Product = {
     categoryId: FieldOutputTypes['public']['Product']['categoryId'];
     isActive: FieldOutputTypes['public']['Product']['isActive'];
-    productDescription: FieldOutputTypes['public']['Product']['productDescription'];
     productId: FieldOutputTypes['public']['Product']['productId'];
-    productName: FieldOutputTypes['public']['Product']['productName'];
     productPrice: FieldOutputTypes['public']['Product']['productPrice'];
     category: public_Category;
     productItems: public_ProductItem[];
@@ -755,12 +753,6 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
-                readonly product_description: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
                 readonly product_id: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -769,13 +761,6 @@ type ContractBase = Omit<
                     readonly kind: 'function';
                     readonly expression: 'autoincrement()';
                   };
-                  readonly many: false;
-                };
-                readonly product_name: {
-                  readonly dataType: 'pg/varchar';
-                  readonly codecId: 'sql/varchar@1';
-                  readonly nullable: false;
-                  readonly typeParams: { readonly length: 150 };
                   readonly many: false;
                 };
                 readonly product_price: {
@@ -1299,21 +1284,9 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
-              readonly productDescription: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
               readonly productId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly productName: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'sql/varchar@1';
-                  readonly typeParams: { readonly length: 150 };
-                };
               };
               readonly productPrice: {
                 readonly nullable: false;
@@ -1366,9 +1339,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly categoryId: { readonly column: 'category_id' };
                 readonly isActive: { readonly column: 'is_active' };
-                readonly productDescription: { readonly column: 'product_description' };
                 readonly productId: { readonly column: 'product_id' };
-                readonly productName: { readonly column: 'product_name' };
                 readonly productPrice: { readonly column: 'product_price' };
               };
             };

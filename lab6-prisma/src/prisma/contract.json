@@ -487,28 +487,11 @@
                   "kind": "scalar"
                 }
               },
-              "productDescription": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
               "productId": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/int4@1",
                   "kind": "scalar"
-                }
-              },
-              "productName": {
-                "nullable": false,
-                "type": {
-                  "codecId": "sql/varchar@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "length": 150
-                  }
                 }
               },
               "productPrice": {
@@ -579,14 +562,8 @@
                 "isActive": {
                   "column": "is_active"
                 },
-                "productDescription": {
-                  "column": "product_description"
-                },
                 "productId": {
                   "column": "product_id"
-                },
-                "productName": {
-                  "column": "product_name"
                 },
                 "productPrice": {
                   "column": "product_price"
@@ -1209,11 +1186,6 @@
                   },
                   "nullable": false
                 },
-                "product_description": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
                 "product_id": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -1222,14 +1194,6 @@
                     "kind": "function"
                   },
                   "nullable": false
-                },
-                "product_name": {
-                  "codecId": "sql/varchar@1",
-                  "dataType": "pg/varchar",
-                  "nullable": false,
-                  "typeParams": {
-                    "length": 150
-                  }
                 },
                 "product_price": {
                   "codecId": "pg/numeric@1",
@@ -1460,7 +1424,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "32304b8e51261cf944f8fe87df09b3761bb5c1f227f46b9ba22711a1af3d3e27"
+    "storageHash": "e9c04a1a8d27e2909871d0f5e86004f92da466a226b2a01cb4650257e19993d8"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",
