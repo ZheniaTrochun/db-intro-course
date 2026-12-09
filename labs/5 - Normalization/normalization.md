@@ -25,5 +25,48 @@
 3. **2NF** Чи є складений первинний ключ. Якщо ключ складається з одного стовпця, часткова залежність неможлива.
 4. **3NF** Чи є залежність неключового атрибута від іншого неключового.
 
+## 3. ФЗ та аналіз нормалізації по таблицях
+
+### `oblast`
+
+- ФЗ: `oblast_id - name`; `name - oblast_id` (через `UNIQUE`).
+- 1НФ: так, 2НФ: так (ключ простий), 3НФ: так (неключових атрибутів, окрім `name`, немає).
+
+### `city`
+
+- ФЗ: `city_id - oblast_id, name, latitude, longitude, population`; `(name, oblast_id) - city_id, latitude, longitude, population`.
+- 1НФ +, 2НФ +, 3НФ +
+
+### `user_account`
+
+- ФЗ: `user_id - full_name, email, telegram_chat_id, created_at`; `email - user_id, full_name, telegram_chat_id, created_at`.
+- `telegram_chat_id` теж ідентифікує користувача, але може бути `NULL`, тому окремою ФЗ не вважається.
+- 1НФ +, 2НФ +, 3НФ +
+
+### `data_source`
+
+- ФЗ: `source_id - name, source_kind, reliability`.
+- Надійність `reliability` є властивістю конкретного джерела, а не його типу, і транзитивної залежності немає.
+- `name` не оголошений UNIQUE, тому `name - source_id` не вважається ФЗ.
+- 1НФ +, 2НФ +, 3НФ +
+
+### `air_target`
+
+- ФЗ: `target_id - source_id, target_type, status, latitude, longitude, speed_kmh, last_seen_at`.
+- `target_type - speed_kmh` незалежні (дрони можуть мати різну швидкість 0, 140, 150);
+- `status` не визначає інших атрибутів.
+- 1НФ +, 2НФ +, 3НФ +
+
+### `subscription`
+
+- ФЗ: `subscription_id - user_id, city_id, radius_km, min_threat_level, is_active, created_at`; `(user_id, city_id) - subscription_id, radius_km, min_threat_level, is_active, created_at`.
+- PK простий, тому часткових залежностей немає.
+- 1НФ +, 2НФ +, 3НФ +
+
+### `alert`
+
+- ФЗ: `alert_id - subscription_id, target_id, distance_km, threat_level, created_at, delivery_status`.
+- PK простий, тому часткових залежностей немає.
+- 1НФ +, 2НФ +, 3НФ +
 
 
