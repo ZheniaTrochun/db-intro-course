@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'c80646ffc76ff099525cd0dca76a0f6d4c7e435a5f82302df89d4b0f6e0c1082'>;
+  StorageHashBase<'ada3611e1ad9af2d53f98043506a4c5427943bad2f6de340e1c71503481297f0'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
@@ -391,7 +391,8 @@ export namespace Models {
     productPrice: FieldOutputTypes['public']['Product']['productPrice'];
     category: public_Category;
     productItems: public_ProductItem[];
-    readonly [RelationKeys]?: 'category' | 'productItems';
+    reviews: public_Review[];
+    readonly [RelationKeys]?: 'category' | 'productItems' | 'reviews';
   };
   export type public_ProductItem = {
     productId: FieldOutputTypes['public']['ProductItem']['productId'];
@@ -402,6 +403,14 @@ export namespace Models {
     orderItems: public_OrderItem[];
     product: public_Product;
     readonly [RelationKeys]?: 'orderItems' | 'product';
+  };
+  export type public_Review = {
+    comment: FieldOutputTypes['public']['Review']['comment'];
+    productId: FieldOutputTypes['public']['Review']['productId'];
+    rating: FieldOutputTypes['public']['Review']['rating'];
+    reviewId: FieldOutputTypes['public']['Review']['reviewId'];
+    product: public_Product;
+    readonly [RelationKeys]?: 'product';
   };
 }
 
@@ -414,6 +423,7 @@ export declare const models: {
     Payment: Models.public_Payment;
     Product: Models.public_Product;
     ProductItem: Models.public_ProductItem;
+    Review: Models.public_Review;
   };
 };
 
@@ -863,6 +873,62 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly review: {
+              columns: {
+                readonly comment: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly product_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly rating: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly review_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['review_id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'idx_review_product_id';
+                  readonly columns: readonly ['product_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'review';
+                    readonly columns: readonly ['product_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'product';
+                    readonly columns: readonly ['product_id'];
+                  };
+                  readonly name: 'review_product_id_fkey';
+                },
+              ];
+            };
           };
           readonly valueSet: {
             readonly OrderStatus: {
@@ -904,6 +970,7 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ProductItem';
     };
+    readonly review: { readonly namespace: 'public' & NamespaceId; readonly model: 'Review' };
   };
   readonly domain: {
     readonly namespaces: {
@@ -1266,6 +1333,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['productId'];
                 };
               };
+              readonly reviews: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Review';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['productId'];
+                  readonly targetFields: readonly ['productId'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'product';
@@ -1346,6 +1424,50 @@ type ContractBase = Omit<
                 readonly productItemStockQuantity: {
                   readonly column: 'product_item_stock_quantity';
                 };
+              };
+            };
+          };
+          readonly Review: {
+            readonly fields: {
+              readonly comment: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly productId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly rating: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly reviewId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly product: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Product';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['productId'];
+                  readonly targetFields: readonly ['productId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'review';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly comment: { readonly column: 'comment' };
+                readonly productId: { readonly column: 'product_id' };
+                readonly rating: { readonly column: 'rating' };
+                readonly reviewId: { readonly column: 'review_id' };
               };
             };
           };

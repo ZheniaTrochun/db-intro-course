@@ -31,6 +31,10 @@
     "product_item": {
       "model": "ProductItem",
       "namespace": "public"
+    },
+    "review": {
+      "model": "Review",
+      "namespace": "public"
     }
   },
   "domain": {
@@ -543,6 +547,21 @@
                   "model": "ProductItem",
                   "namespace": "public"
                 }
+              },
+              "reviews": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "productId"
+                  ],
+                  "targetFields": [
+                    "productId"
+                  ]
+                },
+                "to": {
+                  "model": "Review",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -664,6 +683,74 @@
               },
               "namespaceId": "public",
               "table": "product_item"
+            }
+          },
+          "Review": {
+            "fields": {
+              "comment": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "productId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "rating": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "reviewId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "product": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "productId"
+                  ],
+                  "targetFields": [
+                    "productId"
+                  ]
+                },
+                "to": {
+                  "model": "Product",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "comment": {
+                  "column": "comment"
+                },
+                "productId": {
+                  "column": "product_id"
+                },
+                "rating": {
+                  "column": "rating"
+                },
+                "reviewId": {
+                  "column": "review_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "review"
             }
           }
         }
@@ -1261,6 +1348,71 @@
                   "name": "uq_product_item_variant"
                 }
               ]
+            },
+            "review": {
+              "columns": {
+                "comment": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "product_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "rating": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "review_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "idx_review_product_id"
+                  },
+                  "name": "review_product_id_fkey",
+                  "source": {
+                    "columns": [
+                      "product_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "review"
+                  },
+                  "target": {
+                    "columns": [
+                      "product_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "product"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "product_id"
+                  ],
+                  "name": "idx_review_product_id",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "review_id"
+                ]
+              },
+              "uniques": []
             }
           },
           "valueSet": {
@@ -1289,7 +1441,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "c80646ffc76ff099525cd0dca76a0f6d4c7e435a5f82302df89d4b0f6e0c1082"
+    "storageHash": "ada3611e1ad9af2d53f98043506a4c5427943bad2f6de340e1c71503481297f0"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",
