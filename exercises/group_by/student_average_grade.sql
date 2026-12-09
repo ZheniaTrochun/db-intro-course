@@ -10,25 +10,17 @@
 --          - за назвою групи, потім за іменем студента, потім за ідентифікатором студента
 
 -- Рішення:
-SELECT
+
+select
     s.student_id,
-    p.first_name || ' ' || p.last_name AS full_name,
-    ROUND(AVG(e.grade), 2) AS avg_student_grade,
-    sg.group_name,
-    ROUND(AVG(AVG(e.grade)) OVER (PARTITION BY sg.group_id), 2) AS avg_group_grade
-FROM student AS s
-JOIN person AS p
-    ON p.person_id = s.person_id
-JOIN student_group_assignment AS sga
-    ON sga.student_id = s.student_id
-JOIN student_group AS sg
-    ON sg.group_id = sga.group_id
-LEFT JOIN enrolment AS e
-    ON e.student_id = s.student_id
-GROUP BY
-    s.student_id,
-    p.first_name,
-    p.last_name,
-    sg.group_id,
-    sg.group_name
-ORDER BY sg.group_name, full_name, s.student_id;
+    p.first_name || ' ' || p.last_name as full_name,
+    round(avg(e.grade), 2) as avg_student_grade,
+    g.group_name,
+    round(avg(avg(e.grade)) over (partition by g.group_id), 2) as avg_group_grade
+from student s
+join person p on p.person_id = s.person_id
+join student_group_assignment sga on sga.student_id = s.student_id
+join student_group g on g.group_id = sga.group_id
+left join enrolment e on e.student_id = s.student_id
+group by s.student_id, p.first_name, p.last_name, g.group_id, g.group_name
+order by g.group_name, full_name, s.student_id;

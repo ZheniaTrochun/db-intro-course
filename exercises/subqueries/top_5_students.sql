@@ -10,31 +10,29 @@
 --          - назвою курсу, потім за рангом (зростання), потім за іменем студента, потім за ідентифікатором студента
 
 -- Рішення:
-WITH ranked_students AS (
-    SELECT
+
+with ranked_students as (
+    select
         c.course_name,
         s.student_id,
-        p.first_name || ' ' || p.last_name AS student_full_name,
+        p.first_name || ' ' || p.last_name as student_full_name,
         e.grade,
-        RANK() OVER (
-            PARTITION BY c.course_id
-            ORDER BY e.grade DESC, p.first_name || ' ' || p.last_name, s.student_id
-        ) AS rank
-    FROM enrolment AS e
-    JOIN course AS c
-        ON c.course_id = e.course_id
-    JOIN student AS s
-        ON s.student_id = e.student_id
-    JOIN person AS p
-        ON p.person_id = s.person_id
-    WHERE e.grade IS NOT NULL
+        rank() over (
+            partition by c.course_id
+            order by e.grade desc, p.first_name || ' ' || p.last_name, s.student_id
+        ) as rank
+    from enrolment e
+    join course c on c.course_id = e.course_id
+    join student s on s.student_id = e.student_id
+    join person p on p.person_id = s.person_id
+    where e.grade is not null
 )
-SELECT
+select
     course_name,
     student_id,
     student_full_name,
     grade,
     rank
-FROM ranked_students
-WHERE rank <= 5
-ORDER BY course_name, rank, student_full_name, student_id;
+from ranked_students
+where rank <= 5
+order by course_name, rank, student_full_name, student_id;
