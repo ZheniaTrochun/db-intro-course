@@ -166,3 +166,4 @@ ALTER TABLE "realtor" DROP COLUMN "middle_name";
 ## risma.studio:
 
 ![alt text](image.png)
+![alt text](<Знімок екрана 2026-12-10 082603.png>) ![alt text](<Знімок екрана 2026-12-10 082609.png>) ![alt text](<Знімок екрана 2026-12-10 082617.png>)
