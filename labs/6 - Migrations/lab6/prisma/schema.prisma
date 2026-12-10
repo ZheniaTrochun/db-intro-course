@@ -76,6 +76,7 @@ model player {
   created_at       DateTime           @default(now()) @db.Timestamp(6)
   level            Int                @default(1)
   rating           Int                @default(1000)
+  is_active        Boolean            @default(true)
   match_player     match_player[]
   server           server             @relation(fields: [server_id], references: [server_id], map: "fk_player_server")
   player_inventory player_inventory[]
