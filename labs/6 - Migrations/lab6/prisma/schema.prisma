@@ -89,7 +89,6 @@ model player_inventory {
   item_id       Int
   quantity      Int      @default(1)
   item_level    Int?
-  acquired_date DateTime @default(dbgenerated("CURRENT_DATE")) @db.Date
   item          item     @relation(fields: [item_id], references: [item_id], map: "fk_inventory_item")
   player        player   @relation(fields: [player_id], references: [player_id], onDelete: Cascade, map: "fk_inventory_player")
 
