@@ -494,6 +494,16 @@
                   "kind": "scalar"
                 }
               },
+              "productName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 150
+                  }
+                }
+              },
               "productPrice": {
                 "nullable": false,
                 "type": {
@@ -564,6 +574,9 @@
                 },
                 "productId": {
                   "column": "product_id"
+                },
+                "productName": {
+                  "column": "product_name"
                 },
                 "productPrice": {
                   "column": "product_price"
@@ -1195,6 +1208,14 @@
                   },
                   "nullable": false
                 },
+                "product_name": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": false,
+                  "typeParams": {
+                    "length": 150
+                  }
+                },
                 "product_price": {
                   "codecId": "pg/numeric@1",
                   "dataType": "pg/numeric",
@@ -1424,7 +1445,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "e9c04a1a8d27e2909871d0f5e86004f92da466a226b2a01cb4650257e19993d8"
+    "storageHash": "8cddee67fc5b41026334796b46b25f90deae67d6e2a7be18f14d1380511f6914"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",
