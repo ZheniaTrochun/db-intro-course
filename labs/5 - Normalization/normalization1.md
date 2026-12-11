@@ -206,3 +206,26 @@ CREATE TRIGGER match_court_check
 
 - **ranking_id** -> player_id, rank, points, ranking_date
 - **(player_id, ranking_date)** -> ranking_id, rank, points
+
+
+
+## Частина 2
+
+### PlayerTitles
+**PK**: `title_id` (також унікальні обмеження: `(player_id, edition_id)` та `edition_id`)
+
+- **title_id** -> player_id, edition_id
+- **(player_id, edition_id)** -> title_id
+- **edition_id** -> title_id, player_id
+
+### MatchSets
+**PK**: `set_id` (також унікальна пара `(match_id, set_number)`)
+
+- **set_id** -> match_id, set_number, player1_games, player2_games, player1_tiebreak, player2_tiebreak
+- **(match_id, set_number)** -> set_id, player1_games, player2_games, player1_tiebreak, player2_tiebreak
+
+### PlayerMatchStatistics
+**PK**: `stat_id` (також унікальна пара `(match_id, player_id)`)
+
+- **stat_id** -> match_id, player_id, aces, double_faults, first_serves_in, first_serve_points_won, first_serves_total, second_serve_points_won, second_serve_points_total, break_points_converted, break_points_saved, break_points_opportunities, break_points_faced, total_points_won
+- **(match_id, player_id)** -> stat_id, aces, double_faults, first_serves_in, first_serve_points_won, first_serves_total, second_serve_points_won, second_serve_points_total, break_points_converted, break_points_saved, break_points_opportunities, break_points_faced, total_points_won
