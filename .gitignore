@@ -32,3 +32,8 @@ skills-lock.json
 src/generated/
 
 .env
+.env
+.env.*
+
+.env
+.env.*
