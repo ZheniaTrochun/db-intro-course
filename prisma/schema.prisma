@@ -42,6 +42,7 @@ model product {
   product_supplier product_supplier[]
   stock            stock[]
   supply_order     supply_order[]
+  ///reviews          review[]
 }
 
 model product_supplier {
@@ -137,3 +138,12 @@ enum user_state {
   not_working @map("not working")
   dismissed
 }
+
+///model review {
+///  review_id  Int      @id @default(autoincrement())
+///  rating     Int
+///  comment    String?
+///  created_at DateTime @default(now())
+///  product_id Int
+///  product    product  @relation(fields: [product_id], references: [product_id], onDelete: NoAction)
+///}
