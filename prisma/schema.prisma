@@ -1,0 +1,139 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model category {
+  category_id Int       @id @default(autoincrement())
+  name        String    @db.VarChar(100)
+  product     product[]
+}
+
+model location {
+  location_id    Int             @id @default(autoincrement())
+  name           String          @db.VarChar(100)
+  type           location_type   @default(warehouse)
+  status         location_status @default(closed)
+  city_id        Int
+  street_address String          @db.VarChar(200)
+  city           city            @relation(fields: [city_id], references: [city_id], onDelete: NoAction, onUpdate: NoAction)
+  stock          stock[]
+  supply_order   supply_order[]
+  users          users[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model product {
+  product_id       Int                @id @default(autoincrement())
+  category_id      Int
+  name             String             @db.VarChar(100)
+  sku              String             @unique @db.VarChar(100)
+  barcode          String             @unique @db.VarChar(50)
+  min_age          Int                @default(0)
+  price            Decimal            @default(0) @db.Decimal(10, 2)
+  description      String
+  brand_id         Int?
+  brand            brand?             @relation(fields: [brand_id], references: [brand_id], onDelete: NoAction, onUpdate: NoAction)
+  category         category           @relation(fields: [category_id], references: [category_id], onDelete: NoAction, onUpdate: NoAction)
+  product_supplier product_supplier[]
+  stock            stock[]
+  supply_order     supply_order[]
+}
+
+model product_supplier {
+  supplier_id Int
+  product_id  Int
+  product     product  @relation(fields: [product_id], references: [product_id], onDelete: NoAction, onUpdate: NoAction)
+  supplier    supplier @relation(fields: [supplier_id], references: [supplier_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([supplier_id, product_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model stock {
+  product_id  Int
+  location_id Int
+  quantity    Int
+  location    location @relation(fields: [location_id], references: [location_id], onDelete: NoAction, onUpdate: NoAction)
+  product     product  @relation(fields: [product_id], references: [product_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([location_id, product_id])
+}
+
+model supplier {
+  supplier_id      Int                @id @default(autoincrement())
+  name             String             @db.VarChar(100)
+  phone            String?            @db.VarChar(25)
+  email            String?            @db.VarChar(100)
+  description      String?
+  product_supplier product_supplier[]
+  supply_order     supply_order[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model supply_order {
+  supply_order_id Int      @id @default(autoincrement())
+  supplier_id     Int
+  location_id     Int
+  user_id         Int
+  product_id      Int
+  quantity        Int      @default(0)
+  date            DateTime @default(now()) @db.Timestamp(6)
+  location        location @relation(fields: [location_id], references: [location_id], onDelete: NoAction, onUpdate: NoAction)
+  product         product  @relation(fields: [product_id], references: [product_id], onDelete: NoAction, onUpdate: NoAction)
+  supplier        supplier @relation(fields: [supplier_id], references: [supplier_id], onDelete: NoAction, onUpdate: NoAction)
+  users           users    @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model users {
+  user_id      Int            @id @default(autoincrement())
+  location_id  Int?
+  name         String         @db.VarChar(100)
+  pass_hash    String         @db.VarChar(200)
+  email        String?        @db.VarChar(100)
+  phone        String?        @db.VarChar(25)
+  role         user_role
+  state        user_state
+  supply_order supply_order[]
+  location     location?      @relation(fields: [location_id], references: [location_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model brand {
+  brand_id Int       @id @default(autoincrement())
+  name     String    @unique @db.VarChar(100)
+  product  product[]
+}
+
+model city {
+  city_id  Int        @id @default(autoincrement())
+  name     String     @unique @db.VarChar(100)
+  location location[]
+}
+
+enum location_status {
+  closed
+  working
+  destroyed
+}
+
+enum location_type {
+  store
+  warehouse
+}
+
+enum user_role {
+  admin
+  cashier
+  warehouse_worker @map("warehouse worker")
+  store_manager    @map("store manager")
+}
+
+enum user_state {
+  working
+  not_working @map("not working")
+  dismissed
+}
