@@ -62,6 +62,7 @@ model product {
   product_name        String         @db.VarChar(150)
   product_description String?
   product_price       Decimal        @db.Decimal(10, 2)
+  in_stock            Boolean        @default(true)
   category            category       @relation(fields: [category_id], references: [category_id], onDelete: NoAction, onUpdate: NoAction)
   product_item        product_item[]
   review              review[]
