@@ -1,0 +1,85 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model customer {
+  customerid        Int      @id @default(autoincrement())
+  customerfirstname String   @db.VarChar(100)
+  customerphone     String   @unique @db.VarChar(30)
+  customeremail     String   @unique @db.VarChar(150)
+  customerpassword  String   @db.VarChar(250)
+  customerlastname  String   @default("") @db.VarChar(100)
+  isActive          Boolean  @default(true)
+  order             order[]
+  review            review[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model good {
+  goodid          Int         @id @default(autoincrement())
+  goodname        String      @db.VarChar(150)
+  goodprice       BigInt
+  goodstatus      String      @default("In Stock") @db.VarChar(50)
+  gooddescription String?
+  goodquantity    Int
+  orderitem       orderitem[]
+  review          review[]
+}
+
+model order {
+  orderid            Int         @id @default(autoincrement())
+  customerid         Int
+  orderdeliveryplace String      @db.VarChar(255)
+  postcode           String      @default("") @db.VarChar(20)
+  customer           customer    @relation(fields: [customerid], references: [customerid], onDelete: NoAction, onUpdate: NoAction)
+  orderitem          orderitem[]
+  payment            payment[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model orderitem {
+  orderid         Int
+  goodid          Int
+  quantity        Int
+  priceatpurchase BigInt
+  good            good   @relation(fields: [goodid], references: [goodid], onDelete: NoAction, onUpdate: NoAction)
+  order           order  @relation(fields: [orderid], references: [orderid], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([orderid, goodid])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model payment {
+  paymentid     Int      @id @default(autoincrement())
+  orderid       Int
+  paymentprice  BigInt
+  paymentdate   DateTime @default(dbgenerated("CURRENT_DATE")) @db.Date
+  paymentmethod String   @db.VarChar(50)
+  paymentstatus String   @db.VarChar(50)
+  order         order    @relation(fields: [orderid], references: [orderid], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model review {
+  customerid  Int
+  goodid      Int
+  reviewtext  String?
+  reviewgrade Int?
+  customer    customer @relation(fields: [customerid], references: [customerid], onDelete: NoAction, onUpdate: NoAction)
+  good        good     @relation(fields: [goodid], references: [goodid], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([customerid, goodid])
+}
+
+model promocode {
+  id        Int      @id @default(autoincrement())
+  code      String   @unique
+  discount  Float
+  isValid   Boolean  @default(true)
+  createdAt DateTime @default(now())
+}

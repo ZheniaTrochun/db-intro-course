@@ -11,3 +11,36 @@
 --          - назвою групи, потім за середнім балом студента (спадання), потім за іменем студента, потім за ідентифікатором студента
 
 -- Рішення:
+WITH StudentAvg AS (
+    SELECT
+        s.student_id,
+        p.first_name || ' ' || p.last_name AS full_name,
+        sg.group_id,
+        sg.group_name,
+        ROUND(AVG(e.grade), 2) AS avg_student_grade
+    FROM student s
+    JOIN person p ON s.person_id = p.person_id
+    JOIN student_group_assignment sga ON s.student_id = sga.student_id
+    JOIN student_group sg ON sga.group_id = sg.group_id
+    JOIN enrolment e ON s.student_id = e.student_id
+    WHERE e.grade IS NOT NULL
+    GROUP BY s.student_id, p.first_name, p.last_name, sg.group_id, sg.group_name
+),
+GroupAvg AS (
+    SELECT
+        sga.group_id,
+        ROUND(AVG(e.grade), 2) AS avg_group_grade
+    FROM student_group_assignment sga
+    JOIN enrolment e ON sga.student_id = e.student_id
+    GROUP BY sga.group_id
+)
+SELECT
+    sa.student_id,
+    sa.full_name,
+    sa.group_name,
+    sa.avg_student_grade,
+    ga.avg_group_grade
+FROM StudentAvg sa
+JOIN GroupAvg ga ON sa.group_id = ga.group_id
+WHERE sa.avg_student_grade > ga.avg_group_grade
+ORDER BY sa.group_name, sa.avg_student_grade DESC, sa.full_name, sa.student_id;
