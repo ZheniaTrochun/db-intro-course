@@ -38,6 +38,7 @@ CREATE TABLE "User" (
 -- 2. Video — відео користувача
 -- Ключ: id. author_id — єдиний зв'язок з автором;
 -- атрибути автора не дублюються у Video (немає транзитивних залежностей).
+-- category/subcategory — атомарні незалежні атрибути відео (результат нормалізації).
 -- ============================================
 CREATE TABLE "Video" (
     id          UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -46,6 +47,8 @@ CREATE TABLE "Video" (
     url         VARCHAR(500) NOT NULL,
     thumbnail   VARCHAR(500),
     views       INTEGER NOT NULL DEFAULT 0 CHECK (views >= 0),
+    category    VARCHAR(50),
+    subcategory VARCHAR(50),
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
     author_id   UUID NOT NULL REFERENCES "User"(id) ON DELETE CASCADE
 );

@@ -44,19 +44,19 @@
 
 **Завдання:**
 
-Використовуючи схему VideoHub з Lab 2, провести аналіз нормалізації: перевірити схему на відповідність нормальним формам (1NF, 2NF, 3NF), створити денормалізований приклад з навмисними порушеннями, продемонструвати аномалії та виконати нормалізацію — лікування таблиці структурою.
+Використовуючи схему VideoHub з Lab 2, провести аналіз нормалізації: визначити функціональні залежності, оцінити нормальну форму кожної таблиці (1NF, 2NF, 3NF), знайти надлишковість та аномалії й виконати нормалізацію — послідовний перехід 1NF → 2NF → 3NF з матеріалізацією кожного проміжного етапу.
 
 **Чим ця лаба відрізняється від попередніх:**
 
-Лаби 1–4 щось будували: модель (Lab 1), схему (Lab 2), операції (Lab 3), аналітику (Lab 4). Тут — перевірка якості того, що збудоване. Оскільки головна схема нормалізована за дизайном, порушення створюються навмисно — щоб показати, від чого саме захищає нормальна форма.
+Лаби 1–4 щось будували: модель (Lab 1), схему (Lab 2), операції (Lab 3), аналітику (Lab 4). Тут — перевірка якості того, що збудоване. Оскільки головна схема нормалізована за дизайном (доведено запитами нижче), порушення створюються навмисно в одній таблиці — і ця сама таблиця проходить увесь конвейєр нормалізації від ненормалізованого стану до 3NF, а результати переносяться у робочу схему.
 
 **Ключові поняття:**
 
 - **Функціональна залежність (A → B)** — значення A однозначно визначає B
-- **1NF** — атомарні значення: у комірці одне значення, не список
+- **1NF** — атомарні значення: у комірці одне значення, не список і не складений факт
 - **2NF** — неключові атрибути залежать від усього ключа (актуально для складених PK)
 - **3NF** — неключовий атрибут не залежить від іншого неключового (без транзитивних залежностей)
-- **Аномалії** — наслідки дублювання: оновлення, вставки, видалення
+- **Декомпозиція без втрат** — розбиття таблиці на проєкції так, що JOIN відтворює оригінал точно
 
 ---
 
@@ -66,7 +66,7 @@
 psql -U postgres -d videohub -f queries.sql
 ```
 
-Скрипт виконується повністю згори донизу, порядок критичний: перевірки 1NF/2NF/3NF поточної схеми → створення денормалізованої `VideoDenormalized` → запити-діагнози аномалій → додаткова демонстрація порушення 2NF на складеному ключі → лікування (ALTER-запити + junction-таблиці `Tag`/`VideoTag`) → фінальна верифікація, що дані не втрачені. Очікуваний результат кожного кроку вказаний у коментарях файлу й у відповідних розділах звіту.
+Скрипт виконується повністю згори донизу, порядок критичний: перевірки 1NF/2NF/3NF поточної схеми → створення ненормалізованої `VideoDenormalized` → запити-діагнози аномалій → **конвейєр нормалізації однієї таблиці: UNF → 1NF → 2NF → 3NF** з матеріалізацією кожного етапу окремою таблицею → перенесення результатів у робочу схему (`ALTER` для `Video`, довідник `Tag` + junction `VideoTag`) → фінальна верифікація, що дані не втрачені. Очікуваний результат кожного кроку вказаний у коментарях файлу й у відповідних розділах звіту; фактичні виводи psql наведені в тексті.
 
 Окремо додано `normalized_schema.sql` — канонічний DDL фінальної 3NF-схеми після нормалізації. Він **не запускається разом із queries.sql на робочій базі**, бо перестворює таблиці через `DROP TABLE IF EXISTS`; його призначення — відтворити чисту фінальну структуру на окремій тестовій базі або показати кінцевий результат нормалізації одним файлом.
 
@@ -118,13 +118,11 @@ WHERE table_name = 'Video'
 
 Результат: **тільки `author_id`**. У Video немає `author_email` чи `author_name` — атрибути автора живуть у User, де змінюються в одному місці. Транзитивний ланцюжок `video_id → author_id → email` розірваний на межі таблиць: в межах Video його немає — 3NF виконано.
 
-**Висновок аналізу:** всі 5 таблиць схеми відповідають 3NF за дизайном.
-
 ---
 
 ## Функціональні залежності початкової схеми
 
-Позначення `A → B` означає: якщо два рядки мають однакове значення `A`, вони зобов'язані мати однакове значення `B`. Нижче — мінімальні нетривіальні залежності, важливі для нормалізації. Тривіальні залежності виду `A → A` не виписуються.
+Позначення `A → B` означає: якщо два рядки мають однакове значення `A`, вони зобов'язані мати однакове значення `B`. Нижче — **мінімальне покриття** (мінімальний набір) нетривіальних залежностей: залежності, які виводяться з наведених за транзитивністю, окремо не повторюються. Тривіальні залежності виду `A → A` не виписуються.
 
 | Таблиця | Ключ / ключі | Функціональні залежності | Наслідок для NF |
 |---|---|---|---|
@@ -138,13 +136,15 @@ WHERE table_name = 'Video'
 
 Залежність `google_id → id` стосується лише не-NULL значень: у SQL кілька рядків можуть мати `NULL` у колонці з UNIQUE, бо `NULL` не порівнюється як звичайне значення. Це не порушує нормалізацію — йдеться про унікальність автентифікатора, коли він існує.
 
-**Найвища нормальна форма початкової схеми:** 3NF. Це не формальне твердження «на око», а наслідок трьох перевірок: значення атомарні (1NF), у композитних ключах `Like`/`Subscription` неключовий `created_at` залежить від повної пари (2NF), а атрибути автора не транзитивно дублюються у `Video` (3NF). Саме тому для демонстрації порушень далі створюється окрема денормалізована таблиця: робоча схема вже нормалізована.
+**Найвища нормальна форма початкової схеми: 3NF.** Це не формальне твердження «на око», а наслідок трьох перевірок вище: значення атомарні (1NF), у композитних ключах `Like`/`Subscription` неключовий `created_at` залежить від повної пари (2NF), а атрибути автора не транзитивно дублюються у `Video` (3NF). Жодних часткових чи транзитивних залежностей, які заважали б нормалізації до 2NF чи 3NF, у початковій схемі не виявлено — таблиці не потребують змін.
+
+Саме тому для демонстрації порушень і конвейєра нормалізації далі створюється окрема денормалізована таблиця на копії реальних даних: робоча схема вже нормалізована, а вимога лабораторної — показати сам процес переходу між формами.
 
 ---
 
-## «Хвора» таблиця — денормалізований приклад
+## UNF — ненормалізована таблиця
 
-Оскільки головна схема чиста, порушення створюються навмисно — три діагнози в одній таблиці:
+Одна таблиця з трьома діагнозами, на копії реальних даних платформи:
 
 ```sql
 CREATE TABLE "VideoDenormalized" (
@@ -162,34 +162,26 @@ CREATE TABLE "VideoDenormalized" (
 
 **Три діагнози:**
 
-1. **`tags` списком через кому** — порушення 1NF: у комірці список, а не одне значення
+1. **`tags` списком через кому** — повторювана група, порушення 1NF: у комірці список, а не одне значення
 2. **`category_and_subcategory` = 'Tech/Databases'** — порушення 1NF: два факти в одній комірці
-3. **`author_username`, `author_email`** — порушення 3NF: транзитивна залежність `id → author_id → username/email` — атрибути автора залежать не від ключа відео, а через автора
+3. **`author_username`, `author_email`** — транзитивна залежність `id → author_id → username/email`, порушення 3NF
 
-**Функціональні залежності «хворої» таблиці:**
+**Функціональні залежності (мінімальне покриття):**
 
 ```text
-id        → title, url, views, author_id, author_username,
-            author_email, tags, category_and_subcategory
+id        → title, url, views, author_id, tags, category_and_subcategory
 author_id → author_username, author_email
 ```
 
-Перша залежність очікувана: `id` — первинний ключ, тому визначає весь рядок. Друга — проблемна: атрибути автора визначаються не ключем відео напряму, а через `author_id`. Звідси транзитивний ланцюжок `id → author_id → author_username, author_email`, який і є порушенням 3NF.
+Зверніть увагу: `author_username` і `author_email` **не входять** у залежність від `id` — бо вони виводяться транзитивно через `author_id`, а мінімальне покриття не містить виведених залежностей. Саме другий рядок і є коренем транзитивної проблеми: атрибути автора визначаються не ключем відео напряму, а через `author_id`.
 
-Зверніть увагу: у таблиці **немає жодних обмежень** (FK, CHECK) — це частина «хвороби»: денормалізовані копії нічого не захищають.
+У таблиці **немає жодних обмежень** (FK, CHECK) — це частина «хвороби»: денормалізовані копії нічого не захищають, цілісність тримається лише на дисципліні коду.
 
-**Наповнення даними** (ті самі відео та автори, що в головній схемі — денорм-копія існуючих даних):
-
-```sql
-INSERT INTO "VideoDenormalized" (...) VALUES
-    ('b2c3d4e5-0001-...', 'PostgreSQL Tutorial for Beginners', ..., 'denys_dev', 'denys@example.com',
-     'postgresql,database,tutorial,beginners', 'Tech/Databases'),
-    ... -- 5 рядків
-```
+**Найвища нормальна форма таблиці: відсутня (не 1NF)** — через неатомарні атрибути `tags` та `category_and_subcategory`. Порушення 2NF на цьому етапі з'явиться пізніше — воно структурно потребує складеного ключа, який виникне саме під час переходу до 1NF.
 
 ---
 
-## Діагностика — запити-діагнози
+## Діагностика — аномалії до лікування
 
 **Діагноз 1: пошук по списку — LIKE-хак:**
 
@@ -222,54 +214,234 @@ WHERE split_part(category_and_subcategory, '/', 1) = 'Tech';
 
 ---
 
-## Окрема демонстрація порушення 2NF
+## Конвейєр нормалізації: UNF → 1NF → 2NF → 3NF
 
-У `VideoDenormalized` первинний ключ простий (`id`), тому **часткова залежність там неможлива за визначенням**: частини ключа просто немає. Щоб показати справжнє порушення 2NF, потрібен складений ключ. Для цього у скрипті тимчасово створюється таблиця:
+Далі та сама таблиця проходить усі етапи послідовно. Кожен етап **матеріалізований окремими таблицями** з атрибутами та ключами — не описаний абстрактно, а створений у базі і перевірений запитами.
+
+### Зведена карта етапів
+
+| Етап | Таблиці та атрибути | Ключі | Статус / проблема |
+|---|---|---|---|
+| UNF (початковий стан) | `VideoDenormalized(id, title, url, views, author_id, author_username, author_email, tags, category_and_subcategory)` | PK: `id` | **Не 1NF:** `tags` — повторювана група, `category_and_subcategory` — два факти в комірці; плюс транзитивна залежність автора |
+| 1NF | `VideoFlat(video_id, tag_name, title, url, views, author_id, author_username, author_email, category, subcategory)` | PK: `(video_id, tag_name)` | Усі значення атомарні. Але ключ став складеним, і атрибути відео залежать лише від `video_id` — **часткові залежності, порушення 2NF**; плюс транзитивна залежність автора |
+| 2NF | `VideoMain(video_id, title, url, views, author_id, author_username, author_email, category, subcategory)`; `VideoTagLink(video_id, tag_name)` | PK: `VideoMain.video_id`; PK: `(video_id, tag_name)` | Часткові залежності усунені: атрибути відео зберігаються один раз. Але в `VideoMain` лишилася **транзитивна** `video_id → author_id → username/email` — порушення 3NF |
+| 3NF | `VideoFinal(video_id, title, url, views, category, subcategory, author_id)`; `Author(author_id, username, email)`; `VideoTagLink(video_id, tag_name)` | PK: `VideoFinal.video_id`; PK: `Author.author_id`; FK: `author_id → Author`; PK: `(video_id, tag_id)`-пара | У кожній таблиці неключові атрибути залежать лише від ключа свого відношення — **3NF досягнуто** |
+
+### Етап 1: перехід до 1NF
+
+Два підкроки: розділити складений атрибут і розгорнути повторювану групу.
+
+**Крок 1NF-a: складений атрибут розрізається на місці через ALTER.** Золоте правило міграції: спочатку ADD нового, потім перенесення даних, і лише потім DROP старого — порушиш порядок, втратиш дані.
 
 ```sql
-CREATE TABLE "VideoTagDenormalized" (
-    video_id        UUID NOT NULL,
-    tag_name        VARCHAR(50) NOT NULL,
-    video_title     VARCHAR(255) NOT NULL,
-    video_url       VARCHAR(500) NOT NULL,
-    tag_description VARCHAR(255) NOT NULL,
-    PRIMARY KEY (video_id, tag_name)
-);
+ALTER TABLE "VideoDenormalized" ADD COLUMN category    VARCHAR(50);
+ALTER TABLE "VideoDenormalized" ADD COLUMN subcategory VARCHAR(50);
+
+UPDATE "VideoDenormalized"
+SET category    = split_part(category_and_subcategory, '/', 1),
+    subcategory = split_part(category_and_subcategory, '/', 2);
+
+ALTER TABLE "VideoDenormalized" DROP COLUMN category_and_subcategory;
 ```
 
-Її мінімальні функціональні залежності:
+`split_part('Tech/Databases', '/', 1)` = 'Tech' — функція розрізає рядок за роздільником і бере N-ту частину.
+
+**Крок 1NF-b: повторювана група розгортається в рядки.** Класичне правило 1NF: один рядок на одне значення групи. Побічний ефект — атрибути відео повторюються у кожному рядку своєї групи, а ключ стає складеним:
+
+```sql
+CREATE TABLE "VideoFlat" AS
+SELECT
+    id              AS video_id,
+    trim(unnest(string_to_array(tags, ','))) AS tag_name,
+    title, url, views,
+    author_id, author_username, author_email,
+    category, subcategory
+FROM "VideoDenormalized";
+
+ALTER TABLE "VideoFlat" ADD PRIMARY KEY (video_id, tag_name);
+
+DROP TABLE "VideoDenormalized";  -- увесь вміст переупакований у VideoFlat
+```
+
+`unnest(string_to_array(tags, ','))` ріже список на елементи і розгортає їх у рядки: 5 рядків UNF-таблиці стають **19 рядками** — по одному на кожну пару (відео, тег).
+
+**Стан 1NF і його функціональні залежності (мінімальне покриття):**
 
 ```text
-(video_id, tag_name) → video_title, video_url, tag_description
-video_id             → video_title, video_url
-tag_name             → tag_description
+video_id  → title, url, views, author_id, category, subcategory
+author_id → author_username, author_email
 ```
 
-Перший рядок — залежність від повного ключа. Але другий і третій — **часткові залежності**: неключові атрибути залежать лише від частини складеного ключа. Саме тому таблиця перебуває в 1NF, але не в 2NF. Аномалія видна відразу: якщо у відео кілька тегів, `video_title` і `video_url` повторюються в кожному рядку; зміна назви відео змушує оновлювати кілька рядків.
-
-Нормалізація полягає в декомпозиції без втрат на три проєкції:
+Ключ таблиці — складений `(video_id, tag_name)`. Але перша залежність тримається лише на **`video_id` — частині ключа**: це і є **часткова залежність**, пряме порушення 2NF. Воно видно наживо — атрибути відео дублюються в кожному тезі:
 
 ```sql
--- відео: video_id → video_title, video_url
-SELECT DISTINCT video_id, video_title, video_url
-FROM "VideoTagDenormalized";
-
--- тег: tag_name → tag_description
-SELECT DISTINCT tag_name, tag_description
-FROM "VideoTagDenormalized";
-
--- зв'язок M:N: тільки повний складений ключ
-SELECT video_id, tag_name
-FROM "VideoTagDenormalized";
+SELECT video_id, title, COUNT(*) AS duplicated_rows
+FROM "VideoFlat"
+GROUP BY video_id, title
+HAVING COUNT(*) > 1;
 ```
 
-У фінальній схемі ці проєкції концептуально відповідають вже існуючим `Video`, `Tag` та `VideoTag`: атрибути відео лишаються у `Video`, ідентичність тега — у `Tag`, а чиста пара ключів — у `VideoTag`. Атрибут `tag_description` потрібен лише для навчального контрприкладу часткової залежності, тому в робочу схему його не переносимо. Демонстраційна таблиця після перевірки видаляється — це навчальний контрприклад, а не частина робочої схеми.
+```text
+ video_id   |                title                | duplicated_rows
+------------+-------------------------------------+-----------------
+ ...0001    | PostgreSQL Tutorial for Beginners   |               4
+ ...0002    | Elden Ring — Final Boss Fight       |               4
+ ...0003    | How to Make Perfect Pasta Carbonara |               4
+ ...0004    | Exploring Tokyo — Shibuya at Night  |               4
+ ...0005    | Acoustic Guitar Cover — Wonderwall  |               3
+```
+
+Назва одного відео записана 4 рази. Перейменування відео змушує оновлювати кілька рядків — класична аномалія оновлення через часткову залежність.
+
+### Етап 2: перехід до 2NF
+
+Декомпозиція за детермінантом часткової залежності `video_id`: усе, що залежить лише від відео, йде в окрему таблицю; зв'язок лишається чистою парою ключа.
+
+```sql
+CREATE TABLE "VideoMain" AS
+SELECT DISTINCT video_id, title, url, views,
+       author_id, author_username, author_email, category, subcategory
+FROM "VideoFlat";
+
+ALTER TABLE "VideoMain" ADD PRIMARY KEY (video_id);
+
+CREATE TABLE "VideoTagLink" AS
+SELECT video_id, tag_name
+FROM "VideoFlat";
+
+ALTER TABLE "VideoTagLink" ADD PRIMARY KEY (video_id, tag_name);
+
+DROP TABLE "VideoFlat";
+```
+
+`DISTINCT` згортає повтори: 19 рядків стають **5 рядками** — кожен факт про відео зберігається один раз.
+
+**Доведення декомпозиції без втрат.** Це не декларація, а перевірка: JOIN двох проєкцій мусить відтворити `VideoFlat` точно. Порівнюємо множини рядків в обидва боки через `EXCEPT`:
+
+```sql
+SELECT 'flat_minus_reconstructed' AS check_direction, COUNT(*) AS rows_diff
+FROM (
+    SELECT video_id, tag_name, title, url, views, author_id, category, subcategory
+    FROM "VideoFlat"
+    EXCEPT
+    SELECT l.video_id, l.tag_name, m.title, m.url, m.views, m.author_id, m.category, m.subcategory
+    FROM "VideoMain" m
+    JOIN "VideoTagLink" l ON l.video_id = m.video_id
+) x
+UNION ALL
+SELECT 'reconstructed_minus_flat', COUNT(*)
+FROM (
+    SELECT l.video_id, l.tag_name, m.title, m.url, m.views, m.author_id, m.category, m.subcategory
+    FROM "VideoMain" m
+    JOIN "VideoTagLink" l ON l.video_id = m.video_id
+    EXCEPT
+    SELECT video_id, tag_name, title, url, views, author_id, category, subcategory
+    FROM "VideoFlat"
+) y;
+```
+
+```text
+     check_direction      | rows_diff
+--------------------------+-----------
+ flat_minus_reconstructed |         0
+ reconstructed_minus_flat |         0
+```
+
+**0 і 0** — жоден факт не втрачено і не вигадано: декомпозиція без втрат доведена множинним порівнянням, а не припущенням.
+
+**Стан 2NF і його залежності:**
+
+```text
+VideoMain:    video_id  → title, url, views, author_id, category, subcategory
+              author_id → author_username, author_email   ← транзитивна!
+VideoTagLink: неключових атрибутів немає — порушень бути не може
+```
+
+Часткові залежності усунені — 2NF досягнуто. Але в `VideoMain` лишився транзитивний ланцюжок `video_id → author_id → author_username, author_email`: атрибути автора залежать не від ключа відео напряму, а через інший неключовий атрибут. Це останнє порушення — 3NF.
+
+### Етап 3: перехід до 3NF
+
+Декомпозиція за детермінантом `author_id`: атрибути автора виокремлюються у власне відношення, відео лишається лише з посиланням:
+
+```sql
+CREATE TABLE "Author" AS
+SELECT DISTINCT author_id, author_username AS username, author_email AS email
+FROM "VideoMain";
+
+ALTER TABLE "Author" ADD PRIMARY KEY (author_id);
+
+CREATE TABLE "VideoFinal" AS
+SELECT video_id, title, url, views, category, subcategory, author_id
+FROM "VideoMain";
+
+ALTER TABLE "VideoFinal" ADD PRIMARY KEY (video_id);
+ALTER TABLE "VideoFinal"
+    ADD CONSTRAINT fk_video_author FOREIGN KEY (author_id)
+    REFERENCES "Author"(author_id);
+
+DROP TABLE "VideoMain";
+```
+
+На відміну від хворої таблиці, тут з'являється **зовнішній ключ**: відео не може посилатися на неіснуючого автора — цілісність захищена структурою, а не дисципліною коду.
+
+**Фінальний стан 3NF і залежності:**
+
+```text
+Author:       author_id → username, email
+VideoFinal:   video_id  → title, url, views, category, subcategory, author_id
+VideoTagLink: (немає неключових атрибутів)
+```
+
+У кожному відношенні неключові атрибути залежать від ключа, усього ключа і нічого крім ключа. **3NF досягнуто.**
+
+**Верифікація 3NF — факти з першоджерела:**
+
+```sql
+SELECT v.title, a.username, a.email
+FROM "VideoFinal" v
+JOIN "Author" a ON a.author_id = v.author_id
+ORDER BY v.title;
+```
+
+Email живе в одному рядку таблиці `Author`; JOIN повертає завжди актуальне значення. Контроль повноти по тегах:
+
+```text
+ tags_per_video: 4, 4, 4, 4, 3  — загалом 19, як і було у списках UNF-таблиці
+```
+
+**Припущення моделі:** `category` і `subcategory` — незалежні атрибути відео: підкатегорія не визначає категорію (одна й та сама підкатегорія може належати різним категоріям, наприклад «Live» у «Gaming» і в «Music»). Тому їхня спільна присутність у `VideoFinal` не створює транзитивної залежності. Якби бізнес-правило було іншим («кожна підкатегорія належить рівно одній категорії»), знадобилося б ще одне виокремлення — довідник `Subcategory(subcategory, category)`.
 
 ---
 
-## Нормалізація — лікування
+## Перенесення результатів у робочу схему
 
-**Крок 1: зв'язок багато-до-багатьох для тегів.**
+Конвейєр доведено на копії даних. Тепер робоча схема отримує реальні зміни — нормалізація лишає слід у структурі платформи:
+
+**1. `Video` набуває атомарних категорії й підкатегорії (ALTER):**
+
+```sql
+ALTER TABLE "Video" ADD COLUMN IF NOT EXISTS category    VARCHAR(50);
+ALTER TABLE "Video" ADD COLUMN IF NOT EXISTS subcategory VARCHAR(50);
+
+UPDATE "Video" v
+SET category = vf.category, subcategory = vf.subcategory
+FROM "VideoFinal" vf
+WHERE v.id = vf.video_id;
+```
+
+```text
+UPDATE 5
+
+ id         |                title                | category | subcategory
+------------+-------------------------------------+----------+-------------
+ ...0001    | PostgreSQL Tutorial for Beginners   | Tech     | Databases
+ ...0002    | Elden Ring — Final Boss Fight       | Gaming   | RPG
+ ...0003    | How to Make Perfect Pasta Carbonara | Cooking  | Italian
+ ...0004    | Exploring Tokyo — Shibuya at Night  | Travel   | Japan
+ ...0005    | Acoustic Guitar Cover — Wonderwall  | Music    | Cover
+```
+
+**2. Теги моделюються довідником і junction-таблицею:**
 
 ```sql
 CREATE TABLE IF NOT EXISTS "Tag" (
@@ -284,73 +456,35 @@ CREATE TABLE IF NOT EXISTS "VideoTag" (
 );
 ```
 
-`Tag` — довідник: ім'я тега унікальне і живе один раз. `VideoTag` — junction-таблиця зі складеним первинним ключем: пара (video_id, tag_id) і є ідентичність зв'язку — окремий id не потрібен. CASCADE з обох боків — сиріт не буває.
+`Tag` — довідник: ім'я тега унікальне і живе один раз. `VideoTag` — junction зі складеним первинним ключем: пара `(video_id, tag_id)` і є ідентичність зв'язку — окремий id не потрібен. CASCADE з обох боків — сиріт не буває.
 
-**Крок 2: ALTER-хірургія на живій таблиці.**
-
-Золоте правило міграції: **спочатку ADD нового, потім перенесення даних, і лише потім DROP старого** — порушиш порядок, втратиш дані.
+**3. Зв'язки наповнюються напряму з результату конвейєра** — `VideoTagLink` уже містить точні пари, жоден перебір не потрібен:
 
 ```sql
--- 2a. ADD атомарних колонок (спочатку нове)
-ALTER TABLE "VideoDenormalized" ADD COLUMN category    VARCHAR(50);
-ALTER TABLE "VideoDenormalized" ADD COLUMN subcategory VARCHAR(50);
-
--- 2b. Перенесення даних: split_part ріже 'Tech/Databases'
-UPDATE "VideoDenormalized"
-SET category    = split_part(category_and_subcategory, '/', 1),
-    subcategory = split_part(category_and_subcategory, '/', 2);
-
--- 2c. DROP старого (лише після перевірки перенесення)
-ALTER TABLE "VideoDenormalized" DROP COLUMN category_and_subcategory;
-ALTER TABLE "VideoDenormalized" DROP COLUMN author_username;
-ALTER TABLE "VideoDenormalized" DROP COLUMN author_email;
-ALTER TABLE "VideoDenormalized" DROP COLUMN tags;
-
--- 2d. Таблиця здорова
-ALTER TABLE "VideoDenormalized" RENAME TO "VideoFixed";
-```
-
-`split_part('Tech/Databases', '/', 1)` = 'Tech' — функція розрізає рядок за роздільником і бере N-ту частину. Транзитивні атрибути автора видаляються — вони живуть у User. Складена колонка категорії розрізана на дві атомарні.
-
-**Крок 3: наповнення M:N.**
-
-```sql
-INSERT INTO "Tag" (name) VALUES
-    ('postgresql'), ('database'), ('tutorial'), ('beginners'),
-    ('gaming'), ('eldenring'), ('rpg'), ('bossfight'),
-    ('cooking'), ('pasta'), ('italian'), ('recipe'),
-    ('travel'), ('tokyo'), ('japan'), ('nightwalk'),
-    ('music'), ('guitar'), ('cover')
-ON CONFLICT (name) DO NOTHING;
-
 INSERT INTO "VideoTag" (video_id, tag_id)
-SELECT v.id, t.id
-FROM "Video" v
-CROSS JOIN "Tag" t
-WHERE (v.title = 'PostgreSQL Tutorial for Beginners'
-       AND t.name IN ('postgresql', 'database', 'tutorial', 'beginners'))
-   OR (...)
+SELECT l.video_id, t.id
+FROM "VideoTagLink" l
+JOIN "Tag" t ON t.name = l.tag_name
 ON CONFLICT DO NOTHING;
 ```
 
-19 тегів у довідник; зв'язки — через `CROSS JOIN` з умовою: він дає всі пари відео×тег, `WHERE` залишає правильні 19 зв'язків — один запит замість ручного перебору. `ON CONFLICT DO NOTHING` робить скрипт **ідемпотентним**: повторний прогін не падає і не створює дублів.
+```text
+INSERT 0 19
 
----
+ links
+-------
+    19
+```
 
-## Проміжні етапи нормалізації — таблиці, атрибути, ключі
+Рівно 19 зв'язків — стільки ж, скільки було значень у списках UNF-таблиці: інформаційний контент збережено повністю. `ON CONFLICT DO NOTHING` робить скрипт ідемпотентним: повторний прогін не падає і не створює дублів.
 
-Щоб процес був видний не лише як набір ALTER-команд, зведемо переходи у явні реляційні схеми.
+**4. Прибирання демонстраційних таблиць** — конвейєр завершено, результати перенесені:
 
-| Етап | Таблиці та атрибути | Ключі | Статус / проблема |
-|---|---|---|---|
-| Початковий денормалізований стан | `VideoDenormalized(id, title, url, views, author_id, author_username, author_email, tags, category_and_subcategory)` | PK: `id` | Не 1NF: `tags` — список, `category_and_subcategory` — два факти в одній комірці; додатково є транзитивна залежність автора |
-| Перехід до 1NF | `VideoFixed(id, title, url, views, author_id, author_username, author_email, category, subcategory)`; `Tag(id, name)`; `VideoTag(video_id, tag_id)` | PK: `VideoFixed.id`; PK: `Tag.id`; PK: `(video_id, tag_id)` | Значення атомарні: теги винесені в M:N, категорія й підкатегорія розділені. Але в `VideoFixed` ще лишаються `author_username`/`author_email` |
-| Перехід до 2NF | Для складеного ключа використано контрприклад `VideoTagDenormalized(video_id, tag_name, video_title, video_url, tag_description)` | PK: `(video_id, tag_name)` | Порушення 2NF: `video_title, video_url` залежать лише від `video_id`, а `tag_description` — лише від `tag_name` |
-| Результат 2NF | Проєкції `Video(video_id, video_title, video_url)`, `Tag(tag_name, tag_description)`, `VideoTag(video_id, tag_name)` | PK: `video_id`; PK: `tag_name`; PK: `(video_id, tag_name)` | Неключові атрибути залежать від повного ключа свого відношення; часткові залежності усунені |
-| Перехід до 3NF | `VideoFixed(id, title, url, views, author_id, category, subcategory)` + існуюча `User(id, email, username, ...)` | PK: `VideoFixed.id`; FK: `author_id → User.id` | `author_username` і `author_email` видалені з відео: вони належать `User`, тому транзитивного ланцюжка `id → author_id → email` більше немає |
-| Фінальна схема | `User`, `Video`, `Comment`, `Like`, `Subscription`, `Tag`, `VideoTag` | Усі PK/FK показані у `normalized_schema.sql` та ER-діаграмі | 3NF: атомарність є, часткові залежності усунені, транзитивні залежності розірвані |
-
-Важливий нюанс: `VideoFixed` — лише демонстраційна «вилікувана» копія, а не нова робоча таблиця платформи. У реальній схемі `Video` і так не містив атрибутів автора; саме тому після демонстрації `VideoFixed` видаляється, а `Tag`/`VideoTag` лишаються як коректне розширення моделі тегів.
+```sql
+DROP TABLE "VideoFinal";   -- спочатку той, хто має FK
+DROP TABLE "Author";
+DROP TABLE "VideoTagLink";
+```
 
 ---
 
@@ -371,18 +505,19 @@ ORDER BY v.title, t.name;
 **2. Атомарні категорія/підкатегорія:**
 
 ```sql
-SELECT title, category, subcategory FROM "VideoFixed"
+SELECT title, category, subcategory FROM "Video"
 ORDER BY category, subcategory;
 ```
 
-Без розрізання рядків: 'Tech' і 'Databases' — окремі колонки.
+Без розрізання рядків: 'Tech' і 'Databases' — окремі колонки, запит за категорією — просте порівняння з індексом.
 
 **3. Email автора — з першоджерела:**
 
 ```sql
 SELECT v.title, u.username, u.email
-FROM "VideoFixed" v
-JOIN "User" u ON u.id = v.author_id;
+FROM "Video" v
+JOIN "User" u ON u.id = v.author_id
+ORDER BY v.title;
 ```
 
 Email живе в одному місці — у User; JOIN повертає завжди актуальне значення.
@@ -401,7 +536,7 @@ ORDER BY video_count DESC, t.name;
 
 ## Фінальна нормалізована схема
 
-Після лікування робоча схема складається з семи таблиць: п'ять базових (`User`, `Video`, `Comment`, `Like`, `Subscription`) плюс дві таблиці для правильно змодельованих тегів (`Tag`, `VideoTag`). Оновлена ER-діаграма:
+Після нормалізації робоча схема складається з семи таблиць: п'ять базових (`User`, `Video`, `Comment`, `Like`, `Subscription`) плюс дві таблиці для правильно змодельованих тегів (`Tag`, `VideoTag`); таблиця `Video` розширена атомарними `category`/`subcategory`. Оновлена ER-діаграма:
 
 <div style="text-align: center;">
 
@@ -420,7 +555,7 @@ psql -U postgres -d videohub_test -f normalized_schema.sql
 
 ## Скріншоти
 
-Оновлена ER-діаграма фінальної нормалізованої схеми (додано Tag та VideoTag):
+Оновлена ER-діаграма фінальної нормалізованої схеми (Tag, VideoTag, category/subcategory у Video):
 
 <div style="text-align: center;">
 
@@ -484,14 +619,6 @@ psql -U postgres -d videohub_test -f normalized_schema.sql
 
 </div>
 
-Здорова таблиця після RENAME — атомарні колонки, без транзитивних дублів:
-
-<div style="text-align: center;">
-
-<img src="screenshots/video_fixed.png" alt="VideoFixed після нормалізації" style="width: 100%; max-width: 800px;">
-
-</div>
-
 Контроль наповнення M:N — рівно 19 зв'язків:
 
 <div style="text-align: center;">
@@ -508,41 +635,33 @@ psql -U postgres -d videohub_test -f normalized_schema.sql
 
 </div>
 
-Верифікація — email автора з першоджерела:
-
-<div style="text-align: center;">
-
-<img src="screenshots/verify_email_source.png" alt="Email з User через JOIN" style="width: 100%; max-width: 800px;">
-
-</div>
-
 ---
 
 ## Будь які припущення чи обмеження
 
 **1. Порушення створені навмисно.**
 
-Головна схема VideoHub нормалізована за дизайном (перевірено запитами). Щоб продемонструвати, від чого захищають нормальні форми, створено «хвору» таблицю з трьома порушеннями: два порушення 1NF (теги списком, категорія з підкатегорією в комірці) та одне порушення 3NF (атрибути автора транзитивно через автора). Це навчальний приклад, а не частина робочої схеми.
+Головна схема VideoHub нормалізована за дизайном (перевірено запитами, доведено в розділі аналізу). Тому ненормалізований стан відтворено на копії реальних даних — і ця копія проходить увесь конвейєр UNF → 1NF → 2NF → 3NF з матеріалізацією кожного етапу. Проміжні таблиці конвейєра після перенесення результатів у робочу схему видаляються: вони документують процес, а не є частиною фінальної моделі.
 
 **2. «Хвора» таблиця без обмежень.**
 
 VideoDenormalized не має FK та CHECK — це частина демонстрації: денормалізовані копії нічого не захищають, цілісність тримається лише на дисципліні коду. Нормальна форма + обмеження = цілісність структурою.
 
-**3. Порядок ALTER-міграції.**
+**3. Незалежність category та subcategory.**
 
-Золоте правило застосовано буквально: ADD нових колонок → перенесення даних через split_part → перевірка перенесення → DROP старих → RENAME. Порушення порядку (DROP до перенесення) знищило б джерело даних — тому порядок не стилістика, а вимога безпеки.
+У моделі прийнято, що підкатегорія не визначає категорію — це два незалежні атрибути відео. За іншого бізнес-правила («підкатегорія належить рівно одній категорії») коректна 3NF вимагала б окремого довідника `Subcategory(subcategory, category)` з FK у Video.
 
-**4. Ідемпотентність наповнення.**
+**4. Порядок ALTER-міграції.**
+
+Золоте правило застосовано буквально: ADD нових колонок → перенесення даних через split_part → перевірка перенесення → DROP старих. Порушення порядку (DROP до перенесення) знищило б джерело даних — тому порядок не стилістика, а вимога безпеки.
+
+**5. Ідемпотентність наповнення.**
 
 ON CONFLICT DO NOTHING у вставці тегів і зв'язків плюс CREATE TABLE IF NOT EXISTS для Tag/VideoTag роблять повторний прогін демонстрації безпечним: дані не дублюються, а існуючі довідник та junction не перестворюються хибно.
 
-**5. VideoTag посилається на головний Video.**
+**6. VideoTag посилається на головний Video.**
 
-Junction-таблиця побудована на справжніх відео головної схеми (FK → "Video"), а не на копіях — зв'язки живуть на першоджерелі. Після демонстрації таблиця VideoFixed видалена; Tag та VideoTag лишились як легітимне розширення схеми (теги тепер змодельовані правильно).
-
-**6. Додаткова таблиця для 2NF тимчасова.**
-
-`VideoTagDenormalized` створюється лише для чесної демонстрації часткової залежності на складеному ключі `(video_id, tag_name)`. Вона не є частиною кінцевої схеми й видаляється одразу після перевірки декомпозиції.
+Junction-таблиця побудована на справжніх відео головної схеми (FK → "Video"), а не на копіях — зв'язки живуть на першоджерелі. Пари для наповнення взяті напряму з результату конвейєра (VideoTagLink), тому вони збігаються з доведеною нормалізацією один в один.
 
 **7. normalized_schema.sql — перестворення, а не міграція наживо.**
 

@@ -28,6 +28,8 @@ erDiagram
         VARCHAR url
         VARCHAR thumbnail "nullable"
         INTEGER views "default 0, CHECK >= 0"
+        VARCHAR category "nullable"
+        VARCHAR subcategory "nullable"
         TIMESTAMPTZ created_at
         UUID author_id FK
     }

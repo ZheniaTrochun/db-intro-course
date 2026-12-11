@@ -63,14 +63,16 @@ WHERE table_name = 'Video'
   AND column_name LIKE 'author_%';
 -- Очікуємо: лише author_id.
 
+-- Висновок аналізу: робоча схема вже у 3NF за дизайном.
+-- Тому порушення створюємо навмисно — однією таблицею, яка потім
+-- проходить УВЕСЬ конвейєр нормалізації: UNF → 1NF → 2NF → 3NF.
+
 -- ============================================
--- «ХВОРА» ТАБЛИЦЯ — ДЕНОРМАЛІЗОВАНИЙ ПРИКЛАД
--- Головна схема чиста за дизайном, тому порушення створюємо
--- навмисно — і лікуємо. Три діагнози в одній таблиці:
---   1) tags списком через кому          — порушення 1NF
---   2) category_and_subcategory 'A/B'   — порушення 1NF
---   3) author_username + author_email   — порушення 3NF
---      (транзитивно: id → author_id → username/email)
+-- UNF — НЕНОРМАЛІЗОВАНИЙ СТАН
+-- Одна таблиця з трьома діагнозами:
+--   1) tags списком через кому (повторювана група) — не 1NF
+--   2) category_and_subcategory 'A/B' (два факти в комірці) — не 1NF
+--   3) author_username + author_email транзитивно через author_id — не 3NF
 -- Обмежень (FK/CHECK) немає — частина «хвороби».
 -- ============================================
 
@@ -112,8 +114,14 @@ VALUES
 
 SELECT * FROM "VideoDenormalized";
 
+-- Мінімальний набір ФЗ початкової таблиці (мінімальне покриття):
+--   id        → title, url, views, author_id, tags, category_and_subcategory
+--   author_id → author_username, author_email
+-- author_username/email НЕ входять у залежність від id, бо виводяться
+-- транзитивно: id → author_id → author_username, author_email.
+
 -- ============================================
--- ДІАГНОСТИКА — ЗАПИТИ-ДІАГНОЗИ
+-- ДІАГНОСТИКА — ЗАПИТИ-ДІАГНОЗИ (до лікування)
 -- ============================================
 
 -- Діагноз 1: пошук по списку тегів — LIKE-хак.
@@ -136,69 +144,194 @@ FROM "VideoDenormalized"
 WHERE split_part(category_and_subcategory, '/', 1) = 'Tech';
 
 -- ============================================
--- ДОДАТКОВИЙ ПРИКЛАД — ПОРУШЕННЯ 2NF
--- У VideoDenormalized ключ простий (id), тому часткова залежність
--- там неможлива за визначенням. Для чесної демонстрації 2NF потрібен
--- складений ключ. Тут ключ (video_id, tag_name), але атрибути відео
--- залежать лише від video_id, а опис тега — лише від tag_name.
+-- ПЕРЕХІД ДО 1NF — АТОМАРНІСТЬ
+-- Два кроки: (a) розділити складений атрибут на місці через ALTER,
+-- (b) повторювану групу тегів розгорнути в окремі рядки.
 -- ============================================
 
-CREATE TABLE "VideoTagDenormalized" (
-    video_id        UUID NOT NULL,
-    tag_name        VARCHAR(50) NOT NULL,
-    video_title     VARCHAR(255) NOT NULL,
-    video_url       VARCHAR(500) NOT NULL,
-    tag_description VARCHAR(255) NOT NULL,
-    PRIMARY KEY (video_id, tag_name)
-);
+-- Крок 1NF-a: ALTER-хірургія на живій таблиці.
+-- Золоте правило міграції: спочатку ADD нового, потім
+-- перенесення даних, і лише потім DROP старого.
 
-INSERT INTO "VideoTagDenormalized"
-    (video_id, tag_name, video_title, video_url, tag_description)
-VALUES
-    ('b2c3d4e5-0001-0000-0000-000000000001', 'postgresql',
-     'PostgreSQL Tutorial for Beginners', 'https://cdn.videohub.com/videos/vid1.mp4',
-     'Posts about PostgreSQL'),
-    ('b2c3d4e5-0001-0000-0000-000000000001', 'database',
-     'PostgreSQL Tutorial for Beginners', 'https://cdn.videohub.com/videos/vid1.mp4',
-     'Posts about databases'),
-    ('b2c3d4e5-0002-0000-0000-000000000002', 'gaming',
-     'Elden Ring — Final Boss Fight', 'https://cdn.videohub.com/videos/vid2.mp4',
-     'Posts about video games');
+ALTER TABLE "VideoDenormalized" ADD COLUMN category    VARCHAR(50);
+ALTER TABLE "VideoDenormalized" ADD COLUMN subcategory VARCHAR(50);
 
-SELECT * FROM "VideoTagDenormalized";
+UPDATE "VideoDenormalized"
+SET category    = split_part(category_and_subcategory, '/', 1),
+    subcategory = split_part(category_and_subcategory, '/', 2);
 
--- Діагноз 2NF: video_title/video_url повторюються для кожного тега
--- того самого відео. Зміна назви відео змушує оновити кілька рядків —
--- класична аномалія оновлення через часткову залежність від частини ключа.
-SELECT video_id, video_title, COUNT(*) AS duplicated_rows
-FROM "VideoTagDenormalized"
-GROUP BY video_id, video_title
+-- Перевірка перенесення: старе і нове поруч
+SELECT title, category_and_subcategory, category, subcategory
+FROM "VideoDenormalized";
+
+ALTER TABLE "VideoDenormalized" DROP COLUMN category_and_subcategory;
+
+-- Крок 1NF-b: повторювана група tags розгортається в рядки.
+-- Класичне правило 1NF: один рядок на одне значення групи,
+-- тому ключ стає складеним (video_id, tag_name), а атрибути
+-- відео повторюються у кожному рядку своєї групи.
+CREATE TABLE "VideoFlat" AS
+SELECT
+    id              AS video_id,
+    trim(unnest(string_to_array(tags, ','))) AS tag_name,
+    title, url, views,
+    author_id, author_username, author_email,
+    category, subcategory
+FROM "VideoDenormalized";
+
+ALTER TABLE "VideoFlat" ADD PRIMARY KEY (video_id, tag_name);
+
+-- Таблиця UNF-стану більше не потрібна: весь її вміст
+-- переупакований у VideoFlat.
+DROP TABLE "VideoDenormalized";
+
+-- Стан 1NF: 19 рядків — по одному на пару (відео, тег).
+SELECT * FROM "VideoFlat" ORDER BY video_id, tag_name;
+
+-- ФЗ стану 1NF (мінімальне покриття):
+--   (video_id, tag_name) → title, url, views, author_id, category, subcategory
+--   video_id  → title, url, views, author_id, category, subcategory  ← ЧАСТКОВА!
+--   author_id → author_username, author_email                        ← транзитивна
+-- Неключові атрибути залежать від ЧАСТИНИ ключа video_id — це
+-- порушення 2NF, і воно видно наживо:
+
+-- Діагноз 2NF: title/url повторюються в кожному рядку того самого
+-- відео. Перейменування відео = оновлення кількох рядків.
+SELECT video_id, title, COUNT(*) AS duplicated_rows
+FROM "VideoFlat"
+GROUP BY video_id, title
 HAVING COUNT(*) > 1;
 
--- Нормалізація 2NF — проєкції без втрат:
--- 1) відео: video_id → video_title, video_url
-SELECT DISTINCT video_id, video_title, video_url
-FROM "VideoTagDenormalized";
+-- ============================================
+-- ПЕРЕХІД ДО 2NF — УСУНЕННЯ ЧАСТКОВИХ ЗАЛЕЖНОСТЕЙ
+-- Декомпозиція без втрат за детермінантом часткової залежності:
+--   VideoMain    — усе, що залежить лише від video_id
+--   VideoTagLink — чиста пара складеного ключа
+-- ============================================
 
--- 2) тег: tag_name → tag_description
-SELECT DISTINCT tag_name, tag_description
-FROM "VideoTagDenormalized";
+CREATE TABLE "VideoMain" AS
+SELECT DISTINCT video_id, title, url, views,
+       author_id, author_username, author_email, category, subcategory
+FROM "VideoFlat";
 
--- 3) зв'язок M:N: лише повний складений ключ (video_id, tag_name)
+ALTER TABLE "VideoMain" ADD PRIMARY KEY (video_id);
+
+CREATE TABLE "VideoTagLink" AS
 SELECT video_id, tag_name
-FROM "VideoTagDenormalized";
+FROM "VideoFlat";
 
--- Демонстраційна таблиця більше не потрібна — робоча нормалізована
--- форма цього зв'язку вже моделюється через Tag + VideoTag нижче.
-DROP TABLE "VideoTagDenormalized";
+ALTER TABLE "VideoTagLink" ADD PRIMARY KEY (video_id, tag_name);
+
+-- Стан 2NF: 5 рядків відео + 19 зв'язків.
+SELECT * FROM "VideoMain" ORDER BY video_id;
+SELECT * FROM "VideoTagLink" ORDER BY video_id, tag_name;
+
+-- ДОВЕДЕННЯ ДЕКОМПОЗИЦІЇ БЕЗ ВТРАТ:
+-- JOIN двох проєкцій відтворює VideoFlat точно — обидва EXCEPT = 0 рядків.
+SELECT 'flat_minus_reconstructed' AS check_direction, COUNT(*) AS rows_diff
+FROM (
+    SELECT video_id, tag_name, title, url, views, author_id, category, subcategory
+    FROM "VideoFlat"
+    EXCEPT
+    SELECT l.video_id, l.tag_name, m.title, m.url, m.views, m.author_id, m.category, m.subcategory
+    FROM "VideoMain" m
+    JOIN "VideoTagLink" l ON l.video_id = m.video_id
+) x
+UNION ALL
+SELECT 'reconstructed_minus_flat', COUNT(*)
+FROM (
+    SELECT l.video_id, l.tag_name, m.title, m.url, m.views, m.author_id, m.category, m.subcategory
+    FROM "VideoMain" m
+    JOIN "VideoTagLink" l ON l.video_id = m.video_id
+    EXCEPT
+    SELECT video_id, tag_name, title, url, views, author_id, category, subcategory
+    FROM "VideoFlat"
+) y;
+-- Очікуємо: 0 і 0 — жоден факт не втрачено і не вигадано.
+
+-- VideoFlat зіграв свою роль — стан 1NF задокументовано,
+-- робочі таблиці стану 2NF лишаються.
+DROP TABLE "VideoFlat";
+
+-- ФЗ стану 2NF:
+--   VideoMain:    video_id → title, url, views, author_id, category, subcategory
+--                 author_id → author_username, author_email  ← транзитивна!
+--   VideoTagLink: неключових атрибутів немає — порушень бути не може.
+-- Часткові залежності усунені, але в VideoMain лишилася
+-- транзитивна: video_id → author_id → username/email — це не 3NF.
+
+-- Діагноз 3NF: email автора дублюється у кожному його відео.
+SELECT author_username, author_email, COUNT(*) AS videos
+FROM "VideoMain"
+GROUP BY author_username, author_email;
 
 -- ============================================
--- ЛІКУВАННЯ КРОК 1 — M:N ДЛЯ ТЕГІВ
--- Tag — довідник (ім'я унікальне, живе один раз);
--- VideoTag — junction зі складеним PK: пара і є
--- ідентичність зв'язку. CASCADE обидва — сиріт не буває.
+-- ПЕРЕХІД ДО 3NF — УСУНЕННЯ ТРАНЗИТИВНИХ ЗАЛЕЖНОСТЕЙ
+-- Декомпозиція за детермінантом author_id:
+--   Author     — атрибути автора живуть один раз
+--   VideoFinal — відео знає лише author_id (FK)
 -- ============================================
 
+CREATE TABLE "Author" AS
+SELECT DISTINCT author_id, author_username AS username, author_email AS email
+FROM "VideoMain";
+
+ALTER TABLE "Author" ADD PRIMARY KEY (author_id);
+
+CREATE TABLE "VideoFinal" AS
+SELECT video_id, title, url, views, category, subcategory, author_id
+FROM "VideoMain";
+
+ALTER TABLE "VideoFinal" ADD PRIMARY KEY (video_id);
+ALTER TABLE "VideoFinal"
+    ADD CONSTRAINT fk_video_author FOREIGN KEY (author_id)
+    REFERENCES "Author"(author_id);
+
+DROP TABLE "VideoMain";
+
+-- Стан 3NF: три таблиці, у кожній неключові атрибути залежать
+-- лише від ключа свого відношення.
+SELECT * FROM "Author" ORDER BY author_id;
+SELECT * FROM "VideoFinal" ORDER BY video_id;
+
+-- Верифікація 3NF: email автора тепер у одному місці,
+-- JOIN повертає актуальне значення для кожного відео.
+SELECT v.title, a.username, a.email
+FROM "VideoFinal" v
+JOIN "Author" a ON a.author_id = v.author_id
+ORDER BY v.title;
+
+-- Контроль повноти: кількість тегів на відео збереглася (4,4,4,4,3 = 19).
+SELECT video_id, COUNT(*) AS tags_per_video
+FROM "VideoTagLink"
+GROUP BY video_id
+ORDER BY video_id;
+
+-- Припущення моделі: category і subcategory — незалежні атрибути відео
+-- (підкатегорія не визначає категорію), тому разом у VideoFinal вони
+-- не створюють транзитивної залежності.
+
+-- ============================================
+-- ПЕРЕНЕСЕННЯ РЕЗУЛЬТАТІВ У РОБОЧУ СХЕМУ
+-- Конвейєр доведено на копії даних — тепер робоча схема
+-- отримує реальні зміни: Video набуває атомарних category/
+-- subcategory, а теги моделюються довідником Tag + junction VideoTag.
+-- ============================================
+
+-- 1. Video отримує атомарні категорію/підкатегорію (ALTER хворого
+--    місця вже не існує — робоча таблиця змінюється напряму).
+ALTER TABLE "Video" ADD COLUMN IF NOT EXISTS category    VARCHAR(50);
+ALTER TABLE "Video" ADD COLUMN IF NOT EXISTS subcategory VARCHAR(50);
+
+-- 2. Наповнення з результату конвейєра (ті самі video_id).
+UPDATE "Video" v
+SET category = vf.category, subcategory = vf.subcategory
+FROM "VideoFinal" vf
+WHERE v.id = vf.video_id;
+
+SELECT id, title, category, subcategory FROM "Video" ORDER BY id;
+
+-- 3. Довідник тегів і junction — легітимне розширення схеми.
 CREATE TABLE IF NOT EXISTS "Tag" (
     id   UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     name VARCHAR(50) UNIQUE NOT NULL
@@ -210,46 +343,6 @@ CREATE TABLE IF NOT EXISTS "VideoTag" (
     PRIMARY KEY (video_id, tag_id)
 );
 
--- ============================================
--- ЛІКУВАННЯ КРОК 2 — ALTER-ХІРУРГІЯ НА ЖИВІЙ ТАБЛИЦІ
--- Золоте правило міграції: спочатку ADD нового, потім
--- перенесення даних, і лише потім DROP старого.
--- ============================================
-
--- 2a. ADD атомарних колонок
-ALTER TABLE "VideoDenormalized" ADD COLUMN category    VARCHAR(50);
-ALTER TABLE "VideoDenormalized" ADD COLUMN subcategory VARCHAR(50);
-
--- 2b. Перенесення даних: split_part ріже 'Tech/Databases'
--- на дві атомарні частини
-UPDATE "VideoDenormalized"
-SET category    = split_part(category_and_subcategory, '/', 1),
-    subcategory = split_part(category_and_subcategory, '/', 2);
-
--- Перевірка перенесення
-SELECT title, category_and_subcategory, category, subcategory
-FROM "VideoDenormalized";
-
--- 2c. DROP старих: складеної колонки і транзитивних атрибутів
--- автора (вони живуть у "User" — там і мають жити)
-ALTER TABLE "VideoDenormalized" DROP COLUMN category_and_subcategory;
-ALTER TABLE "VideoDenormalized" DROP COLUMN author_username;
-ALTER TABLE "VideoDenormalized" DROP COLUMN author_email;
-ALTER TABLE "VideoDenormalized" DROP COLUMN tags;
-
--- 2d. RENAME — таблиця здорова
-ALTER TABLE "VideoDenormalized" RENAME TO "VideoFixed";
-
-SELECT * FROM "VideoFixed";
-
--- ============================================
--- ЛІКУВАННЯ КРОК 3 — НАПОВНЕННЯ M:N
--- 19 тегів у довідник; зв'язки через CROSS JOIN + WHERE —
--- усі правильні пари одним запитом, без ручного перебору.
--- ON CONFLICT DO NOTHING — скрипт ідемпотентний: повторний
--- прогін не падає і не створює дублів.
--- ============================================
-
 INSERT INTO "Tag" (name) VALUES
     ('postgresql'), ('database'), ('tutorial'), ('beginners'),
     ('gaming'), ('eldenring'), ('rpg'), ('bossfight'),
@@ -258,31 +351,31 @@ INSERT INTO "Tag" (name) VALUES
     ('music'), ('guitar'), ('cover')
 ON CONFLICT (name) DO NOTHING;
 
+-- Зв'язки беруться напряму з результату конвейєра — VideoTagLink
+-- вже містить точні пари (video_id, tag_name), перебір не потрібен.
 INSERT INTO "VideoTag" (video_id, tag_id)
-SELECT v.id, t.id
-FROM "Video" v
-CROSS JOIN "Tag" t
-WHERE (v.title = 'PostgreSQL Tutorial for Beginners'
-       AND t.name IN ('postgresql', 'database', 'tutorial', 'beginners'))
-   OR (v.title = 'Elden Ring — Final Boss Fight'
-       AND t.name IN ('gaming', 'eldenring', 'rpg', 'bossfight'))
-   OR (v.title = 'How to Make Perfect Pasta Carbonara'
-       AND t.name IN ('cooking', 'pasta', 'italian', 'recipe'))
-   OR (v.title = 'Exploring Tokyo — Shibuya at Night'
-       AND t.name IN ('travel', 'tokyo', 'japan', 'nightwalk'))
-   OR (v.title = 'Acoustic Guitar Cover — Wonderwall'
-       AND t.name IN ('music', 'guitar', 'cover'))
+SELECT l.video_id, t.id
+FROM "VideoTagLink" l
+JOIN "Tag" t ON t.name = l.tag_name
 ON CONFLICT DO NOTHING;
 
--- Перевірка: 19 зв'язків
+-- Перевірка: рівно 19 зв'язків — стільки ж, скільки у конвейєрі.
 SELECT COUNT(*) AS links FROM "VideoTag";
 
 -- ============================================
--- ВЕРИФІКАЦІЯ — ТОЙ САМИЙ ІНФО-КОНТЕНТ ЧЕРЕЗ JOIN
--- Дані не втрачені — переупаковані.
+-- ПРИБИРАННЯ ДЕМОНСТРАЦІЙНИХ ТАБЛИЦЬ
+-- Конвейєр завершено, результати перенесені у робочу схему.
 -- ============================================
 
--- 1. Відео з тегами: чесний JOIN замість LIKE-хака
+DROP TABLE "VideoFinal";   -- спочатку той, хто має FK
+DROP TABLE "Author";
+DROP TABLE "VideoTagLink";
+
+-- ============================================
+-- ФІНАЛЬНА ВЕРИФІКАЦІЯ РОБОЧОЇ СХЕМИ
+-- ============================================
+
+-- 1. Відео з тегами: чесний JOIN замість LIKE-хака — 19 рядків
 SELECT v.title, t.name AS tag
 FROM "Video" v
 INNER JOIN "VideoTag" vt ON v.id = vt.video_id
@@ -291,25 +384,22 @@ ORDER BY v.title, t.name;
 
 -- 2. Атомарні категорія/підкатегорія — без розрізання рядків
 SELECT title, category, subcategory
-FROM "VideoFixed"
+FROM "Video"
 ORDER BY category, subcategory;
 
 -- 3. Email автора — з першоджерела (User), в одному місці
 SELECT v.title, u.username, u.email
-FROM "VideoFixed" v
-JOIN "User" u ON u.id = v.author_id;
+FROM "Video" v
+JOIN "User" u ON u.id = v.author_id
+ORDER BY v.title;
 
--- 4. Топ тегів — тепер чесний COUNT по junction
+-- 4. Топ тегів — чесний COUNT по junction
 SELECT t.name, COUNT(vt.video_id) AS video_count
 FROM "Tag" t
 LEFT JOIN "VideoTag" vt ON vt.tag_id = t.id
 GROUP BY t.name
 ORDER BY video_count DESC, t.name;
 
--- ============================================
--- ПРИБИРАННЯ ПРИКЛАДУ
--- Демонстрація завершена — схема знову чиста:
--- 5 таблиць Lab 2 + Tag/VideoTag (легітимне розширення).
--- ============================================
-
-DROP TABLE "VideoFixed";
+-- Фінальна схема: User, Video(+category/subcategory), Comment, Like,
+-- Subscription, Tag, VideoTag — сім таблиць у 3NF.
+-- Канонічний DDL — у normalized_schema.sql.
