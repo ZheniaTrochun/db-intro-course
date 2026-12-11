@@ -198,4 +198,3 @@ ALTER TABLE "product" DROP COLUMN "product_description";
    - `product_id`: `1`
    - `rating`: `5`
    - `comment`: `"Чудова якість та зручний крій"`
-
