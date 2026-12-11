@@ -61,7 +61,6 @@ model product {
   product_id          Int            @id @default(autoincrement())
   category_id         Int
   product_name        String         @db.VarChar(150)
-  product_description String?
   product_price       Decimal        @db.Decimal(10, 2)
   is_available        Boolean        @default(true)
   category            category       @relation(fields: [category_id], references: [category_id], onDelete: NoAction, onUpdate: NoAction)
