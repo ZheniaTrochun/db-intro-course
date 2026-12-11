@@ -42,7 +42,7 @@ model product {
   product_supplier product_supplier[]
   stock            stock[]
   supply_order     supply_order[]
-  ///reviews          review[]
+  reviews          review[]
 }
 
 model product_supplier {
@@ -104,9 +104,10 @@ model users {
 }
 
 model brand {
-  brand_id Int       @id @default(autoincrement())
-  name     String    @unique @db.VarChar(100)
-  product  product[]
+  brand_id    Int       @id @default(autoincrement())
+  name        String    @unique @db.VarChar(100)
+  description String?   @db.VarChar(200)
+  product     product[]
 }
 
 model city {
@@ -139,11 +140,11 @@ enum user_state {
   dismissed
 }
 
-///model review {
-///  review_id  Int      @id @default(autoincrement())
-///  rating     Int
-///  comment    String?
-///  created_at DateTime @default(now())
-///  product_id Int
-///  product    product  @relation(fields: [product_id], references: [product_id], onDelete: NoAction)
-///}
+model review {
+  review_id  Int      @id @default(autoincrement())
+  rating     Int
+  comment    String?
+  created_at DateTime @default(now())
+  product_id Int
+  product    product  @relation(fields: [product_id], references: [product_id], onDelete: NoAction)
+}
