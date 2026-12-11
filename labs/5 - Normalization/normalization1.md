@@ -175,3 +175,34 @@ CREATE TRIGGER match_court_check
     BEFORE INSERT OR UPDATE OF court_id, edition_id ON Matches
     FOR EACH ROW EXECUTE FUNCTION check_match_court();
 ```
+
+## Функціональні залежності в інших таблицях
+
+### Частина 1
+
+### Users
+
+**PK**: user_id (кандидатські ключі: username, email (бо вони унікальні))
+
+- **user_id** -> username, email, password_hash, created_at
+- **username** -> user_id, email, password_hash, created_at
+- **email** -> user_id, username, password_hash, created_at
+
+### Players
+
+**PK**: player_id
+
+- **player_id** -> first_name, last_name, country_code, date_of_birth, birth_place, height_cm, plays_hand, back_hand, photo_url, turning_pro_year, career_status
+
+### Coaches
+
+**PK**: coach_id
+
+- **coach_id** -> player_id, first_name, last_name, country_code
+
+### PlayerRankingHistory
+
+**PK**: ranking_id (також є унікальна пара (player_id, ranking_date))
+
+- **ranking_id** -> player_id, rank, points, ranking_date
+- **(player_id, ranking_date)** -> ranking_id, rank, points
