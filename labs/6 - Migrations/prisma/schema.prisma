@@ -1,0 +1,222 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model coaches {
+  coach_id     String   @id @db.Uuid
+  player_id    String?  @db.Uuid
+  first_name   String   @db.VarChar(100)
+  last_name    String   @db.VarChar(100)
+  country_code String   @db.Char(3)
+  players      players? @relation(fields: [player_id], references: [player_id], onUpdate: NoAction)
+}
+
+model courts {
+  court_id      String      @id @db.Uuid
+  court_name    String      @db.VarChar(100)
+  tournament_id String      @db.Uuid
+  tournaments   tournaments @relation(fields: [tournament_id], references: [tournament_id], onDelete: Cascade, onUpdate: NoAction)
+  matches       matches[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model matches {
+  match_id                            String                  @id @db.Uuid
+  player1_id                          String                  @db.Uuid
+  player2_id                          String                  @db.Uuid
+  winner_id                           String?                 @db.Uuid
+  round                               match_round
+  status                              match_status            @default(Scheduled)
+  match_date                          DateTime?               @db.Timestamptz(6)
+  duration_minutes                    Int?
+  court_id                            String?                 @db.Uuid
+  edition_id                          String                  @db.Uuid
+  courts                              courts?                 @relation(fields: [court_id], references: [court_id], onUpdate: NoAction)
+  tournamenteditions                  tournamenteditions      @relation(fields: [edition_id], references: [edition_id], onDelete: Cascade, onUpdate: NoAction)
+  players_matches_player1_idToplayers players                 @relation("matches_player1_idToplayers", fields: [player1_id], references: [player_id], onDelete: Cascade, onUpdate: NoAction)
+  players_matches_player2_idToplayers players                 @relation("matches_player2_idToplayers", fields: [player2_id], references: [player_id], onDelete: Cascade, onUpdate: NoAction)
+  players_matches_winner_idToplayers  players?                @relation("matches_winner_idToplayers", fields: [winner_id], references: [player_id], onUpdate: NoAction)
+  matchsets                           matchsets[]
+  playermatchstatistics               playermatchstatistics[]
+  match_comments match_comments[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model matchsets {
+  set_id           String  @id @db.Uuid
+  match_id         String  @db.Uuid
+  set_number       Int
+  player1_games    Int
+  player2_games    Int
+  player1_tiebreak Int?
+  player2_tiebreak Int?
+  matches          matches @relation(fields: [match_id], references: [match_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([match_id, set_number], map: "unique_match_set")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model playermatchstatistics {
+  stat_id                    String  @id @db.Uuid
+  match_id                   String  @db.Uuid
+  player_id                  String  @db.Uuid
+  aces                       Int?    @default(0)
+  double_faults              Int?    @default(0)
+  first_serves_in            Int?    @default(0)
+  first_serve_points_won     Int?    @default(0)
+  first_serves_total         Int?    @default(0)
+  second_serve_points_won    Int?    @default(0)
+  second_serve_points_total  Int?    @default(0)
+  break_points_converted     Int?    @default(0)
+  break_points_saved         Int?    @default(0)
+  break_points_opportunities Int?    @default(0)
+  break_points_faced         Int?    @default(0)
+  total_points_won           Int?    @default(0)
+  matches                    matches @relation(fields: [match_id], references: [match_id], onDelete: Cascade, onUpdate: NoAction)
+  players                    players @relation(fields: [player_id], references: [player_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([match_id, player_id], map: "unique_player_match_stat")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model playerrankinghistory {
+  ranking_id   String   @id @db.Uuid
+  player_id    String   @db.Uuid
+  rank         Int
+  points       Int
+  ranking_date DateTime @db.Date
+  players      players  @relation(fields: [player_id], references: [player_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([player_id, ranking_date], map: "unique_player_data_rank")
+}
+
+model players {
+  player_id                           String                  @id @db.Uuid
+  first_name                          String                  @db.VarChar(100)
+  last_name                           String                  @db.VarChar(100)
+  country_code                        String                  @db.Char(3)
+  date_of_birth                       DateTime                @db.Date
+  birth_place                         String                  @db.VarChar(100)
+  height_cm                           Int?
+  plays_hand                          plays_hand_type
+  back_hand                           back_hand_type
+  turning_pro_year                    Int?
+  career_status                       career_status_type
+  coaches                             coaches[]
+  matches_matches_player1_idToplayers matches[]               @relation("matches_player1_idToplayers")
+  matches_matches_player2_idToplayers matches[]               @relation("matches_player2_idToplayers")
+  matches_matches_winner_idToplayers  matches[]               @relation("matches_winner_idToplayers")
+  playermatchstatistics               playermatchstatistics[]
+  playerrankinghistory                playerrankinghistory[]
+  playertitles                        playertitles[]
+}
+
+model playertitles {
+  title_id           String             @id @db.Uuid
+  player_id          String             @db.Uuid
+  edition_id         String             @unique(map: "unique_edition_champion") @db.Uuid
+  tournamenteditions tournamenteditions @relation(fields: [edition_id], references: [edition_id], onDelete: Cascade, onUpdate: NoAction)
+  players            players            @relation(fields: [player_id], references: [player_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([player_id, edition_id], map: "unique_player_edition_title")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model tournamenteditions {
+  edition_id    String        @id @db.Uuid
+  tournament_id String        @db.Uuid
+  start_date    DateTime      @db.Date
+  end_date      DateTime      @db.Date
+  year          Int
+  matches       matches[]
+  playertitles  playertitles?
+  tournaments   tournaments   @relation(fields: [tournament_id], references: [tournament_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([tournament_id, year], map: "unique_tournament_year")
+}
+
+model tournaments {
+  tournament_id      String               @id @db.Uuid
+  tournament_name    String               @unique(map: "tournaments_name_unique") @db.VarChar(150)
+  category           tournament_category
+  surface            court_surface
+  country_code       String               @db.Char(3)
+  city               String               @db.VarChar(100)
+  courts             courts[]
+  tournamenteditions tournamenteditions[]
+}
+
+model users {
+  user_id       String    @id @db.Uuid
+  username      String    @unique @db.VarChar(100)
+  email         String    @unique @db.VarChar(150)
+  password_hash String    @db.VarChar(255)
+  created_at    DateTime? @default(now()) @db.Timestamp(6)
+  bio           String?   @db.VarChar(200)
+  match_comments match_comments[]
+}
+
+model match_comments {
+  comment_id        String           @id @default(uuid()) @db.Uuid
+  match_id          String           @db.Uuid
+  user_id           String           @db.Uuid
+  content           String           @db.VarChar(200)
+  created_at        DateTime         @default(now()) @db.Timestamptz(6)
+
+  matches           matches          @relation(fields: [match_id], references: [match_id], onDelete: Cascade)
+  users             users            @relation(fields: [user_id], references: [user_id], onDelete: Cascade)
+}
+
+enum back_hand_type {
+  One_handed @map("One-handed")
+  Two_handed @map("Two-handed")
+}
+
+enum career_status_type {
+  Active
+  Retired
+}
+
+enum court_surface {
+  Hard
+  Clay
+  Grass
+  Carpet
+}
+
+enum match_round {
+  R128
+  R64
+  R32
+  R16
+  Quarterfinal
+  Semifinal
+  Final
+}
+
+enum match_status {
+  Scheduled
+  Live
+  Finished
+  Retired
+  Walkover
+}
+
+enum plays_hand_type {
+  Right
+  Left
+  Ambidextrous
+}
+
+enum tournament_category {
+  Grand_Slam @map("Grand Slam")
+  WTA_1000   @map("WTA 1000")
+  WTA_500    @map("WTA 500")
+  WTA_250    @map("WTA 250")
+  WTA_Finals @map("WTA Finals")
+}
