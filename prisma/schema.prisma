@@ -27,11 +27,10 @@ model order {
   order_id     Int          @id @default(autoincrement())
   customer_id  Int
   order_date   DateTime?    @default(now()) @db.Timestamp(6)
-  order_price  Decimal      @db.Decimal(10, 2)
   order_status order_status
   customer     customer     @relation(fields: [customer_id], references: [customer_id], onDelete: NoAction, onUpdate: NoAction)
   order_item   order_item[]
-  payment      payment[]
+  payment      payment?
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -43,12 +42,14 @@ model order_item {
   order_item_unit_price Decimal      @db.Decimal(10, 2)
   order                 order        @relation(fields: [order_id], references: [order_id], onDelete: NoAction, onUpdate: NoAction)
   product_item          product_item @relation(fields: [product_item_id], references: [product_item_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([order_id, product_item_id], map: "uq_order_item_order_product_item")
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model payment {
   payment_id     Int            @id @default(autoincrement())
-  order_id       Int
+  order_id       Int            @unique(map: "uq_payment_order")
   payment_date   DateTime?      @default(now()) @db.Timestamp(6)
   payment_amount Decimal        @db.Decimal(10, 2)
   payment_method payment_method
@@ -62,20 +63,17 @@ model product {
   product_name        String         @db.VarChar(150)
   product_description String?
   product_price       Decimal        @db.Decimal(10, 2)
-  is_available        Boolean        @default(true)
   category            category       @relation(fields: [category_id], references: [category_id], onDelete: NoAction, onUpdate: NoAction)
   product_item        product_item[]
   review              review[]
 }
-
 model review {
   review_id  Int     @id @default(autoincrement())
+  product_id Int
   rating     Int
   comment    String?
-  product_id Int
-  product    product @relation(fields: [product_id], references: [product_id], onDelete: NoAction, onUpdate: NoAction)
+  product    product @relation(fields: [product_id], references: [product_id], onDelete: Cascade)
 }
-
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model product_item {
@@ -86,6 +84,8 @@ model product_item {
   product_item_stock_quantity Int
   order_item                  order_item[]
   product                     product      @relation(fields: [product_id], references: [product_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([product_id, product_item_size, product_item_color], map: "uq_product_item_variant")
 }
 
 enum order_status {

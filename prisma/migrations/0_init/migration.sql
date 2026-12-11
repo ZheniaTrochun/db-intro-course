@@ -31,7 +31,6 @@ CREATE TABLE "order" (
     "order_id" SERIAL NOT NULL,
     "customer_id" INTEGER NOT NULL,
     "order_date" TIMESTAMP(6) DEFAULT CURRENT_TIMESTAMP,
-    "order_price" DECIMAL(10,2) NOT NULL,
     "order_status" "order_status" NOT NULL,
 
     CONSTRAINT "order_pkey" PRIMARY KEY ("order_id")
@@ -86,6 +85,15 @@ CREATE UNIQUE INDEX "category_category_name_key" ON "category"("category_name");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "customer_email_key" ON "customer"("email");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "uq_order_item_order_product_item" ON "order_item"("order_id", "product_item_id");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "uq_payment_order" ON "payment"("order_id");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "uq_product_item_variant" ON "product_item"("product_id", "product_item_size", "product_item_color");
 
 -- AddForeignKey
 ALTER TABLE "order" ADD CONSTRAINT "order_customer_id_fkey" FOREIGN KEY ("customer_id") REFERENCES "customer"("customer_id") ON DELETE NO ACTION ON UPDATE NO ACTION;

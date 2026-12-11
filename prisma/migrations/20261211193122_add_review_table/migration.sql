@@ -1,12 +1,12 @@
 -- CreateTable
 CREATE TABLE "review" (
     "review_id" SERIAL NOT NULL,
+    "product_id" INTEGER NOT NULL,
     "rating" INTEGER NOT NULL,
     "comment" TEXT,
-    "product_id" INTEGER NOT NULL,
 
     CONSTRAINT "review_pkey" PRIMARY KEY ("review_id")
 );
 
 -- AddForeignKey
-ALTER TABLE "review" ADD CONSTRAINT "review_product_id_fkey" FOREIGN KEY ("product_id") REFERENCES "product"("product_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
+ALTER TABLE "review" ADD CONSTRAINT "review_product_id_fkey" FOREIGN KEY ("product_id") REFERENCES "product"("product_id") ON DELETE CASCADE ON UPDATE CASCADE;
