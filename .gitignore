@@ -30,3 +30,5 @@ node_modules/
 .windsurf/
 skills-lock.json
 src/generated/
+
+.env
