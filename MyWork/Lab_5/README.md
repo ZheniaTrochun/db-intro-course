@@ -2,11 +2,11 @@
 
 ## 🇺🇦 Українською
 
-Аналіз схеми на нормальні форми та практичне лікування денормалізації. Головна схема VideoHub перевірена запитами й формально описана через функціональні залежності: 1NF (нуль колонок-масивів), 2NF (атрибути композитних ключів залежать від повної пари), 3NF (атрибути автора живуть у User) — чисто за дизайном. Навмисно створені демонстраційні порушення: `VideoDenormalized` для 1NF/3NF і тимчасова `VideoTagDenormalized` для реального порушення 2NF на складеному ключі. Лікування: junction `Tag`/`VideoTag` для M:N, ALTER-хірургія за золотим правилом (ADD → split_part → DROP → RENAME), наповнення через CROSS JOIN з ON CONFLICT, верифікація — той самий інфо-контент через JOIN. Фінальна 3NF-структура додатально зафіксована у `normalized_schema.sql` та на оновленій ER-діаграмі.
+Аналіз схеми на нормальні форми та практичне лікування денормалізації. Головна схема VideoHub перевірена запитами й формально описана через функціональні залежності: 1NF (нуль колонок-масивів), 2NF (атрибути композитних ключів залежать від повної пари), 3NF (атрибути автора живуть у User) — чисто за дизайном. Ненормалізований стан відтворено на копії реальних даних (`VideoDenormalized`: теги списком, складена категорія, транзитивні атрибути автора), і ця сама таблиця проходить неперервний конвейєр UNF → 1NF → 2NF → 3NF з матеріалізацією кожного етапу: `VideoFlat` (повторювана група розгорнута в рядки — складений ключ народжується сам), `VideoMain`/`VideoTagLink` (декомпозиція часткових залежностей з доведенням без втрат через EXCEPT = 0/0), `Author`/`VideoFinal` (усунення транзитивної з FK). Результати перенесені у робочу схему: `Video` набуває атомарних `category`/`subcategory` через ALTER (ADD → backfill), а `Tag`/`VideoTag` наповнюються напряму з доведеного конвейєра — INSERT 0 19. Фінальна 3NF-структура додатально зафіксована у `normalized_schema.sql` та на оновленій ER-діаграмі.
 
 ### Файли
 
-- `queries.sql` — аналіз схеми + «хворі» таблиці + діагностика 1NF/2NF/3NF + лікування + верифікація
+- `queries.sql` — аналіз схеми + ненормалізована таблиця + діагностика + конвейєр UNF→1NF→2NF→3NF + перенесення у робочу схему + верифікація
 - `normalized_schema.sql` — канонічний DDL фінальної 3NF-схеми (7 таблиць)
 - `er_normalized.mmd` — Mermaid-вихідник оновленої ER-діаграми
 - `tasks.md` — завдання лабораторної
@@ -18,11 +18,11 @@
 
 ## 🇬🇧 English
 
-Schema normalization analysis and hands-on denormalization treatment. The main VideoHub schema is verified by queries and described through functional dependencies: 1NF (zero array columns), 2NF (composite-key attributes depend on the full pair), 3NF (author attributes live in User) — clean by design. Deliberate violations are demonstrated separately: `VideoDenormalized` for 1NF/3NF and temporary `VideoTagDenormalized` for a real 2NF violation on a composite key. Treatment: `Tag`/`VideoTag` junction for M:N, ALTER surgery by the golden rule (ADD → split_part → DROP → RENAME), population via CROSS JOIN with ON CONFLICT, verification — the same info content via JOIN. The final 3NF structure is also fixed in `normalized_schema.sql` and an updated ER diagram.
+Schema normalization analysis and hands-on denormalization treatment. The main VideoHub schema is verified by queries and described through functional dependencies: 1NF (zero array columns), 2NF (composite-key attributes depend on the full pair), 3NF (author attributes live in User) — clean by design. The unnormalized state is reproduced on a copy of real data (`VideoDenormalized`: comma-list tags, composite category, transitive author attributes), and that very table passes a continuous UNF → 1NF → 2NF → 3NF pipeline with every stage materialized: `VideoFlat` (repeating group flattened into rows — the composite key emerges naturally), `VideoMain`/`VideoTagLink` (partial-dependency decomposition with a lossless proof via EXCEPT = 0/0), `Author`/`VideoFinal` (transitive removal with a real FK). Results are transferred into the working schema: `Video` gains atomic `category`/`subcategory` via ALTER (ADD → backfill), and `Tag`/`VideoTag` are populated directly from the proven pipeline — INSERT 0 19. The final 3NF structure is also fixed in `normalized_schema.sql` and an updated ER diagram.
 
 ### Files
 
-- `queries.sql` — schema analysis + sick tables + 1NF/2NF/3NF diagnostics + treatment + verification
+- `queries.sql` — schema analysis + unnormalized table + diagnostics + UNF→1NF→2NF→3NF pipeline + transfer into the working schema + verification
 - `normalized_schema.sql` — canonical DDL of the final 3NF schema (7 tables)
 - `er_normalized.mmd` — Mermaid source of the updated ER diagram
 - `tasks.md` — lab assignment
