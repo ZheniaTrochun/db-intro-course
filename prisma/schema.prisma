@@ -64,7 +64,17 @@ model product {
   product_price       Decimal        @db.Decimal(10, 2)
   category            category       @relation(fields: [category_id], references: [category_id], onDelete: NoAction, onUpdate: NoAction)
   product_item        product_item[]
+  review              review[]
 }
+
+model review {
+  review_id  Int     @id @default(autoincrement())
+  rating     Int
+  comment    String?
+  product_id Int
+  product    product @relation(fields: [product_id], references: [product_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model product_item {
