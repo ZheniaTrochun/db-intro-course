@@ -1,0 +1,100 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model air_target {
+  target_id      Int         @id @default(autoincrement())
+  source_id      Int
+  status         String      @default("active") @db.VarChar(20)
+  latitude       Decimal     @db.Decimal(9, 6)
+  longitude      Decimal     @db.Decimal(9, 6)
+  speed_kmh      Int?
+  last_seen_at   DateTime    @default(now()) @db.Timestamp(6)
+  target_type_id Int
+  data_source    data_source @relation(fields: [source_id], references: [source_id], onDelete: NoAction, onUpdate: NoAction)
+  target_type    target_type @relation(fields: [target_type_id], references: [target_type_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_air_target_type")
+  alert          alert[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model alert {
+  alert_id        Int          @id @default(autoincrement())
+  subscription_id Int
+  target_id       Int
+  distance_km     Decimal      @db.Decimal(6, 2)
+  threat_level    Int
+  created_at      DateTime     @default(now()) @db.Timestamp(6)
+  delivery_status String       @default("pending") @db.VarChar(20)
+  subscription    subscription @relation(fields: [subscription_id], references: [subscription_id], onDelete: Cascade, onUpdate: NoAction)
+  air_target      air_target   @relation(fields: [target_id], references: [target_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model city {
+  city_id      Int            @id @default(autoincrement())
+  oblast_id    Int
+  name         String         @db.VarChar(100)
+  latitude     Decimal        @db.Decimal(9, 6)
+  longitude    Decimal        @db.Decimal(9, 6)
+  population   Int?
+  oblast       oblast         @relation(fields: [oblast_id], references: [oblast_id], onDelete: NoAction, onUpdate: NoAction)
+  subscription subscription[]
+
+  @@unique([name, oblast_id], map: "uq_city_name_oblast")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model data_source {
+  source_id   Int          @id @default(autoincrement())
+  name        String       @db.VarChar(150)
+  source_kind String       @db.VarChar(30)
+  reliability Int          @default(3)
+  air_target  air_target[]
+}
+
+model oblast {
+  oblast_id Int    @id @default(autoincrement())
+  name      String @unique @db.VarChar(100)
+  city      city[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model subscription {
+  subscription_id  Int          @id @default(autoincrement())
+  user_id          Int
+  city_id          Int
+  radius_km        Int
+  min_threat_level Int          @default(1)
+  is_active        Boolean      @default(true)
+  created_at       DateTime     @default(now()) @db.Timestamp(6)
+  alert            alert[]
+  city             city         @relation(fields: [city_id], references: [city_id], onDelete: NoAction, onUpdate: NoAction)
+  user_account     user_account @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([user_id, city_id], map: "uq_subscription_user_city")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model target_type {
+  target_type_id Int          @id @default(autoincrement())
+  name           String       @unique @db.VarChar(100)
+  category       String       @db.VarChar(30)
+  max_speed_kmh  Int?
+  weight_kg      Decimal?     @db.Decimal(8, 1)
+  air_target     air_target[]
+}
+
+model user_account {
+  user_id          Int            @id @default(autoincrement())
+  full_name        String         @db.VarChar(150)
+  email            String         @unique @db.VarChar(255)
+  telegram_chat_id String?        @db.VarChar(50)
+  created_at       DateTime       @default(now()) @db.Timestamp(6)
+  subscription     subscription[]
+}
