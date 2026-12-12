@@ -18,7 +18,7 @@ WITH student_avg AS (
         p.first_name || ' ' || p.last_name AS full_name,
         sg.group_id,
         sg.group_name,
-        AVG(e.grade)                       AS avg_student_grade_raw
+        AVG(e.grade) AS avg_student_grade_raw
     FROM student s
         INNER JOIN person p ON p.person_id = s.person_id
         INNER JOIN student_group_assignment sga ON sga.student_id = s.student_id
@@ -46,13 +46,13 @@ SELECT
     sa.student_id,
     sa.full_name,
     sa.group_name,
-    ROUND(sa.avg_student_grade_raw, 2) AS avg_student_grade,
-    ROUND(ga.avg_group_grade_raw, 2)   AS avg_group_grade
+    ROUND(sa.avg_student_grade_raw, 2)::float8 AS avg_student_grade,
+    ROUND(ga.avg_group_grade_raw, 2)::float8   AS avg_group_grade
 FROM student_avg sa
     INNER JOIN group_avg ga ON ga.group_id = sa.group_id
 WHERE ROUND(sa.avg_student_grade_raw, 2) > ROUND(ga.avg_group_grade_raw, 2)
 ORDER BY
     sa.group_name ASC,
-    sa.avg_student_grade_raw DESC,
+    avg_student_grade DESC,
     sa.full_name ASC,
     sa.student_id ASC;
