@@ -1,0 +1,255 @@
+Вивід виконання olap.sql (psql -e -f olap.sql) на PostgreSQL 16.15
+після запуску db-lab2-electronics/schema.sql. Помилок немає.
+Примітка: дати у Q4 залежать від моменту запуску schema.sql (created_at задається як CURRENT_TIMESTAMP - INTERVAL).
+======================================================================
+SET search_path TO electronics_store, public;
+SET
+SELECT COUNT(*)                     AS total_products,
+       SUM(stock_quantity)          AS total_units_in_stock,
+       MIN(price)                   AS min_price,
+       MAX(price)                   AS max_price,
+       ROUND(AVG(price), 2)         AS avg_price
+FROM products;
+ total_products | total_units_in_stock | min_price | max_price | avg_price 
+----------------+----------------------+-----------+-----------+-----------
+              5 |                   26 |  29999.00 |  52999.00 |  38599.00
+(1 row)
+
+SELECT SUM(price * stock_quantity) AS stock_value_uah
+FROM products;
+ stock_value_uah 
+-----------------
+       960974.00
+(1 row)
+
+SELECT status,
+       COUNT(*) AS orders_count
+FROM customer_orders
+GROUP BY status
+ORDER BY orders_count DESC, status;
+  status   | orders_count 
+-----------+--------------
+ delivered |            1
+ new       |            1
+ paid      |            1
+ shipped   |            1
+(4 rows)
+
+SELECT payment_method,
+       COUNT(*)        AS orders_count,
+       MIN(created_at) AS first_order_at,
+       MAX(created_at) AS last_order_at
+FROM customer_orders
+GROUP BY payment_method
+ORDER BY payment_method;
+  payment_method  | orders_count |        first_order_at         |         last_order_at         
+------------------+--------------+-------------------------------+-------------------------------
+ card_online      |            2 | 2026-12-10 18:19:11.595797+00 | 2026-12-12 18:19:11.595797+00
+ cash_on_delivery |            2 | 2026-12-02 18:19:11.595797+00 | 2026-12-11 18:19:11.595797+00
+(2 rows)
+
+SELECT brand,
+       COUNT(*)             AS products_count,
+       ROUND(AVG(price), 2) AS avg_price
+FROM products
+GROUP BY brand
+HAVING COUNT(*) > 1
+ORDER BY products_count DESC, brand;
+ brand | products_count | avg_price 
+-------+----------------+-----------
+ Apple |              2 |  35999.00
+(1 row)
+
+SELECT o.order_id,
+       a.full_name,
+       p.name          AS product_name,
+       oi.quantity,
+       oi.unit_price,
+       oi.quantity * oi.unit_price AS line_total
+FROM customer_orders o
+INNER JOIN accounts    a  ON a.account_id = o.account_id
+INNER JOIN order_items oi ON oi.order_id  = o.order_id
+INNER JOIN products    p  ON p.product_id = oi.product_id
+ORDER BY o.order_id, p.name;
+ order_id |   full_name   |     product_name     | quantity | unit_price | line_total 
+----------+---------------+----------------------+----------+------------+------------
+        1 | Олена Савчук  | Смартфон Galaxy S25  |        1 |   34999.00 |   34999.00
+        1 | Олена Савчук  | Смартфон iPhone 16   |        1 |   41999.00 |   41999.00
+        2 | Максим Коваль | Ноутбук ThinkPad E16 |        1 |   52999.00 |   52999.00
+        3 | Ірина Мельник | Планшет iPad Air     |        1 |   29999.00 |   29999.00
+        3 | Ірина Мельник | Смартфон Pixel 9     |        1 |   32999.00 |   32999.00
+        4 | Олена Савчук  | Смартфон Pixel 9     |        1 |   33999.00 |   33999.00
+(6 rows)
+
+SELECT a.account_id,
+       a.full_name,
+       COUNT(o.order_id) AS orders_count
+FROM accounts a
+LEFT JOIN customer_orders o ON o.account_id = a.account_id
+WHERE a.role = 'buyer'
+GROUP BY a.account_id, a.full_name
+ORDER BY orders_count DESC, a.account_id;
+ account_id |   full_name   | orders_count 
+------------+---------------+--------------
+          1 | Олена Савчук  |            2
+          2 | Максим Коваль |            1
+          3 | Ірина Мельник |            1
+          4 | Андрій Бондар |            0
+(4 rows)
+
+SELECT a.account_id,
+       a.full_name,
+       a.role,
+       c.cart_id,
+       COUNT(ci.product_id) AS cart_positions
+FROM carts c
+LEFT JOIN cart_items ci ON ci.cart_id = c.cart_id
+RIGHT JOIN accounts a   ON a.account_id = c.account_id
+GROUP BY a.account_id, a.full_name, a.role, c.cart_id
+ORDER BY a.account_id;
+ account_id |     full_name      | role  | cart_id | cart_positions 
+------------+--------------------+-------+---------+----------------
+          1 | Олена Савчук       | buyer |       1 |              2
+          2 | Максим Коваль      | buyer |       2 |              1
+          3 | Ірина Мельник      | buyer |       3 |              2
+          4 | Андрій Бондар      | buyer |         |              0
+          5 | Працівник магазину | staff |         |              0
+(5 rows)
+
+SELECT COALESCE(cart.product_id, sold.product_id) AS product_id,
+       cart.units_in_carts,
+       sold.units_sold
+FROM (SELECT product_id, SUM(quantity) AS units_in_carts
+        FROM cart_items
+       GROUP BY product_id) cart
+FULL JOIN
+     (SELECT oi.product_id, SUM(oi.quantity) AS units_sold
+        FROM order_items oi
+        JOIN customer_orders o ON o.order_id = oi.order_id
+       WHERE o.status IN ('paid', 'shipped', 'delivered')
+       GROUP BY oi.product_id) sold
+  ON sold.product_id = cart.product_id
+ORDER BY product_id;
+ product_id | units_in_carts | units_sold 
+------------+----------------+------------
+          1 |              1 |          1
+          2 |              1 |          1
+          3 |              1 |          1
+          4 |              1 |          1
+          5 |              2 |           
+(5 rows)
+
+SELECT cat.name AS category,
+       st.status,
+       COALESCE(SUM(oi.quantity) FILTER (WHERE o.status = st.status), 0) AS units
+FROM categories cat
+CROSS JOIN (SELECT DISTINCT status FROM customer_orders) st
+LEFT JOIN products    p  ON p.category_id = cat.category_id
+LEFT JOIN order_items oi ON oi.product_id = p.product_id
+LEFT JOIN customer_orders o ON o.order_id = oi.order_id
+GROUP BY cat.name, st.status
+ORDER BY cat.name, st.status;
+ category  |  status   | units 
+-----------+-----------+-------
+ Ноутбуки  | delivered |     0
+ Ноутбуки  | new       |     0
+ Ноутбуки  | paid      |     0
+ Ноутбуки  | shipped   |     1
+ Планшети  | delivered |     0
+ Планшети  | new       |     1
+ Планшети  | paid      |     0
+ Планшети  | shipped   |     0
+ Смартфони | delivered |     1
+ Смартфони | new       |     1
+ Смартфони | paid      |     2
+ Смартфони | shipped   |     0
+(12 rows)
+
+SELECT a.full_name,
+       COUNT(DISTINCT o.order_id)        AS orders_count,
+       SUM(oi.quantity * oi.unit_price)  AS total_spent
+FROM accounts a
+JOIN customer_orders o ON o.account_id = a.account_id
+JOIN order_items    oi ON oi.order_id  = o.order_id
+WHERE o.status <> 'cancelled'
+GROUP BY a.full_name
+ORDER BY total_spent DESC;
+   full_name   | orders_count | total_spent 
+---------------+--------------+-------------
+ Олена Савчук  |            2 |   110997.00
+ Ірина Мельник |            1 |    62998.00
+ Максим Коваль |            1 |    52999.00
+(3 rows)
+
+SELECT cat.name                          AS category,
+       SUM(oi.quantity)                  AS units_sold,
+       SUM(oi.quantity * oi.unit_price)  AS revenue
+FROM categories cat
+JOIN products    p  ON p.category_id = cat.category_id
+JOIN order_items oi ON oi.product_id = p.product_id
+GROUP BY cat.name
+ORDER BY revenue DESC;
+ category  | units_sold |  revenue  
+-----------+------------+-----------
+ Смартфони |          4 | 143996.00
+ Ноутбуки  |          1 |  52999.00
+ Планшети  |          1 |  29999.00
+(3 rows)
+
+SELECT name, brand, price
+FROM products
+WHERE price > (SELECT AVG(price) FROM products)
+ORDER BY price DESC;
+         name         | brand  |  price   
+----------------------+--------+----------
+ Ноутбук ThinkPad E16 | Lenovo | 52999.00
+ Смартфон iPhone 16   | Apple  | 41999.00
+(2 rows)
+
+SELECT o.order_id,
+       o.status,
+       (SELECT SUM(oi.quantity * oi.unit_price)
+          FROM order_items oi
+         WHERE oi.order_id = o.order_id)                       AS order_total,
+       ROUND(100.0 *
+             (SELECT SUM(oi.quantity * oi.unit_price)
+                FROM order_items oi
+               WHERE oi.order_id = o.order_id)
+             / (SELECT SUM(quantity * unit_price) FROM order_items), 2) AS share_percent
+FROM customer_orders o
+ORDER BY o.order_id;
+ order_id |  status   | order_total | share_percent 
+----------+-----------+-------------+---------------
+        1 | paid      |    76998.00 |         33.92
+        2 | shipped   |    52999.00 |         23.35
+        3 | new       |    62998.00 |         27.75
+        4 | delivered |    33999.00 |         14.98
+(4 rows)
+
+SELECT a.full_name,
+       SUM(oi.quantity * oi.unit_price) AS total_spent
+FROM accounts a
+JOIN customer_orders o ON o.account_id = a.account_id
+JOIN order_items    oi ON oi.order_id  = o.order_id
+GROUP BY a.full_name
+HAVING SUM(oi.quantity * oi.unit_price) >
+       (SELECT AVG(order_sum)
+          FROM (SELECT SUM(quantity * unit_price) AS order_sum
+                  FROM order_items
+                 GROUP BY order_id) per_order)
+ORDER BY total_spent DESC;
+   full_name   | total_spent 
+---------------+-------------
+ Олена Савчук  |   110997.00
+ Ірина Мельник |    62998.00
+(2 rows)
+
+SELECT a.full_name, a.email
+FROM accounts a
+WHERE a.role = 'buyer'
+  AND NOT EXISTS (SELECT 1 FROM customer_orders o WHERE o.account_id = a.account_id);
+   full_name   |           email           
+---------------+---------------------------
+ Андрій Бондар | andrii.bondar@example.com
+(1 row)
+
