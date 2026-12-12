@@ -1,0 +1,17 @@
+{
+  "name": "lab6",
+  "version": "1.0.0",
+  "description": "Лабораторна робота присвячена роботі з Prisma ORM та міграціями бази даних PostgreSQL для проєкту VideoHub.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "dotenv": "^18.0.10",
+    "prisma": "^7.10.1"
+  }
+}

@@ -1,0 +1,83 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model comments {
+  comment_id String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id    String    @db.Uuid
+  video_id   String    @db.Uuid
+  content    String
+  created_at DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at DateTime? @db.Timestamptz(6)
+  users      users     @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
+  videos     videos    @relation(fields: [video_id], references: [video_id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model subscriptions {
+  subscription_id                          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  subscriber_id                            String   @db.Uuid
+  channel_id                               String   @db.Uuid
+  created_at                               DateTime @default(now()) @db.Timestamptz(6)
+  users_subscriptions_channel_idTousers    users    @relation("subscriptions_channel_idTousers", fields: [channel_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
+  users_subscriptions_subscriber_idTousers users    @relation("subscriptions_subscriber_idTousers", fields: [subscriber_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([subscriber_id, channel_id], map: "uq_subscription")
+}
+
+model users {
+  user_id                                          String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  username                                         String          @unique @db.VarChar(50)
+  email                                            String          @unique @db.VarChar(255)
+  password_hash                                    String?
+  avatar_url                                       String?
+  created_at                                       DateTime        @default(now()) @db.Timestamptz(6)
+  comments                                         comments[]
+  subscriptions_subscriptions_channel_idTousers    subscriptions[] @relation("subscriptions_channel_idTousers")
+  subscriptions_subscriptions_subscriber_idTousers subscriptions[] @relation("subscriptions_subscriber_idTousers")
+  video_likes                                      video_likes[]
+  videos                                           videos[]
+  playlists                                        playlists[]
+}
+
+model video_likes {
+  like_id    String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id    String   @db.Uuid
+  video_id   String   @db.Uuid
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  users      users    @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
+  videos     videos   @relation(fields: [video_id], references: [video_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([user_id, video_id], map: "uq_video_like")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model videos {
+  video_id         String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id          String        @db.Uuid
+  title            String        @db.VarChar(255)
+  description      String?
+  video_url        String        @unique
+  thumbnail_url    String?
+  duration_seconds Int
+  visibility       String        @default("public") @db.VarChar(10)
+  created_at       DateTime      @default(now()) @db.Timestamptz(6)
+  comments         comments[]
+  video_likes      video_likes[]
+  users            users         @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model playlists {
+  playlist_id String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id     String   @db.Uuid
+  name        String   @db.VarChar(100)
+  description String?
+  created_at  DateTime @default(now()) @db.Timestamptz(6)
+  users       users    @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
+}
