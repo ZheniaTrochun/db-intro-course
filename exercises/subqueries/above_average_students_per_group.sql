@@ -35,4 +35,4 @@ select st.student_id, st.full_name, st.group_name,
 from student_grades st
 join group_grades gg on gg.group_id = st.group_id
 where round(st.avg_student_grade, 2) > round(gg.avg_group_grade, 2)
-order by st.group_name, st.avg_student_grade desc, st.full_name, st.student_id;
+order by st.group_name, round(st.avg_student_grade,2) desc, st.full_name, st.student_id;
