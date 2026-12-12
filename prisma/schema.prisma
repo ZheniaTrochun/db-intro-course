@@ -21,6 +21,7 @@ model air_target {
   target_type    target_type @relation(fields: [target_type_id], references: [target_type_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_air_target_type")
   alert          alert[]
   target_sighting target_sighting[]
+  is_confirmed Boolean @default(false)
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -87,7 +88,6 @@ model target_type {
   name           String       @unique @db.VarChar(100)
   category       String       @db.VarChar(30)
   max_speed_kmh  Int?
-  weight_kg      Decimal?     @db.Decimal(8, 1)
   air_target     air_target[]
 }
 
