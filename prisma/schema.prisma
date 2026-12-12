@@ -20,6 +20,7 @@ model air_target {
   data_source    data_source @relation(fields: [source_id], references: [source_id], onDelete: NoAction, onUpdate: NoAction)
   target_type    target_type @relation(fields: [target_type_id], references: [target_type_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_air_target_type")
   alert          alert[]
+  target_sighting target_sighting[]
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -98,3 +99,18 @@ model user_account {
   created_at       DateTime       @default(now()) @db.Timestamp(6)
   subscription     subscription[]
 }
+
+
+model target_sighting {
+  sighting_id Int        @id @default(autoincrement())
+  target_id   Int
+  latitude    Decimal    @db.Decimal(9, 6)
+  longitude   Decimal    @db.Decimal(9, 6)
+  speed_kmh   Int?
+  seen_at     DateTime   @default(now()) @db.Timestamp(6)
+  air_target  air_target @relation(fields: [target_id], references: [target_id], onDelete: Cascade)
+
+  @@index([target_id])
+}
+
+
