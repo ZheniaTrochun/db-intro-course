@@ -1,0 +1,85 @@
+DO
+              title               | price  | stock_qty 
+----------------------------------+--------+-----------
+ Тореадори з Васюківки            | 180.00 |        22
+ Лісова пісня                     | 210.00 |        10
+ Місто                            | 230.00 |        11
+ Колгосп тварин                   | 240.00 |         9
+ Захар Беркут                     | 250.00 |        15
+ Вбивство Роджера Екройда         | 255.00 |         7
+ Вбивство у «Східному експресі»   | 260.00 |        14
+ Записки українського самашедшого | 280.00 |         8
+ 1984                             | 290.00 |        20
+(9 rows)
+
+ order_id |     ordered_at      | status  | shipping_city 
+----------+---------------------+---------+---------------
+        1 | 2025-01-12 11:00:00 | shipped | Київ
+        2 | 2025-03-02 14:20:00 | paid    | Київ
+(2 rows)
+
+          title          | quantity | unit_price | line_total 
+-------------------------+----------+------------+------------
+ 1984                    |        1 |     290.00 |     290.00
+ Sapiens: Людина розумна |        1 |     450.00 |     450.00
+(2 rows)
+
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+UPDATE 1
+UPDATE 1
+INSERT 0 1
+UPDATE 1
+ customer_id |   full_name    |     phone     
+-------------+----------------+---------------
+           1 | Олена Коваль   | +380501110000
+           9 | Тарас Гриценко | +380671110000
+(2 rows)
+
+ book_id |         title         | stock_qty 
+---------+-----------------------+-----------
+      11 | Тореадори з Васюківки |        21
+(1 row)
+
+ order_id | status | amount | method 
+----------+--------+--------+--------
+       13 | paid   | 180.00 | card
+(1 row)
+
+ order_id |  status   | book_id |   book_title   
+----------+-----------+---------+----------------
+        9 | cancelled |       6 | Колгосп тварин
+(1 row)
+
+DELETE 1
+DELETE 1
+ order_9_left 
+--------------
+            0
+(1 row)
+
+ orders_left 
+-------------
+          12
+(1 row)
+
+NOTICE:  CHECK спрацював: new row for relation "books" violates check constraint "books_price_check"
+DO
+NOTICE:  FK спрацював: insert or update on table "orders" violates foreign key constraint "orders_customer_id_fkey"
+DO
+ setval 
+--------
+      9
+(1 row)
+
+ setval 
+--------
+     13
+(1 row)
+
+ setval 
+--------
+      9
+(1 row)
+
