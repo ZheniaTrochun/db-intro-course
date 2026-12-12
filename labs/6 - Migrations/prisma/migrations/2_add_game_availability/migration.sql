@@ -1,0 +1,2 @@
+ALTER TABLE "games"
+ADD COLUMN "is_available" BOOLEAN NOT NULL DEFAULT true;

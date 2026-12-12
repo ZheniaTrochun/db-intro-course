@@ -1,0 +1,133 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model achievements {
+  achievement_id   Int                @id
+  game_id          Int
+  name             String             @db.VarChar(100)
+  description      String?
+  games            games              @relation(fields: [game_id], references: [game_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_achievements_game")
+  user_achievement user_achievement[]
+}
+
+model game_genre {
+  id       Int    @id
+  game_id  Int
+  genre_id Int
+  games    games  @relation(fields: [game_id], references: [game_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_game_genre_game")
+  genres   genres @relation(fields: [genre_id], references: [genre_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_game_genre_genre")
+
+  @@unique([game_id, genre_id], map: "uq_game_genre")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model games {
+  game_id      Int            @id
+  title        String         @db.VarChar(150)
+  description  String?
+  release_date DateTime?      @db.Date
+  price        Decimal        @db.Decimal(10, 2)
+  is_available Boolean @default(true)
+  developer    String?        @db.VarChar(100)
+  publisher    String?        @db.VarChar(100)
+  cover_url    String?
+  achievements achievements[]
+  game_genre   game_genre[]
+  library_game library_game[]
+  purchases    purchases[]
+  reviews      reviews[]
+  wishlist     wishlist[]
+}
+
+model genres {
+  genre_id    Int          @id
+  name        String       @unique @db.VarChar(50)
+  description String?
+  game_genre  game_genre[]
+}
+
+model libraries {
+  library_id   Int            @id
+  user_id      Int            @unique
+  users        users          @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_libraries_user")
+  library_game library_game[]
+}
+
+model library_game {
+  id         Int       @id
+  library_id Int
+  game_id    Int
+  added_at   DateTime? @default(now()) @db.Timestamp(6)
+  games      games     @relation(fields: [game_id], references: [game_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_library_game_game")
+  libraries  libraries @relation(fields: [library_id], references: [library_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_library_game_library")
+
+  @@unique([library_id, game_id], map: "uq_library_game")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model purchases {
+  purchase_id    Int       @id
+  user_id        Int
+  game_id        Int
+  purchase_date  DateTime? @default(now()) @db.Timestamp(6)
+  price          Decimal   @db.Decimal(10, 2)
+  payment_method String    @db.VarChar(50)
+  games          games     @relation(fields: [game_id], references: [game_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_purchases_game")
+  users          users     @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_purchases_user")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model reviews {
+  review_id  Int       @id
+  user_id    Int
+  game_id    Int
+  rating     Int
+  comment    String?
+  created_at DateTime? @default(now()) @db.Timestamp(6)
+  games      games     @relation(fields: [game_id], references: [game_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_reviews_game")
+  users      users     @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_reviews_user")
+}
+
+model user_achievement {
+  id             Int          @id
+  achievement_id Int
+  user_id        Int
+  unlocked_at    DateTime?    @default(now()) @db.Timestamp(6)
+  achievements   achievements @relation(fields: [achievement_id], references: [achievement_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_user_achievement_achievement")
+  users          users        @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_user_achievement_user")
+
+  @@unique([achievement_id, user_id], map: "uq_user_achievement")
+}
+
+model users {
+  user_id          Int                @id
+  nickname         String             @db.VarChar(50)
+  name             String             @db.VarChar(100)
+  email            String             @unique @db.VarChar(150)
+  avatar           String?
+  login            String             @unique @db.VarChar(50)
+  password_hash    String             @db.VarChar(255)
+  created_at       DateTime?          @default(now()) @db.Timestamp(6)
+  libraries        libraries?
+  purchases        purchases[]
+  reviews          reviews[]
+  user_achievement user_achievement[]
+  wishlist         wishlist[]
+}
+
+model wishlist {
+  id      Int     @id @default(autoincrement())
+  user_id Int
+  game_id Int
+
+  users users @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+  games games @relation(fields: [game_id], references: [game_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([user_id, game_id])
+}
