@@ -1,0 +1,62 @@
+%%{init: {"theme": "neutral"}}%%
+erDiagram
+    categories ||--o{ books : "класифікує"
+    authors }o--o{ books : "написав"
+    customers ||--o{ orders : "оформлює"
+    orders ||--|{ order_items : "містить"
+    books ||--o{ order_items : "входить у"
+    orders ||--o| payments : "оплачується"
+    books |o--o{ promotions : "має акцію"
+
+    categories {
+        int category_id PK
+        string name UK
+        string description
+    }
+    authors {
+        int author_id PK
+        string full_name
+        int birth_year
+        string country
+    }
+    books {
+        int book_id PK
+        string isbn UK
+        string title
+        int publication_year
+        numeric price
+        int stock_qty
+        int page_count
+    }
+    customers {
+        int customer_id PK
+        string full_name
+        string email UK
+        string phone
+        string city_name
+        string region_name
+        char country_iso
+        string country_name
+        date registered_at
+    }
+    orders {
+        int order_id PK
+        timestamp ordered_at
+        string status
+        string shipping_city
+    }
+    order_items {
+        int quantity
+        numeric unit_price
+    }
+    payments {
+        int payment_id PK
+        numeric amount
+        string method
+        timestamp paid_at
+    }
+    promotions {
+        int promotion_id PK
+        string name
+        numeric discount_percent
+    }
