@@ -34,3 +34,20 @@
 3. **Аномалія видалення.** Видалення останнього запису на тренування могло б призвести до втрати інших даних, якщо вони зберігалися б у тому самому рядку.
 
 У схемі з ЛР №2 ці ситуації вже враховані. Інформація про кожну сутність зберігається окремо, а зв'язок між записами встановлюється через ключі.
+
+## 3. Функціональні залежності
+
+Для визначення залежностей використано структуру таблиць із SQL-файлу попередньої лабораторної роботи.
+
+| Таблиця | Функціональна залежність |
+|---|---|
+| customers | customer_id → first_name, last_name, phone, email, registration_date, is_active |
+| trainers | trainer_id → first_name, last_name, phone, specialization |
+| memberships | membership_id → customer_id, type, start_date, end_date, price, status |
+| payments | payment_id → membership_id, payment_date, amount, payment_method |
+| trainings | training_id → trainer_id, training_name, training_date, start_time, duration_minutes, capacity |
+| enrollments | enrollment_id → customer_id, training_id, enrollment_date, attendance_status |
+
+Первинний ключ кожної таблиці однозначно визначає решту її атрибутів.
+
+Також у схемі є додаткові обмеження унікальності. Наприклад, телефон тренера не може повторюватися. Для записів на тренування унікальною є пара customer_id та training_id. Це не дозволяє одному клієнту двічі записатися на те саме заняття.
