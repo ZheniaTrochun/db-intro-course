@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model author {
+  author_id   Int           @id
+  first_name  String        @db.VarChar(100)
+  last_name   String        @db.VarChar(100)
+  book_author book_author[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model book {
+  book_id          Int           @id
+  title            String        @db.VarChar(255)
+  publication_year Int?
+  book_author      book_author[]
+  loan             loan[]
+  book_isbn        book_isbn[]
+}
+
+model book_author {
+  book_id   Int
+  author_id Int
+  author    author @relation(fields: [author_id], references: [author_id], onUpdate: NoAction)
+  book      book   @relation(fields: [book_id], references: [book_id], onUpdate: NoAction)
+
+  @@id([book_id, author_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model loan {
+  loan_id             Int       @id
+  member_id           Int
+  book_id             Int
+  loan_date           DateTime  @db.Date
+  planned_return_date DateTime  @db.Date
+  return_date         DateTime? @db.Date
+  book                book      @relation(fields: [book_id], references: [book_id], onUpdate: NoAction)
+  member              member    @relation(fields: [member_id], references: [member_id], onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model member {
+  member_id  Int     @id
+  first_name String  @db.VarChar(100)
+  last_name  String  @db.VarChar(100)
+  email      String? @db.VarChar(254)
+  phone      String? @db.VarChar(20)
+  loan       loan[]
+}
+
+/// PostgreSQL validates ISBN format in the add-book-isbn migration.
+model book_isbn {
+  book_id Int
+  isbn    String @db.VarChar(13)
+  book    book   @relation(fields: [book_id], references: [book_id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@id([book_id, isbn])
+}
