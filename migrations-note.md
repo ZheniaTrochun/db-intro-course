@@ -173,7 +173,7 @@ model product {
   category_id   Int
   product_name  String         @db.VarChar(150)
   product_price Decimal        @db.Decimal(10, 2)
-  in_stock Boolean @default(true)
+  is_available  Boolean        @default(true)
   category      category       @relation(fields: [category_id], references: [category_id], onDelete: NoAction, onUpdate: NoAction)
   product_item  product_item[]
   review        review[]
