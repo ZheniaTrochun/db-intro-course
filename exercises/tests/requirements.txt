@@ -1,4 +1,4 @@
-21уцйpolars==1.36.1
+polars==1.36.1
 psycopg[binary]
 pytest
 pytest-html
