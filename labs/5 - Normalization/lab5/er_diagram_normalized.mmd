@@ -1,0 +1,115 @@
+erDiagram
+    customers ||..o{ orders : ""
+    postal_codes ||..o{ orders : ""
+    orders ||--|{ order_items : ""
+    products ||..o{ order_items : ""
+    orders ||..o| payments : ""
+    customers ||..o{ reviews : ""
+    products ||..o{ reviews : ""
+    prefectures ||..o{ regions : ""
+    regions ||..o{ producers : ""
+    producers ||..o{ products : ""
+    products ||..o{ product_flavors : ""
+    flavors ||..o{ product_flavors : ""
+    suppliers ||..o{ shipments : ""
+    shipments ||--|{ shipment_items : ""
+    products ||..o{ shipment_items : ""
+
+    customers {
+        int customer_id PK
+        string full_name
+        string email UK
+        string phone
+        timestamp registered_at
+    }
+    prefectures {
+        int prefecture_id PK
+        string name UK
+    }
+    regions {
+        int region_id PK
+        string name UK
+        int prefecture_id FK
+    }
+    producers {
+        int producer_id PK
+        string name UK
+        int region_id FK
+    }
+    products {
+        int product_id PK
+        string sku UK
+        string name
+        string tea_type
+        string form
+        int harvest_year
+        int weight_g
+        decimal price
+        int stock_qty
+        int producer_id FK
+    }
+    flavors {
+        int flavor_id PK
+        string name UK
+    }
+    product_flavors {
+        int product_id PK, FK
+        int flavor_id PK, FK
+    }
+    postal_codes {
+        string postal_code PK
+        string city
+    }
+    orders {
+        int order_id PK
+        int customer_id FK
+        timestamp order_date
+        string status
+        string delivery_street
+        string delivery_postal_code FK
+    }
+    order_items {
+        int order_id PK, FK
+        int product_id PK, FK
+        string product_name
+        int quantity
+        decimal unit_price
+    }
+    payments {
+        int payment_id PK
+        int order_id FK, UK
+        decimal amount
+        string method
+        string status
+        timestamp paid_at
+    }
+    reviews {
+        int review_id PK
+        int product_id FK
+        int customer_id FK
+        int rating
+        string comment
+        timestamp created_at
+    }
+    suppliers {
+        int supplier_id PK
+        string name UK
+        string city
+        string contact_email
+    }
+    shipments {
+        int shipment_id PK
+        int supplier_id FK
+        date shipped_date
+        date arrival_date
+        date received_date
+        string customs_status
+        string tracking_number UK
+        decimal shipping_cost
+    }
+    shipment_items {
+        int shipment_id PK, FK
+        int product_id PK, FK
+        int quantity
+        decimal unit_cost
+    }
