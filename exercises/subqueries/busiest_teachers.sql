@@ -8,3 +8,19 @@
 --          - кількістю кредитів (спадання), потім за ім'ям
 
 -- Рішення:
+WITH totals AS (
+    SELECT pr.professor_id,
+           p.first_name || ' ' || p.last_name AS full_name,
+           COALESCE(SUM(c.credits), 0) AS total_credits
+    FROM professor pr
+    JOIN person p ON p.person_id = pr.person_id
+    LEFT JOIN course_teacher ct ON ct.professor_id = pr.professor_id
+    LEFT JOIN course c ON c.course_id = ct.course_id
+    GROUP BY pr.professor_id, p.first_name, p.last_name
+)
+SELECT full_name,
+       total_credits,
+       ROUND(AVG(total_credits) OVER (), 2) AS avg_total_credits
+FROM totals
+ORDER BY total_credits DESC, full_name
+LIMIT 100;
