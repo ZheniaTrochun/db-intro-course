@@ -59,6 +59,7 @@ model tasks {
   project_id       Int
   title            String             @db.VarChar(200)
   status           String             @default("todo") @db.VarChar(20)
+  is_archived      Boolean            @default(false)
   priority         Int                @default(3)
   created_at       DateTime           @default(now()) @db.Timestamptz(6)
   due_date         DateTime?          @db.Date
