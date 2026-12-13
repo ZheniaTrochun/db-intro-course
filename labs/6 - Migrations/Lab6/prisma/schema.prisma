@@ -39,7 +39,6 @@ model project_members {
 model projects {
   project_id      Int               @id @default(autoincrement())
   name            String            @db.VarChar(150)
-  description     String?
   project_members project_members[]
   tasks           tasks[]
 }
