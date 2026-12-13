@@ -24,7 +24,7 @@ FROM (
     JOIN course c ON c.course_id = e.course_id
     WHERE c.course_status = 'active'
 
-    UNION
+    UNION ALL
 
     SELECT
         pe.first_name || ' ' || pe.last_name AS full_name,
