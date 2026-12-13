@@ -55,20 +55,21 @@ model task_labels {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model tasks {
-  task_id         Int              @id @default(autoincrement())
-  project_id      Int
-  title           String           @db.VarChar(200)
-  status          String           @default("todo") @db.VarChar(20)
-  priority        Int              @default(3)
-  created_at      DateTime         @default(now()) @db.Timestamptz(6)
-  due_date        DateTime?        @db.Date
-  assignee_id     Int?
-  estimated_hours Decimal?         @db.Decimal(6, 2)
-  completed_at    DateTime?        @db.Timestamptz(6)
-  comments        comments[]
-  task_labels     task_labels[]
-  project_members project_members? @relation(fields: [project_id, assignee_id], references: [project_id, user_id], onDelete: NoAction, onUpdate: NoAction, map: "tasks_assignee_fk")
-  projects        projects         @relation(fields: [project_id], references: [project_id], onDelete: NoAction, onUpdate: NoAction, map: "tasks_project_fk")
+  task_id          Int                @id @default(autoincrement())
+  project_id       Int
+  title            String             @db.VarChar(200)
+  status           String             @default("todo") @db.VarChar(20)
+  priority         Int                @default(3)
+  created_at       DateTime           @default(now()) @db.Timestamptz(6)
+  due_date         DateTime?          @db.Date
+  assignee_id      Int?
+  estimated_hours  Decimal?           @db.Decimal(6, 2)
+  completed_at     DateTime?          @db.Timestamptz(6)
+  comments         comments[]
+  task_labels      task_labels[]
+  project_members  project_members?   @relation(fields: [project_id, assignee_id], references: [project_id, user_id], onDelete: NoAction, onUpdate: NoAction, map: "tasks_assignee_fk")
+  projects         projects           @relation(fields: [project_id], references: [project_id], onDelete: NoAction, onUpdate: NoAction, map: "tasks_project_fk")
+  task_attachments task_attachments[]
 }
 
 model users {
@@ -77,4 +78,13 @@ model users {
   email           String            @unique @db.VarChar(255)
   comments        comments[]
   project_members project_members[]
+}
+
+model task_attachments {
+  attachment_id Int      @id @default(autoincrement())
+  task_id       Int
+  file_url      String
+  uploaded_at   DateTime @default(now()) @db.Timestamptz(6)
+
+  tasks tasks @relation(fields: [task_id], references: [task_id], onDelete: NoAction, onUpdate: NoAction, map: "task_attachments_task_fk")
 }
