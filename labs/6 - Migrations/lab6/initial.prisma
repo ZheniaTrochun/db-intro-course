@@ -1,0 +1,167 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model customers {
+  customer_id   Int       @id @default(autoincrement())
+  full_name     String    @db.VarChar(100)
+  email         String    @unique @db.VarChar(100)
+  phone         String?   @db.VarChar(20)
+  registered_at DateTime  @default(now()) @db.Timestamp(6)
+  orders        orders[]
+  reviews       reviews[]
+}
+
+model flavors {
+  flavor_id       Int               @id @default(autoincrement())
+  name            String            @unique @db.VarChar(50)
+  product_flavors product_flavors[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model order_items {
+  order_id     Int
+  product_id   Int
+  product_name String   @db.VarChar(100)
+  quantity     Int
+  unit_price   Decimal  @db.Decimal(10, 2)
+  orders       orders   @relation(fields: [order_id], references: [order_id], onDelete: NoAction, onUpdate: NoAction)
+  products     products @relation(fields: [product_id], references: [product_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([order_id, product_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model orders {
+  order_id             Int           @id @default(autoincrement())
+  customer_id          Int
+  order_date           DateTime      @default(now()) @db.Timestamp(6)
+  status               String        @default("new") @db.VarChar(20)
+  delivery_street      String        @db.VarChar(150)
+  delivery_postal_code String        @db.Char(5)
+  order_items          order_items[]
+  customers            customers     @relation(fields: [customer_id], references: [customer_id], onDelete: NoAction, onUpdate: NoAction)
+  postal_codes         postal_codes  @relation(fields: [delivery_postal_code], references: [postal_code], onDelete: NoAction, onUpdate: NoAction)
+  payments             payments?
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model payments {
+  payment_id Int       @id @default(autoincrement())
+  order_id   Int       @unique
+  amount     Decimal   @db.Decimal(10, 2)
+  method     String    @db.VarChar(20)
+  status     String    @default("pending") @db.VarChar(20)
+  paid_at    DateTime? @db.Timestamp(6)
+  orders     orders    @relation(fields: [order_id], references: [order_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model postal_codes {
+  postal_code String   @id @db.Char(5)
+  city        String   @db.VarChar(100)
+  orders      orders[]
+}
+
+model prefectures {
+  prefecture_id Int       @id @default(autoincrement())
+  name          String    @unique @db.VarChar(100)
+  regions       regions[]
+}
+
+model producers {
+  producer_id Int        @id @default(autoincrement())
+  name        String     @unique @db.VarChar(100)
+  region_id   Int
+  regions     regions    @relation(fields: [region_id], references: [region_id], onDelete: NoAction, onUpdate: NoAction)
+  products    products[]
+}
+
+model product_flavors {
+  product_id Int
+  flavor_id  Int
+  flavors    flavors  @relation(fields: [flavor_id], references: [flavor_id], onDelete: NoAction, onUpdate: NoAction)
+  products   products @relation(fields: [product_id], references: [product_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([product_id, flavor_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model products {
+  product_id      Int               @id @default(autoincrement())
+  sku             String            @unique @db.VarChar(20)
+  name            String            @db.VarChar(100)
+  tea_type        String            @db.VarChar(10)
+  form            String            @db.VarChar(10)
+  harvest_year    Int
+  weight_g        Int
+  price           Decimal           @db.Decimal(10, 2)
+  stock_qty       Int               @default(0)
+  producer_id     Int
+  order_items     order_items[]
+  product_flavors product_flavors[]
+  producers       producers         @relation(fields: [producer_id], references: [producer_id], onDelete: NoAction, onUpdate: NoAction)
+  reviews         reviews[]
+  shipment_items  shipment_items[]
+}
+
+model regions {
+  region_id     Int         @id @default(autoincrement())
+  name          String      @unique @db.VarChar(100)
+  prefecture_id Int
+  producers     producers[]
+  prefectures   prefectures @relation(fields: [prefecture_id], references: [prefecture_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model reviews {
+  review_id   Int       @id @default(autoincrement())
+  product_id  Int
+  customer_id Int
+  rating      Int
+  comment     String?
+  created_at  DateTime  @default(now()) @db.Timestamp(6)
+  customers   customers @relation(fields: [customer_id], references: [customer_id], onDelete: NoAction, onUpdate: NoAction)
+  products    products  @relation(fields: [product_id], references: [product_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([product_id, customer_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model shipment_items {
+  shipment_id Int
+  product_id  Int
+  quantity    Int
+  unit_cost   Decimal   @db.Decimal(10, 2)
+  products    products  @relation(fields: [product_id], references: [product_id], onDelete: NoAction, onUpdate: NoAction)
+  shipments   shipments @relation(fields: [shipment_id], references: [shipment_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([shipment_id, product_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model shipments {
+  shipment_id     Int              @id @default(autoincrement())
+  supplier_id     Int
+  shipped_date    DateTime         @db.Date
+  arrival_date    DateTime?        @db.Date
+  received_date   DateTime?        @db.Date
+  customs_status  String           @db.VarChar(20)
+  tracking_number String           @unique @db.VarChar(30)
+  shipping_cost   Decimal          @db.Decimal(10, 2)
+  shipment_items  shipment_items[]
+  suppliers       suppliers        @relation(fields: [supplier_id], references: [supplier_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model suppliers {
+  supplier_id   Int         @id @default(autoincrement())
+  name          String      @unique @db.VarChar(100)
+  city          String      @db.VarChar(100)
+  contact_email String      @db.VarChar(100)
+  shipments     shipments[]
+}
