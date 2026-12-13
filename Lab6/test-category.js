@@ -1,4 +1,4 @@
-﻿require('dotenv').config();
+require('dotenv').config();
 const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
 
@@ -10,7 +10,7 @@ async function main() {
   });
 
   await prisma.category.create({
-    data: { name: 'Борошно', description: 'Пшеничне борошно', unitid: unit.unitid },
+    data: { name: 'Борошно', unitid: unit.unitid },
   });
 
   const categories = await prisma.category.findMany({
