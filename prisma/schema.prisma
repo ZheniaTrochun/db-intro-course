@@ -1,0 +1,154 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["lab5_normalized"]
+}
+
+model achievements {
+  achievement_id    Int                 @id @default(autoincrement())
+  game_id           Int
+  name              String              @db.VarChar
+  description       String?
+  games             games               @relation(fields: [game_id], references: [game_id], onDelete: NoAction, onUpdate: NoAction)
+  user_achievements user_achievements[]
+
+  @@unique([game_id, name])
+  @@schema("lab5_normalized")
+}
+
+model game_genres {
+  id       Int    @id @default(autoincrement())
+  game_id  Int
+  genre_id Int
+  games    games  @relation(fields: [game_id], references: [game_id], onDelete: NoAction, onUpdate: NoAction)
+  genres   genres @relation(fields: [genre_id], references: [genre_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([game_id, genre_id])
+  @@schema("lab5_normalized")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model games {
+  game_id       Int             @id @default(autoincrement())
+  title         String          @unique @db.VarChar
+  description   String?
+  release_date  DateTime?       @db.Date
+  price         Decimal         @db.Decimal
+  developer     String?         @db.VarChar
+  publisher     String?         @db.VarChar
+  cover_url     String?
+  is_available  Boolean         @default(true)
+  achievements  achievements[]
+  game_genres   game_genres[]
+  library_games library_games[]
+  purchases     purchases[]
+  reviews       reviews[]
+  wishlist      wishlist[]
+
+  @@schema("lab5_normalized")
+}
+
+model genres {
+  genre_id    Int           @id @default(autoincrement())
+  name        String        @unique @db.VarChar
+  description String?
+  game_genres game_genres[]
+
+  @@schema("lab5_normalized")
+}
+
+model libraries {
+  library_id    Int             @id @default(autoincrement())
+  user_id       Int             @unique
+  users         users           @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+  library_games library_games[]
+
+  @@schema("lab5_normalized")
+}
+
+model library_games {
+  id         Int       @id @default(autoincrement())
+  library_id Int
+  game_id    Int
+  added_at   DateTime? @default(now()) @db.Timestamp(6)
+  games      games     @relation(fields: [game_id], references: [game_id], onDelete: NoAction, onUpdate: NoAction)
+  libraries  libraries @relation(fields: [library_id], references: [library_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([library_id, game_id])
+  @@schema("lab5_normalized")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model purchases {
+  purchase_id    Int       @id @default(autoincrement())
+  user_id        Int
+  game_id        Int
+  purchase_date  DateTime? @default(now()) @db.Timestamp(6)
+  price          Decimal   @db.Decimal
+  payment_method String    @db.VarChar
+  games          games     @relation(fields: [game_id], references: [game_id], onDelete: NoAction, onUpdate: NoAction)
+  users          users     @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@schema("lab5_normalized")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model reviews {
+  review_id  Int       @id @default(autoincrement())
+  user_id    Int
+  game_id    Int
+  rating     Int
+  comment    String?
+  created_at DateTime? @default(now()) @db.Timestamp(6)
+  games      games     @relation(fields: [game_id], references: [game_id], onDelete: NoAction, onUpdate: NoAction)
+  users      users     @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([user_id, game_id])
+  @@schema("lab5_normalized")
+}
+
+model user_achievements {
+  id             Int          @id @default(autoincrement())
+  achievement_id Int
+  user_id        Int
+  unlocked_at    DateTime?    @default(now()) @db.Timestamp(6)
+  achievements   achievements @relation(fields: [achievement_id], references: [achievement_id], onDelete: NoAction, onUpdate: NoAction)
+  users          users        @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([achievement_id, user_id])
+  @@schema("lab5_normalized")
+}
+
+model users {
+  user_id           Int                 @id @default(autoincrement())
+  nickname          String              @db.VarChar
+  name              String              @db.VarChar
+  email             String              @unique @db.VarChar
+  avatar            String?             @db.VarChar
+  login             String              @unique @db.VarChar
+  password          String              @db.VarChar
+  created_at        DateTime?           @default(now()) @db.Timestamp(6)
+  libraries         libraries?
+  purchases         purchases[]
+  reviews           reviews[]
+  user_achievements user_achievements[]
+  wishlist          wishlist[]
+
+  @@schema("lab5_normalized")
+}
+
+model wishlist {
+  id       Int      @id @default(autoincrement())
+  user_id  Int
+  game_id  Int
+  added_at DateTime @default(now()) @db.Timestamp(6)
+  games    games    @relation(fields: [game_id], references: [game_id])
+  users    users    @relation(fields: [user_id], references: [user_id])
+
+  @@unique([user_id, game_id])
+  @@schema("lab5_normalized")
+}
