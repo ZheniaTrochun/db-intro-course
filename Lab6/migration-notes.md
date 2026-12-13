@@ -252,4 +252,24 @@ _(Вставити результат фінального `npx prisma db pull`:
 
 У роботі схема бази даних з лабораторної роботи 5 була підключена до Prisma ORM за допомогою `prisma db pull`, а потім змінена трьома окремими міграціями: додано нову таблицю `review` із зв'язками до `ingredient` і `customer`, додано стовпець `description` до `category` і потім видалено його. Кожна міграція збережена як SQL-файл у `prisma/migrations/`, тож повна історія змін схеми відтворюється в Git, а нова копія бази приводиться до актуального стану командою `prisma migrate dev`.
 
+## Повторний аналіз (`db pull`)
+
+Після всіх міграцій виконано `npx prisma db pull` для перевірки, що `schema.prisma` відповідає базі даних:
+
+```prisma
+npx prisma db pull
+
+Loaded Prisma config from prisma.config.ts.
+
+Prisma config detected, skipping environment variable loading.
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "lab6", schema "public" at "localhost:5432"
+
+✔ Introspected 11 models and wrote them into prisma\schema.prisma in 226ms
+
+Run prisma generate to generate Prisma Client.
+```
+
+Prisma зчитала 11 моделей (10 таблиць із лабораторної роботи 5 і `review`). Схема в `schema.prisma` відповідає базі даних.
+
 Під час роботи виявлено кілька практичних моментів: для вже існуючої бази потрібна baseline-міграція (`0_init`), інакше Prisma пропонує скинути дані; Prisma не описує `CHECK`-обмеження в `schema.prisma`, хоча вони залишаються в базі; Prisma Studio має обмеження при додаванні записів до таблиць з автоінкрементним ключем і зв'язками, тому для перевірки використано Prisma Client.
