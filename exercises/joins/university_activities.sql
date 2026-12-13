@@ -11,21 +11,24 @@
 --          - назвою курсу, потім за типом активності, потім за іменем
 
 -- Рішення:
-WITH student_avg AS (
-    SELECT s.student_id,
-           p.first_name || ' ' || p.last_name AS full_name,
-           AVG(e.grade) AS avg_grade
-    FROM student s
-    JOIN person p ON p.person_id = s.person_id
-    LEFT JOIN enrolment e ON e.student_id = s.student_id
-    GROUP BY s.student_id, p.first_name, p.last_name
-)
-SELECT sa.student_id,
-       sa.full_name,
-       ROUND(sa.avg_grade, 2) AS avg_student_grade,
-       g.group_name,
-       ROUND(AVG(sa.avg_grade) OVER (PARTITION BY g.group_id), 2) AS avg_group_grade
-FROM student_avg sa
-JOIN student_group_assignment sga ON sga.student_id = sa.student_id
-JOIN student_group g ON g.group_id = sga.group_id
-ORDER BY g.group_name, sa.full_name, sa.student_id;
+SELECT p.first_name || ' ' || p.last_name AS full_name,
+       c.course_name,
+       'запис на курс' AS activity_type
+FROM enrolment e
+JOIN student s ON s.student_id = e.student_id
+JOIN person p ON p.person_id = s.person_id
+JOIN course c ON c.course_id = e.course_id
+WHERE c.course_status = 'active'
+
+UNION ALL
+
+SELECT p.first_name || ' ' || p.last_name,
+       c.course_name,
+       'викладання курсу'
+FROM course_teacher ct
+JOIN professor pr ON pr.professor_id = ct.professor_id
+JOIN person p ON p.person_id = pr.person_id
+JOIN course c ON c.course_id = ct.course_id
+WHERE c.course_status = 'active'
+
+ORDER BY course_name, activity_type, full_name;
