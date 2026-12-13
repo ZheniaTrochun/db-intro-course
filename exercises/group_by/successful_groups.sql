@@ -14,6 +14,7 @@ SELECT g.group_name,
 FROM student_group g
 JOIN student_group_assignment sga ON sga.group_id = g.group_id
 JOIN enrolment e ON e.student_id = sga.student_id
+WHERE e.grade IS NOT NULL
 GROUP BY g.group_id, g.group_name
 HAVING AVG(e.grade) > 75
 ORDER BY avg_grade DESC, g.group_name;
