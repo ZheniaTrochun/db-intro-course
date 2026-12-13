@@ -1,0 +1,21 @@
+{
+  "name": "opencrm-lab6-migrations",
+  "version": "1.0.0",
+  "description": "Lab 6: OpenCRM PostgreSQL schema migrations with Prisma ORM",
+  "private": true,
+  "scripts": {
+    "prisma:pull": "prisma db pull",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "verify": "node verify.js"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.0.0",
+    "@prisma/client": "^7.0.0",
+    "dotenv": "^16.4.7",
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "prisma": "^7.0.0"
+  }
+}

@@ -1,0 +1,193 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  admin
+  manager
+
+  @@map("user_role")
+}
+
+enum DealStatus {
+  new
+  negotiation
+  contract
+  won
+  lost
+
+  @@map("deal_status")
+}
+
+enum TaskType {
+  call
+  meeting
+  email
+
+  @@map("task_type")
+}
+
+enum TaskStatus {
+  pending
+  completed
+
+  @@map("task_status")
+}
+
+model User {
+  id           Int        @id @default(autoincrement())
+  fullName     String     @map("full_name") @db.VarChar(255)
+  email        String     @unique @db.VarChar(255)
+  passwordHash String     @map("password_hash") @db.VarChar(255)
+  role         UserRole   @default(manager)
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz()
+
+  deals        Deal[]
+  tasks        Task[]
+  auditLogs    AuditLog[]
+  dealNotes    DealNote[]
+
+  @@map("users")
+}
+
+model Client {
+  id          Int             @id @default(autoincrement())
+  companyName String          @unique @map("company_name") @db.VarChar(255)
+  createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz()
+
+  contacts    ClientContact[]
+  deals       Deal[]
+
+  @@map("clients")
+}
+
+model ClientContact {
+  id        Int      @id @default(autoincrement())
+  clientId  Int      @map("client_id")
+  fullName  String   @map("full_name") @db.VarChar(255)
+  position  String?  @db.VarChar(150)
+  phone     String   @db.VarChar(50)
+  email     String   @db.VarChar(255)
+  isPrimary Boolean  @default(false) @map("is_primary")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@unique([clientId, email], map: "uq_client_contact_email")
+  @@index([clientId], map: "idx_client_contacts_client_id")
+  @@map("client_contacts")
+}
+
+model Product {
+  id           Int           @id @default(autoincrement())
+  name         String        @unique @db.VarChar(255)
+  basePrice    Decimal       @map("base_price") @db.Decimal(12, 2)
+  isActive     Boolean       @default(true) @map("is_active")
+
+  dealProducts DealProduct[]
+
+  @@map("products")
+}
+
+model Deal {
+  id           Int           @id @default(autoincrement())
+  clientId     Int           @map("client_id")
+  managerId    Int           @map("manager_id")
+  status       DealStatus    @default(new)
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz()
+
+  client       Client        @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  manager      User          @relation(fields: [managerId], references: [id], onDelete: Restrict)
+  dealProducts DealProduct[]
+  tasks        Task[]
+  notes        DealNote[]
+
+  @@index([clientId], map: "idx_deals_client_id")
+  @@index([managerId], map: "idx_deals_manager_id")
+  @@index([status], map: "idx_deals_status")
+  @@map("deals")
+}
+
+model DealNote {
+  id        Int      @id @default(autoincrement())
+  dealId    Int      @map("deal_id")
+  authorId  Int      @map("author_id")
+  content   String   @db.Text
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  deal      Deal     @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([dealId], map: "idx_deal_notes_deal_id")
+  @@index([authorId], map: "idx_deal_notes_author_id")
+  @@map("deal_notes")
+}
+
+model DealProduct {
+  id          Int     @id @default(autoincrement())
+  dealId      Int     @map("deal_id")
+  productId   Int     @map("product_id")
+  quantity    Int
+  actualPrice Decimal @map("actual_price") @db.Decimal(12, 2)
+
+  deal        Deal    @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  product     Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@unique([dealId, productId], map: "uq_deal_product")
+  @@index([dealId], map: "idx_deal_products_deal_id")
+  @@index([productId], map: "idx_deal_products_product_id")
+  @@map("deal_products")
+}
+
+model Task {
+  id         Int        @id @default(autoincrement())
+  dealId     Int?       @map("deal_id")
+  assignedTo Int        @map("assigned_to")
+  taskType   TaskType   @map("task_type")
+  dueDate    DateTime   @map("due_date") @db.Timestamptz()
+  status     TaskStatus @default(pending)
+
+  deal       Deal?      @relation(fields: [dealId], references: [id], onDelete: SetNull)
+  assignee   User       @relation(fields: [assignedTo], references: [id], onDelete: Restrict)
+
+  @@index([assignedTo], map: "idx_tasks_assigned_to")
+  @@index([dealId], map: "idx_tasks_deal_id")
+  @@index([dueDate], map: "idx_tasks_due_date")
+  @@map("tasks")
+}
+
+model AuditLog {
+  id         Int               @id @default(autoincrement())
+  entityType String            @map("entity_type") @db.VarChar(50)
+  entityId   Int               @map("entity_id")
+  changedBy  Int               @map("changed_by")
+  action     String            @db.VarChar(50)
+  createdAt  DateTime          @default(now()) @map("created_at") @db.Timestamptz()
+
+  user       User              @relation(fields: [changedBy], references: [id], onDelete: Restrict)
+  changes    AuditLogChange[]
+
+  @@index([entityType, entityId], map: "idx_audit_logs_entity")
+  @@index([changedBy], map: "idx_audit_logs_changed_by")
+  @@index([createdAt], map: "idx_audit_logs_created_at")
+  @@map("audit_logs")
+}
+
+model AuditLogChange {
+  id         Int      @id @default(autoincrement())
+  auditLogId Int      @map("audit_log_id")
+  fieldName  String   @map("field_name") @db.VarChar(100)
+  oldValue   String?  @map("old_value") @db.Text
+  newValue   String?  @map("new_value") @db.Text
+
+  auditLog   AuditLog @relation(fields: [auditLogId], references: [id], onDelete: Cascade)
+
+  @@unique([auditLogId, fieldName], map: "uq_audit_log_field")
+  @@index([auditLogId], map: "idx_audit_log_changes_log_id")
+  @@map("audit_log_changes")
+}
