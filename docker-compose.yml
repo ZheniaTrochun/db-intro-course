@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:17.5-alpine
+    image: docker.io/library/postgres:17.5-alpine
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: password123
@@ -18,7 +18,7 @@ services:
       retries: 10
 
   pgadmin:
-    image: dpage/pgadmin4:latest
+    image: docker.io/dpage/pgadmin4:latest
     restart: always
     environment:
       PGADMIN_DEFAULT_EMAIL: root@kpi.edu
