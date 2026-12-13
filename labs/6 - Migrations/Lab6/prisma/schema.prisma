@@ -1,0 +1,80 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model comments {
+  comment_id Int      @id @default(autoincrement())
+  task_id    Int
+  author_id  Int
+  body       String
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  users      users    @relation(fields: [author_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction, map: "comments_author_fk")
+  tasks      tasks    @relation(fields: [task_id], references: [task_id], onDelete: NoAction, onUpdate: NoAction, map: "comments_task_fk")
+}
+
+model labels {
+  label_id    Int           @id @default(autoincrement())
+  name        String        @unique @db.VarChar(50)
+  task_labels task_labels[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model project_members {
+  project_id Int
+  user_id    Int
+  role       String   @db.VarChar(20)
+  projects   projects @relation(fields: [project_id], references: [project_id], onDelete: NoAction, onUpdate: NoAction, map: "project_members_project_fk")
+  users      users    @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction, map: "project_members_user_fk")
+  tasks      tasks[]
+
+  @@id([project_id, user_id], map: "project_members_pk")
+}
+
+model projects {
+  project_id      Int               @id @default(autoincrement())
+  name            String            @db.VarChar(150)
+  description     String?
+  project_members project_members[]
+  tasks           tasks[]
+}
+
+model task_labels {
+  task_id  Int
+  label_id Int
+  labels   labels @relation(fields: [label_id], references: [label_id], onDelete: NoAction, onUpdate: NoAction, map: "task_labels_label_fk")
+  tasks    tasks  @relation(fields: [task_id], references: [task_id], onDelete: NoAction, onUpdate: NoAction, map: "task_labels_task_fk")
+
+  @@id([task_id, label_id], map: "task_labels_pk")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model tasks {
+  task_id         Int              @id @default(autoincrement())
+  project_id      Int
+  title           String           @db.VarChar(200)
+  status          String           @default("todo") @db.VarChar(20)
+  priority        Int              @default(3)
+  created_at      DateTime         @default(now()) @db.Timestamptz(6)
+  due_date        DateTime?        @db.Date
+  assignee_id     Int?
+  estimated_hours Decimal?         @db.Decimal(6, 2)
+  completed_at    DateTime?        @db.Timestamptz(6)
+  comments        comments[]
+  task_labels     task_labels[]
+  project_members project_members? @relation(fields: [project_id, assignee_id], references: [project_id, user_id], onDelete: NoAction, onUpdate: NoAction, map: "tasks_assignee_fk")
+  projects        projects         @relation(fields: [project_id], references: [project_id], onDelete: NoAction, onUpdate: NoAction, map: "tasks_project_fk")
+}
+
+model users {
+  user_id         Int               @id @default(autoincrement())
+  name            String            @db.VarChar(100)
+  email           String            @unique @db.VarChar(255)
+  comments        comments[]
+  project_members project_members[]
+}
