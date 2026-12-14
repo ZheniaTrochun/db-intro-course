@@ -10,13 +10,13 @@
 -- Рішення:
 
 select sg.group_name, count(distinct s.student_id) as student_count,
-    round(avg(e.grade), 2) as avg_grade
+    round(avg(e.grade), 2)::float as avg_grade
 from student s
     join student_group_assignment
         using (student_id)
     join student_group sg
         using (group_id)
-    left join enrolment e
+    join enrolment e
         on e.student_id = s.student_id
 where e.grade is not null
 group by sg.group_id
