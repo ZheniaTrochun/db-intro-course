@@ -37,3 +37,4 @@ join professor
     using (professor_id)
 join person pp
     on professor.person_id = pp.person_id
+order by e.grade ASC, sg.group_name, student_name, course_name
