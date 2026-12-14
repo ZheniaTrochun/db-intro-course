@@ -11,25 +11,19 @@
 
 -- Рішення:
 
-WITH group_avg AS (
-    SELECT sga.group_id,
+WITH student_avg AS (
+    SELECT s.student_id,
+    p.first_name || ' ' || p.last_name AS full_name, sg.group_id, sg.group_name,
     AVG(e.grade) AS avg_grade
-    FROM student_group_assignment sga
-    JOIN enrolment e ON e.student_id = sga.student_id
-    WHERE e.grade IS NOT NULL
-    GROUP BY sga.group_id
+    FROM student s
+    JOIN person p ON p.person_id = s.person_id
+    JOIN student_group_assignment sga ON sga.student_id = s.student_id
+    JOIN student_group sg ON sg.group_id = sga.group_id
+    JOIN enrolment e ON e.student_id = s.student_id
+    GROUP BY s.student_id, p.first_name, p.last_name, sg.group_id, sg.group_name
 )
-SELECT s.student_id,
-p.first_name || ' ' || p.last_name AS full_name,
-ROUND(AVG(e.grade), 2) AS avg_student_grade,
-sg.group_name,
-ROUND(ga.avg_grade, 2) AS avg_group_grade
-FROM student s
-JOIN person p ON p.person_id = s.person_id
-JOIN student_group_assignment sga ON sga.student_id = s.student_id
-JOIN student_group sg ON sg.group_id = sga.group_id
-JOIN group_avg ga ON ga.group_id = sg.group_id
-JOIN enrolment e ON e.student_id = s.student_id
-WHERE e.grade IS NOT NULL
-GROUP BY s.student_id, p.first_name, p.last_name, sg.group_id, sg.group_name, ga.avg_grade
-ORDER BY sg.group_name, full_name, s.student_id;
+SELECT student_id, full_name,
+ROUND(avg_grade, 2) AS avg_student_grade, group_name,
+ROUND(AVG(avg_grade) OVER (PARTITION BY group_id), 2) AS avg_group_grade
+FROM student_avg
+ORDER BY group_name, full_name, student_id;
