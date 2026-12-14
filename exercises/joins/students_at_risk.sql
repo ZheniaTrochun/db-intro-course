@@ -14,7 +14,7 @@
 -- Рішення:
 
 select distinct ps.first_name || ' ' || ps.last_name as student_name, 
-    sg.group_name, cohort.cohort_name as course_name, e.grade,
+    sg.group_name, course_name, e.grade,
     pp.first_name || ' ' || pp.last_name as lecturer_name
 from enrolment e
 join student s
@@ -26,8 +26,6 @@ join student_group_assignment sga
     on s.student_id = sga.student_id
 join student_group sg
     using (group_id)
-join cohort cohort
-    using (cohort_id)
 join course
     using (course_id)
 join course_teacher ct
