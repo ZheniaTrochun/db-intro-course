@@ -21,7 +21,6 @@ FROM student st
 JOIN person pe ON pe.person_id = st.person_id
 JOIN student_group_assignment sga ON sga.student_id = st.student_id
 JOIN student_group sg ON sg.group_id = sga.group_id
-JOIN enrolment e ON e.student_id = st.student_id
-WHERE e.grade IS NOT NULL
+LEFT JOIN enrolment e ON e.student_id = st.student_id
 GROUP BY st.student_id, pe.first_name, pe.last_name, sg.group_id, sg.group_name
 ORDER BY sg.group_name, full_name, st.student_id;
