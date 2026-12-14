@@ -21,11 +21,10 @@ from (
     c.course_name,
     s.student_id,
     p.first_name || ' ' || p.last_name as student_full_name,
-    p.first_name,
     e.grade,
     row_number() over (
       partition by c.course_id
-      order by e.grade desc, p.first_name asc, s.student_id asc
+      order by e.grade desc, p.first_name || ' ' || p.last_name asc, s.student_id asc
     ) as rank
   from enrolment e
   join course c on e.course_id = c.course_id
@@ -37,5 +36,5 @@ where ranked.rank <= 5
 order by
   ranked.course_name asc,
   ranked.rank asc,
-  ranked.first_name asc,
+  ranked.student_full_name asc,
   ranked.student_id asc;

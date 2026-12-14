@@ -31,6 +31,3 @@ where e.grade is not null
   and e.grade < 60
   and ct.professor_role in ('lecturer', 'full_ownership')
 order by e.grade asc, sg.group_name asc, student_name asc, c.course_name asc;
-  and e.grade < 60
-  and ct.professor_role in ('lecturer', 'full_ownership')
-order by e.grade asc, sg.group_name asc, student_name asc, c.course_name asc;
