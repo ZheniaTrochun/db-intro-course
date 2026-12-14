@@ -9,12 +9,12 @@
 
 -- Рішення:
 
-select
-  c.course_name,
-  count(e.student_id) as student_count,
-  round(avg(e.grade), 2) as avg_grade
-from course c
-join enrolment e on c.course_id = e.course_id
-group by c.course_id, c.course_name
-having count(e.student_id) > 100
-order by student_count desc, c.course_name asc;
+SELECT
+    c.course_name,
+    COUNT(e.student_id) AS student_count,
+    ROUND(AVG(e.grade), 2) AS avg_grade
+FROM course c
+JOIN enrolment e ON c.course_id = e.course_id
+GROUP BY c.course_name
+HAVING COUNT(e.student_id) > 100
+ORDER BY student_count DESC, c.course_name;

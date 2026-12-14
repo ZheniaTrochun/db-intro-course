@@ -11,26 +11,26 @@
 --          - назвою курсу, потім за типом активності, потім за іменем
 
 -- Рішення:
-select
-  p.first_name || ' ' || p.last_name as full_name,
-  c.course_name,
-  'запис на курс' as activity_type
-from enrolment e
-join student s on e.student_id = s.student_id
-join person p on s.person_id = p.person_id
-join course c on e.course_id = c.course_id
-where c.course_status = 'active'
+SELECT
+    per.first_name || ' ' || per.last_name AS full_name,
+    c.course_name,
+    'запис на курс' AS activity_type
+FROM student s
+JOIN person per ON s.person_id = per.person_id
+JOIN enrolment e ON s.student_id = e.student_id
+JOIN course c ON e.course_id = c.course_id
+WHERE c.course_status = 'active'
 
-union all
+UNION ALL
 
-select
-  p.first_name || ' ' || p.last_name as full_name,
-  c.course_name,
-  'викладання курсу' as activity_type
-from course_teacher ct
-join professor pr on ct.professor_id = pr.professor_id
-join person p on pr.person_id = p.person_id
-join course c on ct.course_id = c.course_id
-where c.course_status = 'active'
+SELECT
+    per.first_name || ' ' || per.last_name AS full_name,
+    c.course_name,
+    'викладання курсу' AS activity_type
+FROM professor p
+JOIN person per ON p.person_id = per.person_id
+JOIN course_teacher ct ON p.professor_id = ct.professor_id
+JOIN course c ON ct.course_id = c.course_id
+WHERE c.course_status = 'active'
 
-order by course_name asc, activity_type asc, full_name asc;
+ORDER BY course_name, activity_type, full_name;

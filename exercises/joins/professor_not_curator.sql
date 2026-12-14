@@ -7,12 +7,15 @@
 --          - повним іменем викладача
 
 -- Рішення:
-select
-  p.first_name || ' ' || p.last_name as professor_name,
-  pr.job_title
-from professor pr
-join person p on pr.person_id = p.person_id
-left join student_group sg on pr.professor_id = sg.curator_id
-where pr.professor_status = 'active'
-  and sg.group_id is null
-order by professor_name asc;
+SELECT
+    p.first_name || ' ' || p.last_name AS professor_name,
+    pr.job_title
+FROM professor pr
+JOIN person p ON p.person_id = pr.person_id
+WHERE pr.professor_status = 'active'
+AND pr.professor_id NOT IN (
+    SELECT DISTINCT curator.professor_id
+    FROM student_group sg
+    JOIN professor curator ON sg.curator_id = curator.professor_id
+)
+ORDER BY professor_name;
