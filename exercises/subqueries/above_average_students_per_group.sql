@@ -36,5 +36,5 @@ SELECT student_grades.student_id,
 FROM student_grades
 JOIN group_grades ON group_grades.group_id = student_grades.group_id
 JOIN student_group sg ON sg.group_id = student_grades.group_id
-WHERE student_grades.avg_grade > group_grades.avg_grade
+WHERE ROUND(student_grades.avg_grade, 2) > ROUND(group_grades.avg_grade, 2)
 ORDER BY sg.group_name, avg_student_grade DESC, student_grades.full_name, student_grades.student_id;
