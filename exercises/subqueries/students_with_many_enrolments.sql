@@ -13,23 +13,17 @@ with student_counts as (
   select
     s.student_id,
     p.first_name || ' ' || p.last_name as full_name,
-    p.first_name,
     count(e.course_id) as course_number
   from student s
   join person p on s.person_id = p.person_id
   left join enrolment e on s.student_id = e.student_id
   group by s.student_id, p.first_name, p.last_name
-),
-avg_enrolments as (
-  select avg(course_number)::numeric as avg_cnt
-  from student_counts
 )
 select
-  sc.student_id,
-  sc.full_name,
-  sc.course_number,
-  round(ae.avg_cnt, 2) as avg_number
-from student_counts sc
-cross join avg_enrolments ae
-where sc.course_number > ae.avg_cnt
-order by sc.course_number desc, sc.first_name asc, sc.student_id asc;
+  student_id,
+  full_name,
+  course_number,
+  round((select avg(course_number) from student_counts), 2) as avg_number
+from student_counts
+where course_number > (select avg(course_number) from student_counts)
+order by course_number desc, full_name, student_id;

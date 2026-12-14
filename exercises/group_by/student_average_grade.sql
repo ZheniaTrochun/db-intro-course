@@ -12,24 +12,29 @@
 -- Рішення:
 with student_avg as (
   select
-    s.student_id,
-    p.first_name || ' ' || p.last_name as full_name,
-    p.first_name,
-    avg(e.grade) as raw_student_avg,
-    sg.group_id,
-    sg.group_name
-  from student s
-  join person p on s.person_id = p.person_id
-  join enrolment e on s.student_id = e.student_id
-  join student_group_assignment sga on s.student_id = sga.student_id
-  join student_group sg on sga.group_id = sg.group_id
-  group by s.student_id, p.first_name, p.last_name, sg.group_id, sg.group_name
+    student_id,
+    avg(grade) as avg_grade
+  from enrolment
+  group by student_id
+),
+group_avg as (
+  select
+    sga.group_id,
+    avg(e.grade) as avg_grade
+  from student_group_assignment sga
+  join enrolment e on sga.student_id = e.student_id
+  group by sga.group_id
 )
 select
-  student_id,
-  full_name,
-  round(raw_student_avg, 2) as avg_student_grade,
-  group_name,
-  round(avg(raw_student_avg) over (partition by group_id), 2) as avg_group_grade
-from student_avg
-order by group_name asc, first_name asc, student_id asc;
+  s.student_id,
+  p.first_name || ' ' || p.last_name as full_name,
+  round(sa.avg_grade, 2) as avg_student_grade,
+  sg.group_name,
+  round(ga.avg_grade, 2) as avg_group_grade
+from student s
+join person p on s.person_id = p.person_id
+join student_avg sa on s.student_id = sa.student_id
+join student_group_assignment sga on s.student_id = sga.student_id
+join student_group sg on sga.group_id = sg.group_id
+join group_avg ga on sg.group_id = ga.group_id
+order by sg.group_name, full_name, s.student_id;

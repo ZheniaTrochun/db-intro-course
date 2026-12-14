@@ -8,11 +8,22 @@
 --          - мінімальним роком (зростання), потім за назвою курсу
 
 -- Рішення:
+with recursive levels as (
+  select course_id, 1 as lvl
+  from course
+  where course_id not in (select course_id from course_prerequisite)
+
+  union all
+
+  select cp.course_id, l.lvl + 1
+  from course_prerequisite cp
+  join levels l on cp.prerequisite_course_id = l.course_id
+)
 select
   c.course_id,
   c.course_name,
-  min(date_part('year', e.created_at)::int) as min_year
+  max(l.lvl) as min_year
 from course c
-left join enrolment e on c.course_id = e.course_id
+join levels l on c.course_id = l.course_id
 group by c.course_id, c.course_name
-order by min_year asc, c.course_name asc;
+order by min_year, c.course_name;
