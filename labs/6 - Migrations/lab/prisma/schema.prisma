@@ -1,0 +1,91 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model authors {
+  author_id   Int     @id @default(autoincrement())
+  first_name  String  @db.VarChar(32)
+  last_name   String  @db.VarChar(32)
+  middle_name String? @db.VarChar(32)
+  books       books[]
+}
+
+model books {
+  book_id          Int        @id @default(autoincrement())
+  author_id        Int
+  genre_id         Int?
+  language_id      Int?
+  title            String     @db.VarChar(256)
+  isbn             String?    @unique @db.VarChar(13)
+  publication_year Int?       @db.SmallInt
+  pages            Int
+  authors          authors    @relation(fields: [author_id], references: [author_id], onDelete: NoAction, onUpdate: NoAction)
+  genres           genres?    @relation(fields: [genre_id], references: [genre_id], onDelete: NoAction, onUpdate: NoAction)
+  languages        languages? @relation(fields: [language_id], references: [language_id], onDelete: NoAction, onUpdate: NoAction)
+  loans            loans[]
+  reviews          reviews[]
+}
+
+model genres {
+  genre_id Int     @id @default(autoincrement())
+  name     String  @unique @db.VarChar(32)
+  books    books[]
+}
+
+model languages {
+  language_id Int     @id @default(autoincrement())
+  name        String  @unique @db.VarChar(32)
+  books       books[]
+}
+
+model loans {
+  loan_id     Int         @id @default(autoincrement())
+  reader_id   Int
+  book_id     Int
+  loan_status loan_status @default(issued)
+  loan_date   DateTime    @default(dbgenerated("CURRENT_DATE")) @db.Date
+  due_date    DateTime    @db.Date
+  return_date DateTime?   @db.Date
+  books       books       @relation(fields: [book_id], references: [book_id], onDelete: NoAction, onUpdate: NoAction)
+  readers     readers     @relation(fields: [reader_id], references: [reader_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model readers {
+  reader_id         Int           @id @default(autoincrement())
+  first_name        String        @db.VarChar(32)
+  last_name         String        @db.VarChar(32)
+  middle_name       String        @db.VarChar(32)
+  phone             String        @unique @db.VarChar(32)
+  email             String        @unique @db.VarChar(64)
+  registration_date DateTime      @default(dbgenerated("CURRENT_DATE")) @db.Date
+  reader_status     reader_status @default(active)
+  loans             loans[]
+  reviews           reviews[]
+}
+
+model reviews {
+  review_id  Int      @id @default(autoincrement())
+  reader_id  Int
+  book_id    Int
+  rating     Int      @db.SmallInt
+  comment    String?
+  created_at DateTime @default(now()) @db.Date
+  readers    readers  @relation(fields: [reader_id], references: [reader_id])
+  books      books    @relation(fields: [book_id], references: [book_id])
+}
+
+enum loan_status {
+  issued
+  returned
+  overdue
+}
+
+enum reader_status {
+  active
+  inactive
+}
