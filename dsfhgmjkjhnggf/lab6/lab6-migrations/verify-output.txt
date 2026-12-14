@@ -1,0 +1,18 @@
+{
+  "reviewId": 1,
+  "withReviews": [
+    {
+      "book_id": 1,
+      "title": "Маруся Чурай",
+      "weight_grams": 400,
+      "reviews": [
+        {
+          "review_id": 1,
+          "rating": 5,
+          "comment": "Чудова книга, швидко приїхала.",
+          "customer_id": 1
+        }
+      ]
+    }
+  ]
+}

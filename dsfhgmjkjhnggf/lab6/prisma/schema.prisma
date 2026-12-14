@@ -1,0 +1,137 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model authors {
+  author_id    Int            @id @default(autoincrement())
+  full_name    String         @db.VarChar(120)
+  birth_year   Int?
+  country      String         @db.VarChar(80)
+  book_authors book_authors[]
+}
+
+model book_authors {
+  book_id   Int
+  author_id Int
+  authors   authors @relation(fields: [author_id], references: [author_id], onDelete: NoAction, onUpdate: NoAction)
+  books     books   @relation(fields: [book_id], references: [book_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([book_id, author_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model books {
+  book_id          Int            @id @default(autoincrement())
+  isbn             String         @unique @db.VarChar(13)
+  title            String         @db.VarChar(200)
+  category_id      Int
+  publication_year Int
+  price            Decimal        @db.Decimal(8, 2)
+  stock_qty        Int            @default(0)
+  page_count       Int
+  weight_grams     Int            @default(400)
+  book_authors     book_authors[]
+  categories       categories     @relation(fields: [category_id], references: [category_id], onDelete: NoAction, onUpdate: NoAction)
+  order_items      order_items[]
+  promotions       promotions[]
+  reviews          reviews[]
+}
+
+model categories {
+  category_id Int     @id @default(autoincrement())
+  name        String  @unique @db.VarChar(80)
+  description String?
+  books       books[]
+}
+
+model cities {
+  city_id     Int         @id @default(autoincrement())
+  city_name   String      @db.VarChar(80)
+  region_name String      @db.VarChar(80)
+  country_iso String      @db.Char(2)
+  countries   countries   @relation(fields: [country_iso], references: [country_iso], onDelete: NoAction, onUpdate: NoAction)
+  customers   customers[]
+
+  @@unique([country_iso, city_name])
+}
+
+model countries {
+  country_iso  String   @id @db.Char(2)
+  country_name String   @unique @db.VarChar(80)
+  cities       cities[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model customers {
+  customer_id   Int      @id @default(autoincrement())
+  full_name     String   @db.VarChar(120)
+  email         String   @unique @db.VarChar(160)
+  phone         String?  @db.VarChar(20)
+  city_id       Int
+  registered_at DateTime @default(dbgenerated("CURRENT_DATE")) @db.Date
+  cities        cities   @relation(fields: [city_id], references: [city_id], onDelete: NoAction, onUpdate: NoAction)
+  orders        orders[]
+  reviews       reviews[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model order_items {
+  order_id   Int
+  book_id    Int
+  quantity   Int
+  unit_price Decimal @db.Decimal(8, 2)
+  books      books   @relation(fields: [book_id], references: [book_id], onDelete: NoAction, onUpdate: NoAction)
+  orders     orders  @relation(fields: [order_id], references: [order_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([order_id, book_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model orders {
+  order_id      Int           @id @default(autoincrement())
+  customer_id   Int
+  ordered_at    DateTime      @default(now()) @db.Timestamp(6)
+  status        String        @default("new") @db.VarChar(20)
+  shipping_city String        @db.VarChar(80)
+  order_items   order_items[]
+  customers     customers     @relation(fields: [customer_id], references: [customer_id], onDelete: NoAction, onUpdate: NoAction)
+  payments      payments?
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model payments {
+  payment_id Int      @id @default(autoincrement())
+  order_id   Int      @unique
+  amount     Decimal  @db.Decimal(10, 2)
+  method     String   @db.VarChar(20)
+  paid_at    DateTime @default(now()) @db.Timestamp(6)
+  orders     orders   @relation(fields: [order_id], references: [order_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model reviews {
+  review_id   Int       @id @default(autoincrement())
+  rating      Int
+  comment     String?
+  created_at  DateTime  @default(now()) @db.Timestamp(6)
+  book_id     Int
+  customer_id Int
+  books       books     @relation(fields: [book_id], references: [book_id], onDelete: NoAction, onUpdate: NoAction)
+  customers   customers @relation(fields: [customer_id], references: [customer_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model promotions {
+  promotion_id     Int     @id @default(autoincrement())
+  name             String  @db.VarChar(120)
+  book_id          Int?
+  discount_percent Decimal @db.Decimal(5, 2)
+  books            books?  @relation(fields: [book_id], references: [book_id], onDelete: NoAction, onUpdate: NoAction)
+}
