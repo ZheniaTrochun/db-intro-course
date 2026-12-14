@@ -15,11 +15,7 @@ SELECT
     p.first_name || ' ' || p.last_name AS full_name,
     ROUND(AVG(e.grade), 2) AS avg_student_grade,
     sg.group_name,
-    ROUND(
-        SUM(SUM(e.grade)) OVER (PARTITION BY sg.group_id)::numeric /
-        NULLIF(SUM(COUNT(e.grade)) OVER (PARTITION BY sg.group_id), 0),
-        2
-    ) AS avg_group_grade
+    ROUND(AVG(AVG(e.grade)) OVER (PARTITION BY sg.group_id), 2) AS avg_group_grade
 FROM student s
 INNER JOIN person p ON p.person_id = s.person_id
 INNER JOIN student_group_assignment sga ON sga.student_id = s.student_id
