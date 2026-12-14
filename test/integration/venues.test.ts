@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { rawQuery, useCleanDb } from '../helpers/db';
-import { createCity, createUser, createVenueType } from '../helpers/factories';
-import { proposeVenue } from '../../src/venues/service';
-import { ForeignKeyError, ValidationError } from '../../src/shared/errors';
+import { createCity, createUser, createVenue, createVenueType } from '../helpers/factories';
+import { proposeVenue, moderateVenue, deleteRejectedVenue } from '../../src/venues/service';
+import { venuesByCity, venueDetails } from '../../src/venues/repository';
+import { ConflictError, ForeignKeyError, ForbiddenError, ValidationError } from '../../src/shared/errors';
 
 useCleanDb();
 const count = async (t: string) => (await rawQuery(`SELECT COUNT(*)::int AS n FROM ${t}`)).rows[0].n;
@@ -35,5 +36,76 @@ describe('proposeVenue', () => {
     const city = await createCity(), user = await createUser();
     await expect(proposeVenue({ ...base(city, user, []), latitude: 100 })).rejects.toBeInstanceOf(ValidationError);
     expect(await count('venue')).toBe(0);
+  });
+});
+
+describe('venue moderation and repository', () => {
+  it('moderates a pending venue and creates a moderation action', async () => {
+    const moderator = await createUser('moderator');
+    const venueId = await createVenue({ status: 'pending' });
+
+    const venue = await moderateVenue({
+      venueId,
+      moderatorId: moderator,
+      action: 'approve',
+      note: 'Looks good',
+    });
+
+    expect(venue?.status).toBe('approved');
+    const actions = await rawQuery(
+      'SELECT action, note FROM moderation_action WHERE venue_id = $1',
+      [venueId],
+    );
+    expect(actions.rows).toEqual([{ action: 'approve', note: 'Looks good' }]);
+  });
+
+  it('rejects repeated moderation and non-moderator actors', async () => {
+    const moderator = await createUser('moderator');
+    const user = await createUser('user');
+    const venueId = await createVenue({ status: 'pending' });
+
+    await moderateVenue({ venueId, moderatorId: moderator, action: 'reject' });
+    await expect(
+      moderateVenue({ venueId, moderatorId: moderator, action: 'approve' }),
+    ).rejects.toBeInstanceOf(ConflictError);
+
+    const secondVenueId = await createVenue({ status: 'pending' });
+    await expect(
+      moderateVenue({ venueId: secondVenueId, moderatorId: user, action: 'approve' }),
+    ).rejects.toBeInstanceOf(ForbiddenError);
+  });
+
+  it('deletes only a rejected venue and rolls back on a pending venue', async () => {
+    const moderator = await createUser('moderator');
+    const rejectedId = await createVenue({ status: 'rejected' });
+    const pendingId = await createVenue({ status: 'pending' });
+
+    await expect(
+      deleteRejectedVenue({ venueId: pendingId, moderatorId: moderator }),
+    ).rejects.toBeInstanceOf(ConflictError);
+    expect(await count('venue')).toBe(2);
+
+    await expect(
+      deleteRejectedVenue({ venueId: rejectedId, moderatorId: moderator }),
+    ).resolves.toMatchObject({ venueId: rejectedId, photos: 0, reports: 0 });
+    expect(await count('venue')).toBe(1);
+  });
+
+  it('lists venues by city with pagination and loads venue menu', async () => {
+    const cityId = await createCity();
+    const venueId = await createVenue({ cityId, status: 'approved' });
+    await rawQuery(
+      `INSERT INTO menu_item(venue_id, name, description, price)
+       VALUES ($1, 'Shawarma', 'Classic', '120.00')`,
+      [venueId],
+    );
+
+    const page = await venuesByCity(cityId, { status: 'approved', limit: 10, offset: 0 });
+    expect(page.total).toBe(1);
+    expect(page.items[0].venue_id).toBe(venueId);
+
+    const details = await venueDetails(venueId);
+    expect(details.menu).toHaveLength(1);
+    expect(details.menu[0].name).toBe('Shawarma');
   });
 });
