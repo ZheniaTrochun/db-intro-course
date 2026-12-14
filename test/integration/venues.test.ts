@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { rawQuery, useCleanDb } from '../helpers/db';
-import { createCity, createUser, createVenue, createVenueType } from '../helpers/factories';
+import { createCity, createReview, createUser, createVenue, createVenueType } from '../helpers/factories';
 import { proposeVenue, moderateVenue, deleteRejectedVenue } from '../../src/venues/service';
 import { venuesByCity, venueDetails } from '../../src/venues/repository';
 import { ConflictError, ForeignKeyError, ForbiddenError, ValidationError } from '../../src/shared/errors';
@@ -75,6 +75,22 @@ describe('venue moderation and repository', () => {
     ).rejects.toBeInstanceOf(ForbiddenError);
   });
 
+  it('allows only one concurrent moderation of a pending venue', async () => {
+    const moderator = await createUser('moderator');
+    const secondModerator = await createUser('admin');
+    const venueId = await createVenue({ status: 'pending' });
+
+    const results = await Promise.allSettled([
+      moderateVenue({ venueId, moderatorId: moderator, action: 'approve' }),
+      moderateVenue({ venueId, moderatorId: secondModerator, action: 'reject' }),
+    ]);
+
+    expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
+    const rejected = results.find((result) => result.status === 'rejected') as PromiseRejectedResult;
+    expect(rejected.reason).toBeInstanceOf(ConflictError);
+    expect(await count('moderation_action')).toBe(1);
+  });
+
   it('deletes only a rejected venue and rolls back on a pending venue', async () => {
     const moderator = await createUser('moderator');
     const rejectedId = await createVenue({ status: 'rejected' });
@@ -89,6 +105,72 @@ describe('venue moderation and repository', () => {
       deleteRejectedVenue({ venueId: rejectedId, moderatorId: moderator }),
     ).resolves.toMatchObject({ venueId: rejectedId, photos: 0, reports: 0 });
     expect(await count('venue')).toBe(1);
+  });
+
+  it('cleans venue and review photos and reports before deleting a rejected venue', async () => {
+    const venueId = await createVenue({ status: 'rejected' });
+    const userId = await createUser();
+    const reviewId = await createReview({ venueId, userId });
+    const commentId = (await rawQuery(
+      `INSERT INTO review_comment(review_id, user_id, text)
+       VALUES ($1, $2, 'reported comment') RETURNING review_comment_id`,
+      [reviewId, userId],
+    )).rows[0].review_comment_id;
+
+    await rawQuery(
+      `WITH new_photo AS (
+         INSERT INTO photo(uploaded_by, url) VALUES ($1, $2) RETURNING photo_id
+       )
+       INSERT INTO photo_venue(photo_id, venue_id)
+       SELECT photo_id, $3 FROM new_photo`,
+      [userId, 'https://img.test/venue.jpg', venueId],
+    );
+    await rawQuery(
+      `WITH new_photo AS (
+         INSERT INTO photo(uploaded_by, url) VALUES ($1, $2) RETURNING photo_id
+       )
+       INSERT INTO photo_review(photo_id, review_id)
+       SELECT photo_id, $3 FROM new_photo`,
+      [userId, 'https://img.test/review.jpg', reviewId],
+    );
+    await rawQuery(
+      `WITH new_report AS (
+         INSERT INTO report(reporter_id, reason) VALUES ($1, 'venue issue') RETURNING report_id
+       )
+       INSERT INTO report_venue(report_id, venue_id)
+       SELECT report_id, $2 FROM new_report`,
+      [userId, venueId],
+    );
+    await rawQuery(
+      `WITH new_report AS (
+         INSERT INTO report(reporter_id, reason) VALUES ($1, 'review issue') RETURNING report_id
+       )
+       INSERT INTO report_review(report_id, review_id)
+       SELECT report_id, $2 FROM new_report`,
+      [userId, reviewId],
+    );
+    await rawQuery(
+      `WITH new_report AS (
+         INSERT INTO report(reporter_id, reason) VALUES ($1, 'comment issue') RETURNING report_id
+       )
+       INSERT INTO report_comment(report_id, comment_id)
+       SELECT report_id, $2 FROM new_report`,
+      [userId, commentId],
+    );
+
+    expect(await count('photo')).toBe(2);
+    expect(await count('report')).toBe(3);
+
+    await expect(deleteRejectedVenue({ venueId })).resolves.toMatchObject({
+      venueId,
+      photos: 2,
+      reports: 3,
+    });
+    expect(await count('venue')).toBe(0);
+    expect(await count('review')).toBe(0);
+    expect(await count('review_comment')).toBe(0);
+    expect(await count('photo')).toBe(0);
+    expect(await count('report')).toBe(0);
   });
 
   it('lists venues by city with pagination and loads venue menu', async () => {
