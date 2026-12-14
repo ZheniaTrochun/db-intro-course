@@ -15,7 +15,6 @@ with student_avg as (
   select
     s.student_id,
     p.first_name || ' ' || p.last_name as full_name,
-    p.first_name,
     sga.group_id,
     avg(e.grade) as avg_student_raw
   from enrolment e
@@ -40,13 +39,13 @@ select
   sa.student_id,
   sa.full_name,
   ga.group_name,
-  round(sa.avg_student_raw::numeric, 2) as avg_student_grade,
-  round(ga.avg_group_raw::numeric, 2) as avg_group_grade
+  round(sa.avg_student_raw, 2) as avg_student_grade,
+  round(ga.avg_group_raw, 2) as avg_group_grade
 from student_avg sa
 join group_avg ga on sa.group_id = ga.group_id
-where sa.avg_student_raw > ga.avg_group_raw
+where round(sa.avg_student_raw, 2) > round(ga.avg_group_raw, 2)
 order by
   ga.group_name asc,
   avg_student_grade desc,
-  sa.first_name asc,
+  sa.full_name asc,
   sa.student_id asc;
