@@ -17,9 +17,9 @@ WITH ranked AS (
         e.student_id,
         e.grade,
         pe.first_name || ' ' || pe.last_name AS student_full_name,
-        RANK() OVER (
+        ROW_NUMBER() OVER (
             PARTITION BY e.course_id
-            ORDER BY e.grade DESC
+            ORDER BY e.grade DESC, pe.first_name || ' ' || pe.last_name, e.student_id
         ) AS rank
     FROM enrolment e
     JOIN student st ON st.student_id = e.student_id
