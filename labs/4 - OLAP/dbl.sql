@@ -35,3 +35,27 @@ SELECT t.full_name,
 FROM lease_agreement l
 RIGHT JOIN tenant t ON l.tenant_id = t.tenant_id
 GROUP BY t.tenant_id, t.full_name;
+
+-- Договори з орендою вище середньої
+SELECT lease_id, rental_amount
+FROM lease_agreement
+WHERE rental_amount > (
+    SELECT AVG(rental_amount)
+    FROM lease_agreement
+);
+
+-- Кількість заявок кожного орендаря
+SELECT t.full_name,
+       (SELECT COUNT(*)
+        FROM application a
+        WHERE a.tenant_id = t.tenant_id) AS application_count
+FROM tenant t;
+
+-- Власники з кількістю об'єктів вище середньої
+SELECT owner_id, COUNT(*) AS property_count
+FROM property
+GROUP BY owner_id
+HAVING COUNT(*) > (
+    SELECT COUNT(*)::numeric / COUNT(DISTINCT owner_id)
+    FROM property
+);
