@@ -24,3 +24,10 @@ WHERE application_id = 5;
 
 -- Перевірка змін
 SELECT * FROM application;
+
+-- Видалення відхиленої заявки
+DELETE FROM application
+WHERE application_id = 5 AND status = 'відхилено';
+
+-- Перевірка видалення
+SELECT * FROM application;
