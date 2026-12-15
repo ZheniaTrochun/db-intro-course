@@ -105,9 +105,7 @@ export async function moderateVenue(input: ModerateVenueInput) {
     const venueResult = await tx.orm.public.Venue.where({
       venueId: input.venueId,
     }).first();
-    return venueResult
-      ? { ...venueResult, moderationAction: created }
-      : venueResult;
+    return { ...venueResult!, moderationAction: created };
   });
 }
 

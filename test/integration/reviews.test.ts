@@ -67,6 +67,15 @@ describe('createReviewWithPhotos', () => {
     await expect(createReviewWithPhotos(input(venueId, userId))).rejects.toBeInstanceOf(ForbiddenError);
     expect(await count('review')).toBe(0);
   });
+
+  it('review without photos is fine, unknown author is not', async () => {
+    const { venueId, userId } = await setup();
+    const r = await createReviewWithPhotos(input(venueId, userId, []));
+    expect(r.photos).toEqual([]);
+    expect(await count('photo')).toBe(0);
+    await expect(createReviewWithPhotos(input(venueId, 9999))).rejects.toBeInstanceOf(NotFoundError);
+    expect(await count('review')).toBe(1);
+  });
 });
 
 describe('editReview', () => {
@@ -106,6 +115,23 @@ describe('editReview', () => {
     await expect(editReview({ reviewId: 9999, userId, expectedUpdatedAt: r.updatedAt, rating: 1 }))
       .rejects.toBeInstanceOf(NotFoundError);
   });
+
+  it('changes only the passed fields', async () => {
+    const { venueId, userId } = await setup();
+    const r = await createReviewWithPhotos(input(venueId, userId));
+    const e = await editReview({ reviewId: r.reviewId, userId, expectedUpdatedAt: r.updatedAt, visitedOn: '2026-02-01' });
+    expect(e?.visitedOn).toBe('2026-02-01');
+    expect(e?.rating).toBe(8);
+    expect(e?.text).toBe('Смачно');
+  });
+
+  it('a review hidden by a moderator cannot be edited', async () => {
+    const { venueId, userId } = await setup();
+    const r = await createReviewWithPhotos(input(venueId, userId));
+    await rawQuery("UPDATE review SET status = 'hidden' WHERE review_id = $1", [r.reviewId]);
+    await expect(editReview({ reviewId: r.reviewId, userId, expectedUpdatedAt: r.updatedAt, text: 'нове' }))
+      .rejects.toBeInstanceOf(ForbiddenError);
+  });
 });
 
 describe('deleteReview', () => {
@@ -141,5 +167,12 @@ describe('deleteReview', () => {
 
   it('unknown review gives NotFoundError', async () => {
     await expect(deleteReview({ reviewId: 9999, userId: await createUser() })).rejects.toBeInstanceOf(NotFoundError);
+  });
+
+  it('a review without photos, comments and reports is deleted too', async () => {
+    const { venueId, userId } = await setup();
+    const r = await createReviewWithPhotos(input(venueId, userId, []));
+    expect(await deleteReview({ reviewId: r.reviewId, userId })).toEqual({ reviewId: r.reviewId, comments: 0, photos: 0, reports: 0 });
+    expect(await count('review')).toBe(0);
   });
 });

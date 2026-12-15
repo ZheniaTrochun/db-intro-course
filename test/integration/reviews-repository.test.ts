@@ -41,6 +41,13 @@ describe('latestVenueReviews', () => {
   it('bad page parameters do not reach the DB', async () => {
     await expect(latestVenueReviews(1, { limit: 0 })).rejects.toBeInstanceOf(ValidationError);
   });
+
+  it('review whose author row is gone shows no author', async () => {
+    const venueId = await createVenue({ status: 'approved' });
+    const id = await reviewAt(venueId, '2026-03-01 12:00+02');
+    await rawQuery('UPDATE review SET user_id = NULL WHERE review_id = $1', [id]);
+    expect((await latestVenueReviews(venueId)).items[0].author).toBeNull();
+  });
 });
 
 describe('userFavorites', () => {
