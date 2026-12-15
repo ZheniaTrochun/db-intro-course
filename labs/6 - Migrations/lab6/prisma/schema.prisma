@@ -1,0 +1,214 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Customer {
+  customer_id    Int      @id @default(autoincrement())
+  full_name      String   @db.VarChar(100)
+  email          String   @unique @db.VarChar(100)
+  registered_at  DateTime @default(now()) @db.Timestamp(6)
+
+  orders         Order[]
+  reviews        Review[]
+  wishlist_items WishlistItem[]
+
+  @@map("customers")
+}
+
+model Prefecture {
+  prefecture_id Int    @id @default(autoincrement())
+  name          String @unique @db.VarChar(100)
+
+  regions       Region[]
+
+  @@map("prefectures")
+}
+
+model Region {
+  region_id     Int    @id @default(autoincrement())
+  name          String @unique @db.VarChar(100)
+  prefecture_id Int
+
+  prefecture    Prefecture @relation(fields: [prefecture_id], references: [prefecture_id], onDelete: NoAction, onUpdate: NoAction)
+  producers     Producer[]
+
+  @@map("regions")
+}
+
+model Producer {
+  producer_id Int    @id @default(autoincrement())
+  name        String @unique @db.VarChar(100)
+  region_id   Int
+
+  region      Region    @relation(fields: [region_id], references: [region_id], onDelete: NoAction, onUpdate: NoAction)
+  products    Product[]
+
+  @@map("producers")
+}
+
+model Product {
+  product_id      Int     @id @default(autoincrement())
+  sku             String  @unique @db.VarChar(20)
+  name            String  @db.VarChar(100)
+  tea_type        String  @db.VarChar(10)
+  form            String  @db.VarChar(10)
+  harvest_year    Int
+  weight_g        Int
+  price           Decimal @db.Decimal(10, 2)
+  stock_qty       Int     @default(0)
+  producer_id     Int
+  is_active       Boolean @default(true)
+
+  producer        Producer @relation(fields: [producer_id], references: [producer_id], onDelete: NoAction, onUpdate: NoAction)
+  product_flavors ProductFlavor[]
+  order_items     OrderItem[]
+  reviews         Review[]
+  shipment_items  ShipmentItem[]
+  wishlist_items  WishlistItem[]
+
+  @@map("products")
+}
+
+model Flavor {
+  flavor_id       Int    @id @default(autoincrement())
+  name            String @unique @db.VarChar(50)
+
+  product_flavors ProductFlavor[]
+
+  @@map("flavors")
+}
+
+model ProductFlavor {
+  product_id Int
+  flavor_id  Int
+
+  product    Product @relation(fields: [product_id], references: [product_id], onDelete: NoAction, onUpdate: NoAction)
+  flavor     Flavor  @relation(fields: [flavor_id], references: [flavor_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([product_id, flavor_id])
+  @@map("product_flavors")
+}
+
+model PostalCode {
+  postal_code String  @id @db.Char(5)
+  city        String  @db.VarChar(100)
+
+  orders      Order[]
+
+  @@map("postal_codes")
+}
+
+model Order {
+  order_id             Int      @id @default(autoincrement())
+  customer_id          Int
+  order_date           DateTime @default(now()) @db.Timestamp(6)
+  status               String   @default("new") @db.VarChar(20)
+  delivery_street      String   @db.VarChar(150)
+  delivery_postal_code String   @db.Char(5)
+
+  customer             Customer   @relation(fields: [customer_id], references: [customer_id], onDelete: NoAction, onUpdate: NoAction)
+  postal_code          PostalCode @relation(fields: [delivery_postal_code], references: [postal_code], onDelete: NoAction, onUpdate: NoAction)
+  order_items          OrderItem[]
+  payment              Payment?
+
+  @@map("orders")
+}
+
+model OrderItem {
+  order_id     Int
+  product_id   Int
+  product_name String  @db.VarChar(100)
+  quantity     Int
+  unit_price   Decimal @db.Decimal(10, 2)
+
+  order        Order   @relation(fields: [order_id], references: [order_id], onDelete: NoAction, onUpdate: NoAction)
+  product      Product @relation(fields: [product_id], references: [product_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([order_id, product_id])
+  @@map("order_items")
+}
+
+model Payment {
+  payment_id Int       @id @default(autoincrement())
+  order_id   Int       @unique
+  amount     Decimal   @db.Decimal(10, 2)
+  method     String    @db.VarChar(20)
+  status     String    @default("pending") @db.VarChar(20)
+  paid_at    DateTime? @db.Timestamp(6)
+
+  order      Order     @relation(fields: [order_id], references: [order_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("payments")
+}
+
+model Review {
+  review_id   Int      @id @default(autoincrement())
+  product_id  Int
+  customer_id Int
+  rating      Int
+  comment     String?
+  created_at  DateTime @default(now()) @db.Timestamp(6)
+
+  product     Product  @relation(fields: [product_id], references: [product_id], onDelete: NoAction, onUpdate: NoAction)
+  customer    Customer @relation(fields: [customer_id], references: [customer_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([product_id, customer_id])
+  @@map("reviews")
+}
+
+model Supplier {
+  supplier_id   Int    @id @default(autoincrement())
+  name          String @unique @db.VarChar(100)
+  city          String @db.VarChar(100)
+  contact_email String @db.VarChar(100)
+
+  shipments     Shipment[]
+
+  @@map("suppliers")
+}
+
+model Shipment {
+  shipment_id     Int       @id @default(autoincrement())
+  supplier_id     Int
+  shipped_date    DateTime  @db.Date
+  arrival_date    DateTime? @db.Date
+  received_date   DateTime? @db.Date
+  customs_status  String    @db.VarChar(20)
+  tracking_number String    @unique @db.VarChar(30)
+  shipping_cost   Decimal   @db.Decimal(10, 2)
+
+  supplier        Supplier  @relation(fields: [supplier_id], references: [supplier_id], onDelete: NoAction, onUpdate: NoAction)
+  shipment_items  ShipmentItem[]
+
+  @@map("shipments")
+}
+
+model ShipmentItem {
+  shipment_id Int
+  product_id  Int
+  quantity    Int
+  unit_cost   Decimal @db.Decimal(10, 2)
+
+  shipment    Shipment @relation(fields: [shipment_id], references: [shipment_id], onDelete: NoAction, onUpdate: NoAction)
+  product     Product  @relation(fields: [product_id], references: [product_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([shipment_id, product_id])
+  @@map("shipment_items")
+}
+
+model WishlistItem {
+  customer_id Int
+  product_id  Int
+  added_at    DateTime @default(now()) @db.Timestamp(6)
+
+  customer    Customer @relation(fields: [customer_id], references: [customer_id], onDelete: Cascade)
+  product     Product  @relation(fields: [product_id], references: [product_id], onDelete: Cascade)
+
+  @@id([customer_id, product_id])
+  @@map("wishlist_items")
+}
