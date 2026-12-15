@@ -8,3 +8,12 @@
 --          - кількістю студентів (спадання), потім за назвою курсу
 
 -- Рішення:
+SELECT
+    c.course_name,
+    count(DISTINCT e.student_id) AS student_count,
+    round(avg(e.grade)::numeric, 2) AS avg_grade
+FROM course c
+INNER JOIN enrolment e USING (course_id)
+GROUP BY c.course_id, c.course_name
+HAVING count(DISTINCT e.student_id) > 100
+ORDER BY student_count DESC, c.course_name;

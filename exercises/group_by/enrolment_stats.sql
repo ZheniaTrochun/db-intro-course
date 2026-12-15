@@ -9,3 +9,11 @@
 --          - роком запису на курс (зростання)
 
 -- Рішення:
+SELECT
+    EXTRACT(YEAR FROM e.created_at)::int AS enrolment_year,
+    count(DISTINCT e.course_id) AS number_of_courses,
+    count(*) AS number_of_enrolments,
+    count(e.grade) AS number_of_graded_enrolments
+FROM enrolment e
+GROUP BY enrolment_year
+ORDER BY enrolment_year;

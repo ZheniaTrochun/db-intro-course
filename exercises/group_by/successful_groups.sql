@@ -8,3 +8,14 @@
 --          - середнім балом (спадання), потім за назвою групи
 
 -- Рішення:
+SELECT
+    sg.group_name,
+    count(DISTINCT sga.student_id) AS student_count,
+    round(avg(e.grade)::numeric, 2) AS avg_grade
+FROM student_group sg
+INNER JOIN student_group_assignment sga USING (group_id)
+INNER JOIN enrolment e USING (student_id)
+WHERE e.grade IS NOT NULL
+GROUP BY sg.group_id, sg.group_name
+HAVING avg(e.grade) > 75
+ORDER BY avg_grade DESC, sg.group_name;
