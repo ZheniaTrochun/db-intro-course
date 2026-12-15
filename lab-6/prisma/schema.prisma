@@ -1,0 +1,102 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Customer {
+  customerId       Int              @id @default(autoincrement()) @map("customer_id")
+  firstName        String           @db.VarChar(60) @map("first_name")
+  lastName         String           @db.VarChar(60) @map("last_name")
+  phone            String           @db.VarChar(20)
+  email            String?          @db.VarChar(254)
+  registrationDate DateTime         @default(now()) @db.Date @map("registration_date")
+  isActive         Boolean          @default(true) @map("is_active")
+  memberships      Membership[]
+  enrollments      Enrollment[]
+  reviews          TrainingReview[]
+
+  @@map("customers")
+}
+
+model Trainer {
+  trainerId     Int        @id @default(autoincrement()) @map("trainer_id")
+  firstName     String     @db.VarChar(60) @map("first_name")
+  lastName      String     @db.VarChar(60) @map("last_name")
+  phone         String     @unique @db.VarChar(20)
+  specialization String   @db.VarChar(100)
+  trainings     Training[]
+
+  @@map("trainers")
+}
+
+model Membership {
+  membershipId Int       @id @default(autoincrement()) @map("membership_id")
+  customerId   Int       @map("customer_id")
+  type         String    @db.VarChar(40)
+  startDate    DateTime  @db.Date @map("start_date")
+  endDate      DateTime  @db.Date @map("end_date")
+  price        Decimal   @db.Decimal(10, 2)
+  status       String    @default("active") @db.VarChar(20)
+  customer     Customer  @relation(fields: [customerId], references: [customerId], onUpdate: Cascade, onDelete: Restrict)
+  payments     Payment[]
+
+  @@map("memberships")
+}
+
+model Payment {
+  paymentId     Int        @id @default(autoincrement()) @map("payment_id")
+  membershipId  Int        @map("membership_id")
+  paymentDate   DateTime   @default(now()) @db.Date @map("payment_date")
+  amount        Decimal    @db.Decimal(10, 2)
+  paymentMethod String     @db.VarChar(20) @map("payment_method")
+  membership    Membership @relation(fields: [membershipId], references: [membershipId], onUpdate: Cascade, onDelete: Restrict)
+
+  @@map("payments")
+}
+
+model Training {
+  trainingId      Int              @id @default(autoincrement()) @map("training_id")
+  trainerId       Int              @map("trainer_id")
+  trainingName    String           @db.VarChar(100) @map("training_name")
+  trainingDate    DateTime         @db.Date @map("training_date")
+  startTime       DateTime         @db.Time(6) @map("start_time")
+  durationMinutes Int              @map("duration_minutes")
+  capacity        Int
+  trainer         Trainer          @relation(fields: [trainerId], references: [trainerId], onUpdate: Cascade, onDelete: Restrict)
+  enrollments     Enrollment[]
+  reviews         TrainingReview[]
+
+  @@map("trainings")
+}
+
+model Enrollment {
+  enrollmentId     Int       @id @default(autoincrement()) @map("enrollment_id")
+  customerId       Int       @map("customer_id")
+  trainingId       Int       @map("training_id")
+  enrollmentDate   DateTime  @default(now()) @db.Date @map("enrollment_date")
+  attendanceStatus String    @default("registered") @db.VarChar(20) @map("attendance_status")
+  customer         Customer  @relation(fields: [customerId], references: [customerId], onUpdate: Cascade, onDelete: Restrict)
+  training         Training  @relation(fields: [trainingId], references: [trainingId], onUpdate: Cascade, onDelete: Restrict)
+
+  @@unique([customerId, trainingId])
+  @@map("enrollments")
+}
+
+model TrainingReview {
+  reviewId   Int       @id @default(autoincrement()) @map("review_id")
+  customerId Int       @map("customer_id")
+  trainingId Int       @map("training_id")
+  rating     Int
+  comment    String?
+  createdAt  DateTime  @default(now()) @db.Timestamp(6) @map("created_at")
+  customer   Customer  @relation(fields: [customerId], references: [customerId], onUpdate: Cascade, onDelete: Restrict)
+  training   Training  @relation(fields: [trainingId], references: [trainingId], onUpdate: Cascade, onDelete: Restrict)
+
+  @@unique([customerId, trainingId])
+  @@index([trainingId])
+  @@map("training_reviews")
+}

@@ -1,0 +1,7 @@
+-- Baseline for the six tables created in laboratory work 2.
+-- The database already contains customers, trainers, memberships,
+-- payments, trainings and enrollments.
+-- Before using migrate dev on that existing database, mark this
+-- baseline as applied with:
+-- npx prisma migrate resolve --applied 20261213000000_baseline_existing_schema
+-- This file intentionally does not recreate existing tables.
