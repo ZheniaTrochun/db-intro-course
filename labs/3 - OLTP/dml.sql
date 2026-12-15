@@ -16,3 +16,11 @@ VALUES (3, 4, '2026-12-15', 'в обробці');
 
 -- Перевірка доданої заявки
 SELECT * FROM application;
+
+-- Зміна статусу заявки
+UPDATE application
+SET status = 'відхилено'
+WHERE application_id = 5;
+
+-- Перевірка змін
+SELECT * FROM application;
