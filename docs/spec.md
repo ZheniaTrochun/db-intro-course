@@ -91,7 +91,7 @@ flowchart TD
 
 ## 6. Модель даних
 
-Джерело істини — `migrations/initial_schema.sql`: 25 таблиць, 9 типів ENUM, 9 CHECK-обмежень, 7 тригерів, 31 індекс.
+Джерело істини — `migrations/001_initial_schema.sql` і `migrations/002_add_indexes.sql`: 25 таблиць, 9 типів ENUM, 9 CHECK-обмежень, 7 тригерів, 36 індексів.
 
 ### 6.1. ER-діаграма
 
@@ -222,7 +222,7 @@ erDiagram
 
 ### 6.5. Індекси
 
-31 індекс створюється автоматично: 25 для первинних ключів і 6 для UNIQUE (`users.email`, `venue_type.name`, `feature.name`, `working_hours`, `review`, `promotion_stat`).
+36 індексів: 31 створюється автоматично (25 для первинних ключів і 6 для UNIQUE: `users.email`, `venue_type.name`, `feature.name`, `working_hours`, `review`, `promotion_stat`), ще 5 додає `migrations/002_add_indexes.sql` під запити зрізів. Докладно в `docs/schema.md`, розділ «Стратегія індексування».
 
 ### 6.6. Нормалізація
 Схема перебуває у 3НФ. Окремо виділено:
@@ -482,12 +482,11 @@ shawarmap/
 ├── labs/                        лабораторні (не змінюються)
 ├── docs/
 │   ├── CONTRIBUTIONS.md
-│   ├── README.md
 │   ├── orm-cheatsheet.md
 │   ├── queries.md
 │   └── schema.md
 ├── init-scripts/                create_3nf.sql, example_data_3nf.sql
-├── migrations/initial_schema.sql
+├── migrations/                  001_initial_schema.sql, 002_add_indexes.sql
 ├── scripts/                     db.ts, migrate.ts, seed.ts
 ├── seed/seed.sql
 ├── src/
