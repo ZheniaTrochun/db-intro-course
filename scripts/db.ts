@@ -25,6 +25,8 @@ export async function migrate(url: string): Promise<void> {
 	await withClient(url, async (c) => {
 		await c.query(`CREATE TABLE IF NOT EXISTS schema_migrations (
 			filename TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`);
+		// раніше перша міграція звалась initial_schema.sql, щоб стара база не накотила її вдруге
+		await c.query("UPDATE schema_migrations SET filename = '001_initial_schema.sql' WHERE filename = 'initial_schema.sql'");
 		const { rows } = await c.query<{ filename: string }>('SELECT filename FROM schema_migrations');
 		const applied = new Set(rows.map((r) => r.filename));
 		let changed = false;
