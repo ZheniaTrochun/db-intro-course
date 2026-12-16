@@ -1,0 +1,129 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model bookings {
+  booking_id  Int       @id @default(autoincrement())
+  customer_id Int
+  status      String    @default("pending") @db.VarChar(20)
+  created_at  DateTime  @default(now()) @db.Timestamp(6)
+  expires_at  DateTime  @db.Timestamp(6)
+  customers   customers @relation(fields: [customer_id], references: [customer_id], onDelete: NoAction, onUpdate: NoAction)
+  payments    payments?
+  tickets     tickets[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model customers {
+  customer_id Int        @id @default(autoincrement())
+  first_name  String     @db.VarChar(50)
+  last_name   String     @db.VarChar(50)
+  email       String     @unique @db.VarChar(100)
+  birth_date  DateTime?  @db.Date
+  created_at  DateTime   @default(now()) @db.Timestamp(6)
+  bookings    bookings[]
+}
+
+model genres {
+  genre_id     Int            @id @default(autoincrement())
+  name         String         @unique @db.VarChar(50)
+  movie_genres movie_genres[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model halls {
+  hall_id    Int          @id @default(autoincrement())
+  name       String       @unique @db.VarChar(50)
+  hall_type  String       @default("standard") @db.VarChar(20)
+  screenings screenings[]
+  seats      seats[]
+}
+
+model movie_genres {
+  movie_id Int
+  genre_id Int
+  genres   genres @relation(fields: [genre_id], references: [genre_id], onDelete: Cascade, onUpdate: NoAction)
+  movies   movies @relation(fields: [movie_id], references: [movie_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([movie_id, genre_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model movies {
+  movie_id     Int            @id @default(autoincrement())
+  title        String         @db.VarChar(200)
+  description  String?
+  duration_min Int
+  age_rating   String         @db.VarChar(3)
+  release_date DateTime?      @db.Date
+  deleted_at   DateTime?      @db.Timestamp(6)
+  movie_genres movie_genres[]
+  screenings   screenings[]
+  trailers     trailers[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model payments {
+  payment_id Int      @id @default(autoincrement())
+  booking_id Int      @unique
+  amount     Decimal  @db.Decimal(10, 2)
+  method     String   @db.VarChar(20)
+  paid_at    DateTime @default(now()) @db.Timestamp(6)
+  bookings   bookings @relation(fields: [booking_id], references: [booking_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model screenings {
+  screening_id Int       @id @default(autoincrement())
+  movie_id     Int
+  hall_id      Int
+  start_time   DateTime  @db.Timestamp(6)
+  base_price   Decimal   @db.Decimal(8, 2)
+  halls        halls     @relation(fields: [hall_id], references: [hall_id], onDelete: NoAction, onUpdate: NoAction)
+  movies       movies    @relation(fields: [movie_id], references: [movie_id], onDelete: NoAction, onUpdate: NoAction)
+  tickets      tickets[]
+
+  @@unique([hall_id, start_time], map: "uq_hall_start")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model seats {
+  seat_id     Int       @id @default(autoincrement())
+  hall_id     Int
+  row_number  Int
+  seat_number Int
+  seat_type   String    @default("standard") @db.VarChar(20)
+  halls       halls     @relation(fields: [hall_id], references: [hall_id], onDelete: Cascade, onUpdate: NoAction)
+  tickets     tickets[]
+
+  @@unique([hall_id, row_number, seat_number], map: "uq_seat_position")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model tickets {
+  ticket_id    Int        @id @default(autoincrement())
+  booking_id   Int
+  screening_id Int
+  seat_id      Int
+  price        Decimal    @db.Decimal(8, 2)
+  bookings     bookings   @relation(fields: [booking_id], references: [booking_id], onDelete: Cascade, onUpdate: NoAction)
+  screenings   screenings @relation(fields: [screening_id], references: [screening_id], onDelete: NoAction, onUpdate: NoAction)
+  seats        seats      @relation(fields: [seat_id], references: [seat_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([screening_id, seat_id], map: "uq_seat_per_screening")
+}
+
+model trailers {
+  trailer_id   Int      @id @default(autoincrement())
+  movie_id     Int
+  url          String   @db.VarChar(300)
+  duration_sec Int
+  created_at   DateTime @default(now()) @db.Timestamp(6)
+  movies       movies   @relation(fields: [movie_id], references: [movie_id], onDelete: Cascade)
+}

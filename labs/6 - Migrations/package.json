@@ -1,0 +1,19 @@
+{
+  "name": "lab-6",
+  "version": "1.0.0",
+  "description": "Умова: [lab_6.md](https://github.com/ZheniaTrochun/db-intro-course/blob/master/labs/6%20-%20Migrations/lab_6.md)",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "prisma": "^6.19.3"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3"
+  }
+}
