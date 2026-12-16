@@ -1,0 +1,20 @@
+{
+  "name": "shop-coursework",
+  "version": "1.0.0",
+  "description": "\u041c\u0456\u0433\u0440\u0430\u0446\u0456\u0457 PostgreSQL \u0434\u043b\u044f \u041b\u0420 \u21166",
+  "license": "ISC",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.0"
+  },
+  "devDependencies": {
+    "prisma": "6.19.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "DATABASE_URL=$TEST_DATABASE_URL prisma migrate deploy && DATABASE_URL=$TEST_DATABASE_URL node --test --test-concurrency=1 test/*.test.js"
+  }
+}
