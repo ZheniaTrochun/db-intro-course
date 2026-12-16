@@ -88,3 +88,24 @@ enum languageenum {
   English
   Chinese
 }
+
+// нова таблиця
+/*
+model new_table { 
+  id       Int     @id @default(autoincrement()) 
+  param1   String
+}
+*/
+// зміна нової таблиці
+/*
+model new_table { 
+  id       Int     @id @default(autoincrement()) 
+  param1   String
+  param2   Int
+}
+*/
+// видалення стовпця нової таблиці
+model new_table { 
+  id       Int     @id @default(autoincrement()) 
+  param1   String
+}
