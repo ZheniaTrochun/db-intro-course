@@ -26,13 +26,13 @@ CREATE TABLE sources (
 CREATE TABLE articles (
     id SERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
-    language VARCHAR(100) REFERENCES languages(name)
+    language_id INT REFERENCES languages(id)
 );
 -- Відображає історію ревізій
 CREATE TABLE revisions (
     article_id INT REFERENCES articles(id),
     relative_id INT NOT NULL CHECK (relative_id >= 1),
-    "user" VARCHAR(100) REFERENCES users(name),
+    user_id INT REFERENCES users(id),
     date DATE,
     content TEXT,
     PRIMARY KEY(article_id, relative_id)
@@ -41,14 +41,14 @@ CREATE TABLE revisions (
 -- категорії
 CREATE TABLE article_category (
     article_id INT,
-    category INT REFERENCES categories(id),
+    category_id INT REFERENCES categories(id),
 
     PRIMARY KEY(article_id, category)
 );
 -- джерела
 CREATE TABLE article_source (
     article_id INT REFERENCES articles(id),
-    source INT REFERENCES sources(id),
+    source_id INT REFERENCES sources(id),
 
     PRIMARY KEY(article_id, source)
 );
@@ -77,26 +77,26 @@ VALUES
 (DEFAULT, 'source', 'ddd://source.com'),
 (DEFAULT, 'third source', 'ddd://third_source.com');
 
-INSERT INTO articles(id, name, language)
+INSERT INTO articles(id, name, language_id)
 VALUES
-(DEFAULT, 'scientific technology 34', 'Ukrainian'),
-(DEFAULT, 'history of science', 'Polish'),
-(DEFAULT, 'oven', 'German');
+(DEFAULT, 'scientific technology 34', 1),
+(DEFAULT, 'history of science', 2),
+(DEFAULT, 'oven', 3);
 
 INSERT INTO 
-revisions(article_id, relative_id, "user", date, content)
+revisions(article_id, relative_id, user_id, date, content)
 VALUES
-(1, 1, 'user_a', '23.11.2022', 'some content'),
-(1, 2, 'user_b', '24.11.2022', 'some updated content'),
-(2, 1, 'user_c', '12.12.2011', 'some content');
+(1, 1, 1, '23.11.2022', 'some content'),
+(1, 2, 2, '24.11.2022', 'some updated content'),
+(2, 1, 3, '12.12.2011', 'some content');
 
-INSERT INTO article_category(article_id, category)
+INSERT INTO article_category(article_id, category_id)
 VALUES
 (1, 1),
 (1, 3),
 (2, 2),
 (2, 1);
-INSERT INTO article_source(article_id, source)
+INSERT INTO article_source(article_id, source_id)
 VALUES
 (1, 1),
 (1, 2),
