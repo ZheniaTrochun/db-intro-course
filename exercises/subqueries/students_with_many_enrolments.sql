@@ -9,3 +9,21 @@
 --          - кількістю курсів студента (спадання), потім за іменем студента, потім за ідентифікатор студента
 
 -- Рішення:
+with student_counts as (
+    select
+        s.student_id,
+        p.first_name || ' ' || p.last_name as full_name,
+        count(e.course_id) as course_number
+    from student s
+    join person p on s.person_id = p.person_id
+    left join enrolment e on s.student_id = e.student_id
+    group by s.student_id, full_name
+)
+select
+    student_id,
+    full_name,
+    course_number,
+    round((select avg(course_number) from student_counts)::numeric, 2) as avg_number
+from student_counts
+where course_number > (select avg(course_number) from student_counts)
+order by course_number desc, full_name, student_id;
