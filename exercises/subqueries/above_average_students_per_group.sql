@@ -14,7 +14,7 @@
 WITH student_avg AS (
     SELECT
         e.student_id,
-        AVG(e.grade::numeric) AS avg_grade
+        ROUND(AVG(e.grade::numeric), 2) AS avg_grade
     FROM enrolment e
     WHERE e.grade IS NOT NULL
     GROUP BY e.student_id
@@ -22,7 +22,7 @@ WITH student_avg AS (
 group_avg AS (
     SELECT
         sga.group_id,
-        AVG(e.grade::numeric) AS avg_grade
+        ROUND(AVG(e.grade::numeric), 2) AS avg_grade
     FROM enrolment e
     JOIN student_group_assignment sga ON sga.student_id = e.student_id
     WHERE e.grade IS NOT NULL
@@ -32,8 +32,8 @@ SELECT
     s.student_id,
     p.first_name || ' ' || p.last_name AS full_name,
     sg.group_name,
-    ROUND(sa.avg_grade, 2) AS avg_student_grade,
-    ROUND(ga.avg_grade, 2) AS avg_group_grade
+    sa.avg_grade AS avg_student_grade,
+    ga.avg_grade AS avg_group_grade
 FROM student_avg sa
 JOIN student s ON s.student_id = sa.student_id
 JOIN person p ON p.person_id = s.person_id
