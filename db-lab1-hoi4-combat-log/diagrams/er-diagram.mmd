@@ -1,0 +1,93 @@
+erDiagram
+    Country {
+        int country_id PK
+        varchar country_tag UK
+        varchar name UK
+        varchar ideology
+        varchar faction_name
+    }
+
+    Theater {
+        int theater_id PK
+        int country_id FK
+        varchar name
+        varchar priority_level
+    }
+
+    Army {
+        int army_id PK
+        int theater_id FK
+        varchar name
+        varchar commander_name
+        int commander_skill
+        varchar commander_traits
+    }
+
+    Province {
+        int province_id PK
+        varchar name
+        varchar terrain_type
+        varchar strategic_region
+        varchar region_climate
+        boolean supply_hub_present
+    }
+
+    Battle {
+        int battle_id PK
+        int army_id FK
+        int province_id FK
+        int enemy_country_id FK
+        timestamp started_at
+        timestamp ended_at
+        varchar combat_role
+        varchar outcome
+        int friendly_divisions_count
+        int enemy_divisions_count
+        int friendly_manpower_lost
+        int enemy_manpower_lost
+        decimal air_support_bonus
+    }
+
+    DivisionTemplate {
+        int template_id PK
+        int country_id FK
+        varchar name
+        varchar role_category
+        int combat_width
+        int manpower_size
+    }
+
+    BattleTemplateParticipation {
+        int battle_id PK,FK
+        int template_id PK,FK
+        int divisions_engaged
+        int template_manpower_lost
+    }
+
+    EquipmentType {
+        int equipment_id PK
+        varchar name UK
+        varchar category
+        decimal production_cost_ic
+        decimal reliability
+    }
+
+    BattleEquipmentLoss {
+        int loss_id PK
+        int battle_id FK
+        int equipment_id FK
+        varchar side
+        varchar loss_reason
+        int quantity_lost
+    }
+
+    Country ||--o{ Theater : "organizes"
+    Theater ||--o{ Army : "contains"
+    Army ||--o{ Battle : "fights in"
+    Country ||--o{ Battle : "opposes as enemy"
+    Province ||--o{ Battle : "hosts"
+    Country ||--o{ DivisionTemplate : "designs"
+    Battle ||--o{ BattleTemplateParticipation : "involves"
+    DivisionTemplate ||--o{ BattleTemplateParticipation : "participates in"
+    Battle ||--o{ BattleEquipmentLoss : "records"
+    EquipmentType ||--o{ BattleEquipmentLoss : "lost or captured in"
