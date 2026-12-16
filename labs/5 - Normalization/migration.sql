@@ -18,3 +18,20 @@ ALTER TABLE property
 ADD COLUMN street_id INT,
 ADD COLUMN building_number VARCHAR(10),
 ADD COLUMN apartment_number VARCHAR(10);
+
+-- Перенесення адресних даних
+UPDATE property
+SET street_id = 1, building_number = '10', apartment_number = '5'
+WHERE property_id = 1;
+
+UPDATE property
+SET street_id = 2, building_number = '14', apartment_number = '80'
+WHERE property_id = 2;
+
+UPDATE property
+SET street_id = 3, building_number = '25', apartment_number = '12'
+WHERE property_id = 3;
+
+UPDATE property
+SET street_id = 4, building_number = '1', apartment_number = '3'
+WHERE property_id = 4;
