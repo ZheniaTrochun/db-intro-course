@@ -35,15 +35,16 @@ model lease_agreement {
 }
 
 model property {
-  property_id      Int               @id @default(autoincrement())
+  property_id      Int                @id @default(autoincrement())
   owner_id         Int
   street_id        Int
-  building_number  String            @db.VarChar(10)
-  apartment_number String            @db.VarChar(10)
+  building_number  String             @db.VarChar(10)
+  apartment_number String             @db.VarChar(10)
   application      application[]
   lease_agreement  lease_agreement[]
-  property_owner   property_owner    @relation(fields: [owner_id], references: [owner_id], onDelete: NoAction, onUpdate: NoAction)
-  street           street            @relation(fields: [street_id], references: [street_id], onDelete: NoAction, onUpdate: NoAction)
+  property_viewing property_viewing[]
+  property_owner   property_owner     @relation(fields: [owner_id], references: [owner_id], onDelete: NoAction, onUpdate: NoAction)
+  street           street             @relation(fields: [street_id], references: [street_id], onDelete: NoAction, onUpdate: NoAction)
 
   @@unique([street_id, building_number, apartment_number])
 }
@@ -75,9 +76,20 @@ model street {
 }
 
 model tenant {
-  tenant_id       Int               @id @default(autoincrement())
-  full_name       String            @db.VarChar(100)
-  phone_number    String            @unique @db.VarChar(20)
-  application     application[]
-  lease_agreement lease_agreement[]
+  tenant_id        Int                @id @default(autoincrement())
+  full_name        String             @db.VarChar(100)
+  phone_number     String             @unique @db.VarChar(20)
+  application      application[]
+  lease_agreement  lease_agreement[]
+  property_viewing property_viewing[]
+}
+
+model property_viewing {
+  viewing_id   Int      @id @default(autoincrement())
+  property_id  Int
+  tenant_id    Int
+  viewing_date DateTime @db.Date
+  notes        String?  @db.VarChar(200)
+  property     property @relation(fields: [property_id], references: [property_id], onDelete: NoAction, onUpdate: NoAction)
+  tenant       tenant   @relation(fields: [tenant_id], references: [tenant_id], onDelete: NoAction, onUpdate: NoAction)
 }
