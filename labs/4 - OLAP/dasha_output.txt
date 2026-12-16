@@ -1,0 +1,113 @@
+SELECT sc.screening_id,
+       m.title       AS movie,
+       h.name        AS hall,
+       h.hall_type,
+       sc.start_time,
+       sc.base_price
+FROM screenings sc
+INNER JOIN movies m ON m.movie_id = sc.movie_id
+INNER JOIN halls  h ON h.hall_id  = sc.hall_id
+ORDER BY sc.start_time;
+ screening_id |     movie     |   hall   | hall_type |     start_time      | base_price 
+--------------+---------------+----------+-----------+---------------------+------------
+            1 | Інтерстеллар  | Зал 1    | standard  | 2026-12-15 10:00:00 |     150.00
+            3 | 1+1           | Зал IMAX | imax      | 2026-12-15 11:00:00 |     180.00
+            2 | Початок       | Зал 1    | standard  | 2026-12-15 14:00:00 |     160.00
+            4 | Таємниця Коко | Зал IMAX | imax      | 2026-12-15 15:00:00 |     140.00
+            5 | Інтерстеллар  | VIP-зал  | vip       | 2026-12-16 18:00:00 |     250.00
+(5 rows)
+
+SELECT m.title,
+       COUNT(sc.screening_id) AS screenings_count
+FROM movies m
+LEFT JOIN screenings sc ON sc.movie_id = m.movie_id
+GROUP BY m.movie_id, m.title
+ORDER BY screenings_count DESC, m.title;
+     title     | screenings_count 
+---------------+------------------
+ Інтерстеллар  |                2
+ 1+1           |                1
+ Початок       |                1
+ Таємниця Коко |                1
+ Старий фільм  |                0
+(5 rows)
+
+SELECT g.name AS genre,
+       h.name AS hall,
+       COUNT(sc.screening_id) AS screenings_count
+FROM genres g
+CROSS JOIN halls h
+LEFT JOIN movie_genres mg ON mg.genre_id = g.genre_id
+LEFT JOIN screenings  sc ON sc.movie_id = mg.movie_id
+                        AND sc.hall_id  = h.hall_id
+GROUP BY g.genre_id, g.name, h.hall_id, h.name
+ORDER BY g.name, h.name;
+   genre    |   hall   | screenings_count 
+------------+----------+------------------
+ Анімація   | VIP-зал  |                0
+ Анімація   | Зал 1    |                0
+ Анімація   | Зал IMAX |                1
+ Драма      | VIP-зал  |                0
+ Драма      | Зал 1    |                1
+ Драма      | Зал IMAX |                1
+ Комедія    | VIP-зал  |                0
+ Комедія    | Зал 1    |                0
+ Комедія    | Зал IMAX |                1
+ Пригоди    | VIP-зал  |                1
+ Пригоди    | Зал 1    |                1
+ Пригоди    | Зал IMAX |                1
+ Фантастика | VIP-зал  |                1
+ Фантастика | Зал 1    |                2
+ Фантастика | Зал IMAX |                0
+(15 rows)
+
+SELECT m.title,
+       sc.start_time,
+       sc.base_price,
+       (SELECT ROUND(AVG(base_price), 2) FROM screenings) AS avg_price
+FROM screenings sc
+JOIN movies m ON m.movie_id = sc.movie_id
+WHERE sc.base_price > (SELECT AVG(base_price) FROM screenings)
+ORDER BY sc.base_price DESC;
+    title     |     start_time      | base_price | avg_price 
+--------------+---------------------+------------+-----------
+ Інтерстеллар | 2026-12-16 18:00:00 |     250.00 |    176.00
+ 1+1          | 2026-12-15 11:00:00 |     180.00 |    176.00
+(2 rows)
+
+SELECT h.name AS hall,
+       h.hall_type,
+       (SELECT COUNT(*) FROM seats se WHERE se.hall_id = h.hall_id)       AS seats_count,
+       (SELECT COUNT(*) FROM screenings sc WHERE sc.hall_id = h.hall_id)  AS screenings_count,
+       (SELECT COUNT(*)
+          FROM tickets t
+          JOIN screenings sc ON sc.screening_id = t.screening_id
+         WHERE sc.hall_id = h.hall_id)                                    AS tickets_sold
+FROM halls h
+ORDER BY h.hall_id;
+   hall   | hall_type | seats_count | screenings_count | tickets_sold 
+----------+-----------+-------------+------------------+--------------
+ Зал 1    | standard  |          15 |                2 |            3
+ Зал IMAX | imax      |          15 |                2 |            4
+ VIP-зал  | vip       |          15 |                1 |            1
+(3 rows)
+
+SELECT g.name AS genre,
+       COUNT(mg.movie_id) AS movies_count
+FROM genres g
+JOIN movie_genres mg ON mg.genre_id = g.genre_id
+GROUP BY g.genre_id, g.name
+HAVING COUNT(mg.movie_id) > (
+    SELECT AVG(cnt)
+    FROM (SELECT COUNT(*) AS cnt
+          FROM movie_genres
+          GROUP BY genre_id) AS per_genre
+)
+ORDER BY movies_count DESC, g.name;
+   genre    | movies_count 
+------------+--------------
+ Драма      |            3
+ Пригоди    |            2
+ Фантастика |            2
+(3 rows)
+
