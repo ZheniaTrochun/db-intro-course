@@ -1,0 +1,14 @@
+{
+  "name": "db-lab6-hoi4-combat-log",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "verify": "node verify.js"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.6.0"
+  },
+  "devDependencies": {
+    "prisma": "^6.6.0"
+  }
+}
