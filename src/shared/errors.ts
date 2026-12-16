@@ -30,5 +30,7 @@ export function toAppError(e: unknown): Error {
     case '40P01': return new ConflictError('Concurrent transaction conflict, please retry');
   }
   if (/must have exactly one target/i.test(msg)) return new ValidationError(msg);
+  if (/invalid promotion status transition/i.test(msg)) return new ConflictError(msg);
+  if (/promotion \d+ (cannot be activated|requires a reviewer|can be reviewed only)/i.test(msg)) return new ForbiddenError(msg);
   return e instanceof Error ? e : new Error(msg);
 }

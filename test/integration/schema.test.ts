@@ -10,10 +10,10 @@ describe('schema after initial_schema', () => {
     expect(r.rows[0].n).toBe(25);
   });
 
-  it('7 triggers and 9 CHECK constraints', async () => {
+  it('8 triggers and 9 CHECK constraints', async () => {
     const t = await rawQuery('SELECT COUNT(*)::int AS n FROM pg_trigger WHERE NOT tgisinternal');
     const c = await rawQuery(`SELECT COUNT(*)::int AS n FROM pg_constraint WHERE contype = 'c' AND connamespace = 'public'::regnamespace`);
-    expect(t.rows[0].n).toBe(7);
+    expect(t.rows[0].n).toBe(8);
     expect(c.rows[0].n).toBe(9);
   });
 
