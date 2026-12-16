@@ -12,3 +12,9 @@ VALUES ('Київ', 'Хрещатик'),
        ('Київ', 'Лесі Українки'),
        ('Львів', 'Городоцька'),
        ('Одеса', 'Дерибасівська');
+
+-- Додавання полів для адреси
+ALTER TABLE property
+ADD COLUMN street_id INT,
+ADD COLUMN building_number VARCHAR(10),
+ADD COLUMN apartment_number VARCHAR(10);
