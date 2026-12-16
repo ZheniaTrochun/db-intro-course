@@ -35,3 +35,21 @@ WHERE property_id = 3;
 UPDATE property
 SET street_id = 4, building_number = '1', apartment_number = '3'
 WHERE property_id = 4;
+
+-- Обов'язкові поля
+ALTER TABLE property
+ALTER COLUMN street_id SET NOT NULL,
+ALTER COLUMN building_number SET NOT NULL,
+ALTER COLUMN apartment_number SET NOT NULL;
+
+-- Зовнішній ключ
+ALTER TABLE property
+ADD FOREIGN KEY (street_id) REFERENCES street(street_id);
+
+-- Унікальність адреси
+ALTER TABLE property
+ADD UNIQUE (street_id, building_number, apartment_number);
+
+-- Видалення старого поля
+ALTER TABLE property
+DROP COLUMN adress;
