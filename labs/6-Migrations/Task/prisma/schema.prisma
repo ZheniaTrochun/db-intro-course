@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model article_category {
+  article_id Int
+  category   Int
+  categories categories @relation(fields: [category], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([article_id, category])
+}
+
+model article_source {
+  article_id Int
+  source     Int
+  articles   articles @relation(fields: [article_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  sources    sources  @relation(fields: [source], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([article_id, source])
+}
+
+model articles {
+  id             Int              @id @default(autoincrement())
+  name           String           @db.VarChar(100)
+  language       String?          @db.VarChar(100)
+  article_source article_source[]
+  languages      languages?       @relation(fields: [language], references: [name], onDelete: NoAction, onUpdate: NoAction)
+  revisions      revisions[]
+}
+
+model categories {
+  id               Int                @id @default(autoincrement())
+  name             String             @unique @db.VarChar(100)
+  article_category article_category[]
+}
+
+model languages {
+  id       Int        @id @default(autoincrement())
+  name     String     @unique @db.VarChar(100)
+  articles articles[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model revisions {
+  article_id  Int
+  relative_id Int
+  user        String?   @db.VarChar(100)
+  date        DateTime? @db.Date
+  content     String?
+  articles    articles  @relation(fields: [article_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users       users?    @relation(fields: [user], references: [name], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([article_id, relative_id])
+}
+
+model sources {
+  id             Int              @id @default(autoincrement())
+  name           String           @db.VarChar(100)
+  url            String           @unique @db.VarChar(1000)
+  article_source article_source[]
+}
+
+model users {
+  id        Int         @id @default(autoincrement())
+  name      String      @unique @db.VarChar(100)
+  revisions revisions[]
+}
+
+enum category {
+  Science
+  Politics
+  Technology
+}
+
+enum categoryenum {
+  Science
+  Politics
+  Technology
+}
+
+enum languageenum {
+  Ukrainian
+  English
+  Chinese
+}
