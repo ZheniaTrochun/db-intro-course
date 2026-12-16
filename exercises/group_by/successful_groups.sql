@@ -16,6 +16,6 @@ select
 from student_group as sg
 join student_group_assignment as sga on sg.group_id = sga.group_id
 join enrolment as e on sga.student_id = e.student_id
-group by sg.group_name
+group by sg.group_id
 having round(avg(e.grade), 2) > 75
 order by avg_grade desc, group_name asc;
