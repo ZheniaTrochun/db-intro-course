@@ -90,7 +90,6 @@ model property_viewing {
   property_id  Int
   tenant_id    Int
   viewing_date DateTime @db.Date
-  notes        String?  @db.VarChar(200)
   property     property @relation(fields: [property_id], references: [property_id], onDelete: NoAction, onUpdate: NoAction)
   tenant       tenant   @relation(fields: [tenant_id], references: [tenant_id], onDelete: NoAction, onUpdate: NoAction)
 }
