@@ -1,0 +1,120 @@
+ total_battles | total_friendly_mp_lost | total_enemy_mp_lost | avg_friendly_mp_lost | min_friendly_mp_lost | max_friendly_mp_lost 
+---------------+------------------------+---------------------+----------------------+----------------------+----------------------
+             8 |                  38420 |               53940 |               4802.5 |                  120 |                 9600
+(1 row)
+
+ outcome | battles_count | friendly_mp_lost | enemy_mp_lost | avg_cas_bonus 
+---------+---------------+------------------+---------------+---------------
+ victory |             5 |            18670 |         35340 |          0.17
+ defeat  |             2 |            13450 |         14500 |          0.10
+ retreat |             1 |             6300 |          4100 |          0.00
+(3 rows)
+
+ category  |   side   | loss_reason | total_units | total_ic_cost 
+-----------+----------+-------------+-------------+---------------
+ armor     | friendly | combat      |         298 |       4023.00
+ armor     | enemy    | combat      |         219 |       2956.50
+ air       | enemy    | shot_down   |          50 |       1300.00
+ infantry  | friendly | combat      |        1590 |        922.20
+ air       | friendly | shot_down   |          41 |        902.00
+ infantry  | enemy    | combat      |        1150 |        667.00
+ armor     | friendly | attrition   |          38 |        513.00
+ infantry  | enemy    | captured    |         520 |        301.60
+ motorized | friendly | attrition   |          75 |        187.50
+ support   | enemy    | captured    |          45 |        180.00
+ artillery | friendly | combat      |          38 |        152.00
+ artillery | enemy    | captured    |          34 |        136.00
+(12 rows)
+
+ terrain_type | battles_count | total_casualties | avg_duration_hours 
+--------------+---------------+------------------+--------------------
+ urban        |             2 |            32700 |              191.5
+ plains       |             1 |            22000 |              256.0
+ desert       |             3 |            17210 |              123.0
+ forest       |             1 |            14500 |              210.0
+ marsh        |             1 |             5950 |              151.0
+(5 rows)
+
+ country_tag |      template_name       | role_category | battles_fought | victories | total_divisions_committed | total_template_mp_lost | mp_lost_per_division 
+-------------+--------------------------+---------------+----------------+-----------+---------------------------+------------------------+----------------------
+ GER         | Infanterie-Division 9/1  | infantry      |              4 |         1 |                        14 |                  14050 |               1003.6
+ GER         | Panzer-Division Medium   | armor         |              5 |         3 |                        14 |                  13800 |                985.7
+ SOV         | Strelkovaya Diviziya     | infantry      |              1 |         1 |                         6 |                   5100 |                850.0
+ SOV         | Tankoviy Korpus          | armor         |              1 |         1 |                         3 |                   2700 |                900.0
+ GER         | Motorisierte Division    | motorized     |              2 |         2 |                         4 |                   2650 |                662.5
+ ENG         | Desert Infantry Division | infantry      |              1 |         1 |                         3 |                    120 |                 40.0
+(6 rows)
+
+     theater_name     |       army_name       |   commander_name   | enemy_tag | province_name | outcome | friendly_manpower_lost 
+----------------------+-----------------------+--------------------+-----------+---------------+---------+------------------------
+ Ostfront Theater     | 2. Panzerarmee        | Heinz Guderian     | SOV       | Smolensk      | victory |                   5100
+ Ostfront Theater     | 6. Armee              | Friedrich Paulus   | SOV       | Pripyat       | defeat  |                   3850
+ Ostfront Theater     | 1. Panzerarmee        | Erich von Manstein | SOV       | Kyiv          | victory |                   4200
+ Afrika Korps Theater | Deutsches Afrikakorps | Erwin Rommel       | ENG       | Tobruk        | victory |                   1450
+ Afrika Korps Theater | Deutsches Afrikakorps | Erwin Rommel       | ENG       | El Alamein    | retreat |                   6300
+ Eighth Army Theater  | British Eighth Army   | Bernard Montgomery | ITA       | El Alamein    | victory |                    120
+ Ostfront Theater     | 1. Panzerarmee        | Erich von Manstein | SOV       | Kursk         | defeat  |                   9600
+ Southwestern Front   | 1st Ukrainian Front   | Georgy Zhukov      | GER       | Kharkiv       | victory |                   7800
+(8 rows)
+
+ battle_id | province_name | outcome | loss_rows | total_equipment_units 
+-----------+---------------+---------+-----------+-----------------------
+         8 | El Alamein    | victory |         0 |                     0
+         2 | Smolensk      | victory |         3 |                    82
+         6 | El Alamein    | retreat |         3 |                   121
+         4 | Kursk         | defeat  |         4 |                   318
+         3 | Pripyat       | defeat  |         2 |                   425
+         5 | Tobruk        | victory |         2 |                   538
+         7 | Kharkiv       | victory |         4 |                   959
+         1 | Kyiv          | victory |         6 |                  1655
+(8 rows)
+
+ equipment_id |    equipment_name     | category  | production_cost_ic | total_lost 
+--------------+-----------------------+-----------+--------------------+------------
+            6 | Anti-Tank Gun I       | artillery |               4.00 |          0
+            8 | Close Air Support I   | air       |              22.00 |         41
+            3 | Support Equipment     | support   |               4.00 |         45
+            7 | Fighter II            | air       |              26.00 |         50
+            2 | Artillery II          | artillery |               4.00 |         72
+            5 | Motorized Truck       | motorized |               2.50 |         75
+            4 | Medium Tank II        | armor     |              13.50 |        555
+            1 | Infantry Equipment II | infantry  |               0.58 |       3260
+(8 rows)
+
+ country_tag |  country_name  |     theater_name     | priority_level 
+-------------+----------------+----------------------+----------------
+ GER         | German Reich   | Ostfront Theater     | high
+ GER         | German Reich   | Afrika Korps Theater | medium
+ GER         | German Reich   | Western Theater      | low
+ SOV         | Soviet Union   | Southwestern Front   | high
+ POL         | Poland         |                      | 
+ FRA         | France         |                      | 
+ ENG         | United Kingdom | Eighth Army Theater  | medium
+ ITA         | Italy          |                      | 
+(8 rows)
+
+ battle_id | province_name | outcome | friendly_manpower_lost 
+-----------+---------------+---------+------------------------
+         4 | Kursk         | defeat  |                   9600
+         7 | Kharkiv       | victory |                   7800
+         6 | El Alamein    | retreat |                   6300
+         2 | Smolensk      | victory |                   5100
+(4 rows)
+
+       army_name       |   commander_name   | army_mp_lost | pct_of_all_losses 
+-----------------------+--------------------+--------------+-------------------
+ 1. Panzerarmee        | Erich von Manstein |        13800 |             35.92
+ 1st Ukrainian Front   | Georgy Zhukov      |         7800 |             20.30
+ Deutsches Afrikakorps | Erwin Rommel       |         7750 |             20.17
+ 2. Panzerarmee        | Heinz Guderian     |         5100 |             13.27
+ 6. Armee              | Friedrich Paulus   |         3850 |             10.02
+ British Eighth Army   | Bernard Montgomery |          120 |              0.31
+(6 rows)
+
+ province_name | terrain_type | province_ic_lost 
+---------------+--------------+------------------
+ Kursk         | plains       |          4910.00
+ Kharkiv       | urban        |          2441.40
+ Kyiv          | urban        |          1854.10
+(3 rows)
+
