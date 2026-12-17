@@ -1,0 +1,20 @@
+{
+  "name": "cinema-db-lab6",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Prisma schema migrations for the cinema database",
+  "scripts": {
+    "validate": "prisma validate",
+    "generate": "prisma generate",
+    "migrate:deploy": "prisma migrate deploy",
+    "studio": "prisma studio",
+    "test:review": "node test-review.js"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.3",
+    "dotenv": "16.4.7"
+  },
+  "devDependencies": {
+    "prisma": "6.19.3"
+  }
+}
