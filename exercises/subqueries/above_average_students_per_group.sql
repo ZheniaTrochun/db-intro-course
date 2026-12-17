@@ -33,5 +33,5 @@ join person p using (person_id)
 join student_group_assignment sga using (student_id)
 join student_group sg using (group_id)
 join group_avg ga using (group_id)
-where sa.avg_grade > ga.avg_grade
+where round(sa.avg_grade, 2) > round(ga.avg_grade, 2)
 order by sg.group_name, avg_student_grade desc, full_name, s.student_id;
