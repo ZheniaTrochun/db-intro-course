@@ -1,0 +1,124 @@
+graph MedicalClinicSchema {
+  graph [
+    rankdir=TB,
+    bgcolor="white",
+    pad=0.28,
+    nodesep=0.78,
+    ranksep=0.76,
+    splines=polyline,
+    fontname="Arial",
+    fontsize=18,
+    labelloc=t,
+    label="Реляційна схема бази даних medical_clinic",
+    outputorder=edgesfirst
+  ];
+
+  node [shape=plain, fontname="Arial", fontsize=12];
+  edge [
+    fontname="Arial",
+    fontsize=11,
+    color="#607487",
+    fontcolor="#263746",
+    penwidth=1.25,
+    labelfontname="Arial",
+    labelfontsize=10,
+    labeldistance=2.0,
+    labelangle=28
+  ];
+
+  patients [label=<
+    <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" COLOR="#b8c4cf">
+      <TR><TD COLSPAN="3" WIDTH="440" BGCOLOR="#dce9f3"><FONT POINT-SIZE="13"><B>Пацієнти (patients)</B></FONT></TD></TR>
+      <TR><TD WIDTH="172" ALIGN="LEFT" BGCOLOR="#f1f5f8">patient_id</TD><TD WIDTH="160" ALIGN="LEFT" BGCOLOR="#f1f5f8">INTEGER IDENTITY</TD><TD WIDTH="108" BGCOLOR="#f1f5f8">PK, NOT NULL</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">first_name</TD><TD ALIGN="LEFT" BGCOLOR="#ffffff">VARCHAR(80)</TD><TD BGCOLOR="#ffffff">NOT NULL</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">last_name</TD><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">VARCHAR(80)</TD><TD BGCOLOR="#f1f5f8">NOT NULL</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">date_of_birth</TD><TD ALIGN="LEFT" BGCOLOR="#ffffff">DATE</TD><TD BGCOLOR="#ffffff">NOT NULL</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">phone</TD><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">VARCHAR(20)</TD><TD BGCOLOR="#f1f5f8">NOT NULL</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">email</TD><TD ALIGN="LEFT" BGCOLOR="#ffffff">VARCHAR(254)</TD><TD BGCOLOR="#ffffff">NULL</TD></TR>
+    </TABLE>
+  >];
+
+  doctors [label=<
+    <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" COLOR="#b8c4cf">
+      <TR><TD COLSPAN="3" WIDTH="440" BGCOLOR="#dce9f3"><FONT POINT-SIZE="13"><B>Лікарі (doctors)</B></FONT></TD></TR>
+      <TR><TD WIDTH="172" ALIGN="LEFT" BGCOLOR="#f1f5f8">doctor_id</TD><TD WIDTH="160" ALIGN="LEFT" BGCOLOR="#f1f5f8">INTEGER IDENTITY</TD><TD WIDTH="108" BGCOLOR="#f1f5f8">PK, NOT NULL</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">first_name</TD><TD ALIGN="LEFT" BGCOLOR="#ffffff">VARCHAR(80)</TD><TD BGCOLOR="#ffffff">NOT NULL</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">last_name</TD><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">VARCHAR(80)</TD><TD BGCOLOR="#f1f5f8">NOT NULL</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">specialization</TD><TD ALIGN="LEFT" BGCOLOR="#ffffff">VARCHAR(100)</TD><TD BGCOLOR="#ffffff">NOT NULL</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">phone</TD><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">VARCHAR(20)</TD><TD BGCOLOR="#f1f5f8">NOT NULL</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">email</TD><TD ALIGN="LEFT" BGCOLOR="#ffffff">VARCHAR(254)</TD><TD BGCOLOR="#ffffff">NULL</TD></TR>
+    </TABLE>
+  >];
+
+  appointments [label=<
+    <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" COLOR="#b8c4cf">
+      <TR><TD COLSPAN="3" WIDTH="440" BGCOLOR="#dce9f3"><FONT POINT-SIZE="13"><B>Прийоми (appointments)</B></FONT></TD></TR>
+      <TR><TD WIDTH="172" ALIGN="LEFT" BGCOLOR="#f1f5f8">appointment_id</TD><TD WIDTH="160" ALIGN="LEFT" BGCOLOR="#f1f5f8">INTEGER IDENTITY</TD><TD WIDTH="108" BGCOLOR="#f1f5f8">PK, NOT NULL</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">patient_id</TD><TD ALIGN="LEFT" BGCOLOR="#ffffff">INTEGER</TD><TD BGCOLOR="#ffffff">FK, NOT NULL</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">doctor_id</TD><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">INTEGER</TD><TD BGCOLOR="#f1f5f8">FK, NOT NULL</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">starts_at</TD><TD ALIGN="LEFT" BGCOLOR="#ffffff">TIMESTAMPTZ</TD><TD BGCOLOR="#ffffff">NOT NULL</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">ends_at</TD><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">TIMESTAMPTZ</TD><TD BGCOLOR="#f1f5f8">NOT NULL</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">reason</TD><TD ALIGN="LEFT" BGCOLOR="#ffffff">TEXT</TD><TD BGCOLOR="#ffffff">NOT NULL</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">status</TD><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">VARCHAR(20)</TD><TD BGCOLOR="#f1f5f8">NOT NULL, DEFAULT</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">result</TD><TD ALIGN="LEFT" BGCOLOR="#ffffff">TEXT</TD><TD BGCOLOR="#ffffff">NULL</TD></TR>
+    </TABLE>
+  >];
+
+  prescriptions [label=<
+    <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" COLOR="#b8c4cf">
+      <TR><TD COLSPAN="3" WIDTH="440" BGCOLOR="#dce9f3"><FONT POINT-SIZE="13"><B>Рецепти (prescriptions)</B></FONT></TD></TR>
+      <TR><TD WIDTH="172" ALIGN="LEFT" BGCOLOR="#f1f5f8">prescription_id</TD><TD WIDTH="160" ALIGN="LEFT" BGCOLOR="#f1f5f8">INTEGER IDENTITY</TD><TD WIDTH="108" BGCOLOR="#f1f5f8">PK, NOT NULL</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">appointment_id</TD><TD ALIGN="LEFT" BGCOLOR="#ffffff">INTEGER</TD><TD BGCOLOR="#ffffff">FK, UNIQUE, NOT NULL</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">created_at</TD><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">TIMESTAMPTZ</TD><TD BGCOLOR="#f1f5f8">NOT NULL, DEFAULT</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">notes</TD><TD ALIGN="LEFT" BGCOLOR="#ffffff">TEXT</TD><TD BGCOLOR="#ffffff">NULL</TD></TR>
+    </TABLE>
+  >];
+
+  medications [label=<
+    <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" COLOR="#b8c4cf">
+      <TR><TD COLSPAN="3" WIDTH="440" BGCOLOR="#dce9f3"><FONT POINT-SIZE="13"><B>Медикаменти (medications)</B></FONT></TD></TR>
+      <TR><TD WIDTH="172" ALIGN="LEFT" BGCOLOR="#f1f5f8">medication_id</TD><TD WIDTH="160" ALIGN="LEFT" BGCOLOR="#f1f5f8">INTEGER IDENTITY</TD><TD WIDTH="108" BGCOLOR="#f1f5f8">PK, NOT NULL</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">name</TD><TD ALIGN="LEFT" BGCOLOR="#ffffff">VARCHAR(150)</TD><TD BGCOLOR="#ffffff">NOT NULL</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">active_ingredient</TD><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">VARCHAR(150)</TD><TD BGCOLOR="#f1f5f8">NOT NULL</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">dosage_form</TD><TD ALIGN="LEFT" BGCOLOR="#ffffff">VARCHAR(60)</TD><TD BGCOLOR="#ffffff">NOT NULL</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">strength</TD><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">VARCHAR(60)</TD><TD BGCOLOR="#f1f5f8">NOT NULL</TD></TR>
+    </TABLE>
+  >];
+
+  prescription_items [label=<
+    <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" COLOR="#b8c4cf">
+      <TR><TD COLSPAN="3" WIDTH="440" BGCOLOR="#dce9f3"><FONT POINT-SIZE="13"><B>Позиції рецептів (prescription_items)</B></FONT></TD></TR>
+      <TR><TD WIDTH="172" ALIGN="LEFT" BGCOLOR="#f1f5f8">prescription_item_id</TD><TD WIDTH="160" ALIGN="LEFT" BGCOLOR="#f1f5f8">INTEGER IDENTITY</TD><TD WIDTH="108" BGCOLOR="#f1f5f8">PK, NOT NULL</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">prescription_id</TD><TD ALIGN="LEFT" BGCOLOR="#ffffff">INTEGER</TD><TD BGCOLOR="#ffffff">FK, NOT NULL</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">medication_id</TD><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">INTEGER</TD><TD BGCOLOR="#f1f5f8">FK, NOT NULL</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">dosage</TD><TD ALIGN="LEFT" BGCOLOR="#ffffff">VARCHAR(100)</TD><TD BGCOLOR="#ffffff">NOT NULL</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">frequency</TD><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">VARCHAR(100)</TD><TD BGCOLOR="#f1f5f8">NOT NULL</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">duration_days</TD><TD ALIGN="LEFT" BGCOLOR="#ffffff">INTEGER</TD><TD BGCOLOR="#ffffff">NOT NULL</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">instructions</TD><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">TEXT</TD><TD BGCOLOR="#f1f5f8">NULL</TD></TR>
+      <TR><TD COLSPAN="3" BGCOLOR="#f8fafc"><FONT POINT-SIZE="10">UNIQUE (prescription_id, medication_id)</FONT></TD></TR>
+    </TABLE>
+  >];
+
+  { rank=same; patients; doctors; }
+  { rank=same; prescriptions; medications; }
+  { rank=same; prescription_items; }
+
+  patients -- doctors [style=invis, weight=20];
+  prescriptions -- medications [style=invis, weight=20];
+
+  legend [shape=plain, label=<
+    <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2">
+      <TR><TD><FONT POINT-SIZE="10" COLOR="#506070">PK - первинний ключ  |  FK - зовнішній ключ  |  UNIQUE - унікальне значення  |  NOT NULL - обов'язкове поле  |  NULL - необов'язкове поле</FONT></TD></TR>
+      <TR><TD><FONT POINT-SIZE="10" COLOR="#506070">IDENTITY - автоматична генерація ID  |  DEFAULT - значення за замовчуванням</FONT></TD></TR>
+    </TABLE>
+  >];
+
+  { rank=sink; legend; }
+  prescription_items -- legend [style=invis, weight=8];
+
+  patients:s -- appointments:nw [taillabel="1", headlabel="0..N", label="має прийоми", minlen=1];
+  doctors:s -- appointments:ne [taillabel="1", headlabel="0..N", label="проводить", minlen=1];
+  appointments:s -- prescriptions:n [taillabel="1", headlabel="0..1", label="має рецепт", minlen=1];
+  prescriptions:s -- prescription_items:nw [taillabel="1", headlabel="1..N", label="містить", minlen=1];
+  medications:s -- prescription_items:ne [taillabel="1", headlabel="0..N", label="використовується у", minlen=1];
+}
