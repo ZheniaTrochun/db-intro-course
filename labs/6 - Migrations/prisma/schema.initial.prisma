@@ -1,0 +1,117 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Hall {
+  hallid     Int         @id @default(autoincrement())
+  hallname   String      @db.VarChar(50)
+  totalseats Int
+  seats      Seat[]
+  screenings Screening[]
+
+  @@map("hall")
+}
+
+model Seat {
+  seatid     Int      @id @default(autoincrement())
+  hallid     Int
+  rownumber  Int
+  seatnumber Int
+  seattype   String   @default("Standard") @db.VarChar(50)
+  hall       Hall     @relation(fields: [hallid], references: [hallid], onDelete: NoAction, onUpdate: NoAction)
+  tickets    Ticket[]
+
+  @@map("seat")
+}
+
+model Client {
+  clientid Int           @id @default(autoincrement())
+  fullname String        @db.VarChar(100)
+  email    String        @unique @db.VarChar(100)
+  phone    String        @unique @db.VarChar(20)
+  orders   Order[]
+
+  @@map("client")
+}
+
+model Movie {
+  movieid     Int          @id @default(autoincrement())
+  title       String       @db.VarChar(150)
+  releaseyear Int?
+  baseprice   Decimal      @db.Decimal(8, 2)
+  genres      MovieGenre[]
+  screenings  Screening[]
+
+  @@map("movie")
+}
+
+model Genre {
+  genreid   Int          @id @default(autoincrement())
+  genrename String       @unique @db.VarChar(100)
+  movies    MovieGenre[]
+
+  @@map("genre")
+}
+
+model MovieGenre {
+  movieid Int
+  genreid Int
+  movie   Movie @relation(fields: [movieid], references: [movieid], onDelete: NoAction, onUpdate: NoAction)
+  genre   Genre @relation(fields: [genreid], references: [genreid], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([movieid, genreid])
+  @@map("movie_genre")
+}
+
+model Screening {
+  screeningid Int      @id @default(autoincrement())
+  movieid     Int
+  hallid      Int
+  showtime    DateTime @db.Timestamp(6)
+  movie       Movie    @relation(fields: [movieid], references: [movieid], onDelete: NoAction, onUpdate: NoAction)
+  hall        Hall     @relation(fields: [hallid], references: [hallid], onDelete: NoAction, onUpdate: NoAction)
+  tickets     Ticket[]
+
+  @@unique([hallid, showtime])
+  @@map("screening")
+}
+
+model Order {
+  orderid   Int      @id @default(autoincrement())
+  clientid  Int
+  orderdate DateTime @default(now()) @db.Timestamp(6)
+  client    Client   @relation(fields: [clientid], references: [clientid], onDelete: NoAction, onUpdate: NoAction)
+  tickets   Ticket[]
+  payments  Payment[]
+
+  @@map("ORDER")
+}
+
+model Ticket {
+  ticketid    Int       @id @default(autoincrement())
+  orderid     Int
+  seatid      Int
+  screeningid Int
+  order       Order     @relation(fields: [orderid], references: [orderid], onDelete: NoAction, onUpdate: NoAction)
+  seat        Seat      @relation(fields: [seatid], references: [seatid], onDelete: NoAction, onUpdate: NoAction)
+  screening   Screening @relation(fields: [screeningid], references: [screeningid], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([seatid, screeningid])
+  @@map("ticket")
+}
+
+model Payment {
+  paymentid     Int      @id @default(autoincrement())
+  orderid       Int
+  amount        Decimal  @db.Decimal(10, 2)
+  paymentdate   DateTime @default(now()) @db.Timestamp(6)
+  paymentmethod String   @db.VarChar(50)
+  order         Order    @relation(fields: [orderid], references: [orderid], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("payment")
+}
