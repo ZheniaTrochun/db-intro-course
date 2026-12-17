@@ -2,7 +2,7 @@
 
 @echo off
 setlocal EnableDelayedExpansion
-cd /d "%~dp0.."
+cd /d "%~dp0"
 chcp 65001 > nul
 echo === Initialization ===
 
@@ -78,16 +78,16 @@ IF NOT EXIST "dumps\10k.dump" (
     )
 )
 
-IF NOT EXIST "exercises\tests\golden_snapshots\10k\" (
+IF NOT EXIST "tests\golden_snapshots\10k\" (
     echo Downloading golden snapshots for 10k...
-    curl -L --fail -o exercises\tests\golden_snapshots\10k.zip https://github.com/ZheniaTrochun/db-intro-course/releases/download/exercises-fixture-v2/10k.zip
+    curl -L --fail -o tests\golden_snapshots\10k.zip https://github.com/ZheniaTrochun/db-intro-course/releases/download/exercises-fixture-v2/10k.zip
     if !ERRORLEVEL! neq 0 (
         echo [ERROR] Failed to download 10k.zip
         pause
         exit /b 1
     )
-    powershell -Command "Expand-Archive -Path 'exercises\tests\golden_snapshots\10k.zip' -DestinationPath 'exercises\tests\golden_snapshots'"
-    del exercises\tests\golden_snapshots\10k.zip
+    tar -xf tests\golden_snapshots\10k.zip -C tests\golden_snapshots
+    del tests\golden_snapshots\10k.zip
 )
 
 echo.
