@@ -1,0 +1,123 @@
+graph MedicalClinic {
+  graph [
+    rankdir=TB,
+    bgcolor="white",
+    pad=0.28,
+    nodesep=0.78,
+    ranksep=0.76,
+    splines=polyline,
+    fontname="Arial",
+    fontsize=18,
+    labelloc=t,
+    label="ER-модель амбулаторної клініки",
+    outputorder=edgesfirst
+  ];
+
+  node [shape=plain, fontname="Arial", fontsize=12];
+  edge [
+    fontname="Arial",
+    fontsize=11,
+    color="#607487",
+    fontcolor="#263746",
+    penwidth=1.25,
+    labelfontname="Arial",
+    labelfontsize=10,
+    labeldistance=2.0,
+    labelangle=28
+  ];
+
+  patients [label=<
+    <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" COLOR="#b8c4cf">
+      <TR><TD COLSPAN="3" WIDTH="392" BGCOLOR="#dce9f3"><FONT POINT-SIZE="13"><B>Пацієнт (Patient)</B></FONT></TD></TR>
+      <TR><TD WIDTH="172" ALIGN="LEFT" BGCOLOR="#f1f5f8">patient_id</TD><TD WIDTH="128" ALIGN="LEFT" BGCOLOR="#f1f5f8">ціле число</TD><TD WIDTH="92" BGCOLOR="#f1f5f8">PK</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">first_name</TD><TD ALIGN="LEFT" BGCOLOR="#ffffff">короткий текст</TD><TD BGCOLOR="#ffffff"></TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">last_name</TD><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">короткий текст</TD><TD BGCOLOR="#f1f5f8"></TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">date_of_birth</TD><TD ALIGN="LEFT" BGCOLOR="#ffffff">дата</TD><TD BGCOLOR="#ffffff"></TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">phone</TD><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">текст</TD><TD BGCOLOR="#f1f5f8"></TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">email?</TD><TD ALIGN="LEFT" BGCOLOR="#ffffff">текст</TD><TD BGCOLOR="#ffffff"></TD></TR>
+    </TABLE>
+  >];
+
+  doctors [label=<
+    <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" COLOR="#b8c4cf">
+      <TR><TD COLSPAN="3" WIDTH="392" BGCOLOR="#dce9f3"><FONT POINT-SIZE="13"><B>Лікар (Doctor)</B></FONT></TD></TR>
+      <TR><TD WIDTH="172" ALIGN="LEFT" BGCOLOR="#f1f5f8">doctor_id</TD><TD WIDTH="128" ALIGN="LEFT" BGCOLOR="#f1f5f8">ціле число</TD><TD WIDTH="92" BGCOLOR="#f1f5f8">PK</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">first_name</TD><TD ALIGN="LEFT" BGCOLOR="#ffffff">короткий текст</TD><TD BGCOLOR="#ffffff"></TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">last_name</TD><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">короткий текст</TD><TD BGCOLOR="#f1f5f8"></TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">specialization</TD><TD ALIGN="LEFT" BGCOLOR="#ffffff">короткий текст</TD><TD BGCOLOR="#ffffff"></TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">phone</TD><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">текст</TD><TD BGCOLOR="#f1f5f8"></TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">email?</TD><TD ALIGN="LEFT" BGCOLOR="#ffffff">текст</TD><TD BGCOLOR="#ffffff"></TD></TR>
+    </TABLE>
+  >];
+
+  appointments [label=<
+    <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" COLOR="#b8c4cf">
+      <TR><TD COLSPAN="3" WIDTH="392" BGCOLOR="#dce9f3"><FONT POINT-SIZE="13"><B>Прийом (Appointment)</B></FONT></TD></TR>
+      <TR><TD WIDTH="172" ALIGN="LEFT" BGCOLOR="#f1f5f8">appointment_id</TD><TD WIDTH="128" ALIGN="LEFT" BGCOLOR="#f1f5f8">ціле число</TD><TD WIDTH="92" BGCOLOR="#f1f5f8">PK</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">patient_id</TD><TD ALIGN="LEFT" BGCOLOR="#ffffff">ціле число</TD><TD BGCOLOR="#ffffff">FK</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">doctor_id</TD><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">ціле число</TD><TD BGCOLOR="#f1f5f8">FK</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">starts_at</TD><TD ALIGN="LEFT" BGCOLOR="#ffffff">дата й час</TD><TD BGCOLOR="#ffffff"></TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">ends_at</TD><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">дата й час</TD><TD BGCOLOR="#f1f5f8"></TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">reason</TD><TD ALIGN="LEFT" BGCOLOR="#ffffff">текст</TD><TD BGCOLOR="#ffffff"></TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">status</TD><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">короткий текст</TD><TD BGCOLOR="#f1f5f8"></TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">result?</TD><TD ALIGN="LEFT" BGCOLOR="#ffffff">текст</TD><TD BGCOLOR="#ffffff"></TD></TR>
+    </TABLE>
+  >];
+
+  prescriptions [label=<
+    <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" COLOR="#b8c4cf">
+      <TR><TD COLSPAN="3" WIDTH="392" BGCOLOR="#dce9f3"><FONT POINT-SIZE="13"><B>Рецепт (Prescription)</B></FONT></TD></TR>
+      <TR><TD WIDTH="172" ALIGN="LEFT" BGCOLOR="#f1f5f8">prescription_id</TD><TD WIDTH="128" ALIGN="LEFT" BGCOLOR="#f1f5f8">ціле число</TD><TD WIDTH="92" BGCOLOR="#f1f5f8">PK</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">appointment_id</TD><TD ALIGN="LEFT" BGCOLOR="#ffffff">ціле число</TD><TD BGCOLOR="#ffffff">FK, UNIQUE</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">created_at</TD><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">дата й час</TD><TD BGCOLOR="#f1f5f8"></TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">notes?</TD><TD ALIGN="LEFT" BGCOLOR="#ffffff">текст</TD><TD BGCOLOR="#ffffff"></TD></TR>
+    </TABLE>
+  >];
+
+  medications [label=<
+    <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" COLOR="#b8c4cf">
+      <TR><TD COLSPAN="3" WIDTH="392" BGCOLOR="#dce9f3"><FONT POINT-SIZE="13"><B>Медикамент (Medication)</B></FONT></TD></TR>
+      <TR><TD WIDTH="172" ALIGN="LEFT" BGCOLOR="#f1f5f8">medication_id</TD><TD WIDTH="128" ALIGN="LEFT" BGCOLOR="#f1f5f8">ціле число</TD><TD WIDTH="92" BGCOLOR="#f1f5f8">PK</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">name</TD><TD ALIGN="LEFT" BGCOLOR="#ffffff">короткий текст</TD><TD BGCOLOR="#ffffff"></TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">active_ingredient</TD><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">короткий текст</TD><TD BGCOLOR="#f1f5f8"></TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">dosage_form</TD><TD ALIGN="LEFT" BGCOLOR="#ffffff">короткий текст</TD><TD BGCOLOR="#ffffff"></TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">strength</TD><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">короткий текст</TD><TD BGCOLOR="#f1f5f8"></TD></TR>
+    </TABLE>
+  >];
+
+  prescription_items [label=<
+    <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" COLOR="#b8c4cf">
+      <TR><TD COLSPAN="3" WIDTH="392" BGCOLOR="#dce9f3"><FONT POINT-SIZE="13"><B>Позиція рецепта (PrescriptionItem)</B></FONT></TD></TR>
+      <TR><TD WIDTH="172" ALIGN="LEFT" BGCOLOR="#f1f5f8">prescription_item_id</TD><TD WIDTH="128" ALIGN="LEFT" BGCOLOR="#f1f5f8">ціле число</TD><TD WIDTH="92" BGCOLOR="#f1f5f8">PK</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">prescription_id</TD><TD ALIGN="LEFT" BGCOLOR="#ffffff">ціле число</TD><TD BGCOLOR="#ffffff">FK</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">medication_id</TD><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">ціле число</TD><TD BGCOLOR="#f1f5f8">FK</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">dosage</TD><TD ALIGN="LEFT" BGCOLOR="#ffffff">короткий текст</TD><TD BGCOLOR="#ffffff"></TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">frequency</TD><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">короткий текст</TD><TD BGCOLOR="#f1f5f8"></TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">duration_days</TD><TD ALIGN="LEFT" BGCOLOR="#ffffff">ціле число</TD><TD BGCOLOR="#ffffff"></TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">instructions?</TD><TD ALIGN="LEFT" BGCOLOR="#f1f5f8">текст</TD><TD BGCOLOR="#f1f5f8"></TD></TR>
+      <TR><TD COLSPAN="3" BGCOLOR="#f8fafc"><FONT POINT-SIZE="10">UNIQUE (prescription_id, medication_id)</FONT></TD></TR>
+    </TABLE>
+  >];
+
+  { rank=same; patients; doctors; }
+  { rank=same; prescriptions; medications; }
+  { rank=same; prescription_items; }
+
+  patients -- doctors [style=invis, weight=20];
+  prescriptions -- medications [style=invis, weight=20];
+
+  legend [shape=plain, label=<
+    <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2">
+      <TR><TD><FONT POINT-SIZE="10" COLOR="#506070">PK - первинний ключ  |  FK - зовнішній ключ  |  UNIQUE - унікальне значення  |  ? - необов'язкове поле</FONT></TD></TR>
+    </TABLE>
+  >];
+
+  { rank=sink; legend; }
+  prescription_items -- legend [style=invis, weight=8];
+
+  patients:s -- appointments:nw [taillabel="1", headlabel="0..N", label="має прийоми", minlen=1];
+  doctors:s -- appointments:ne [taillabel="1", headlabel="0..N", label="проводить", minlen=1];
+  appointments:s -- prescriptions:n [taillabel="1", headlabel="0..1", label="має рецепт", minlen=1];
+  prescriptions:s -- prescription_items:nw [taillabel="1", headlabel="1..N", label="містить", minlen=1];
+  medications:s -- prescription_items:ne [taillabel="1", headlabel="0..N", label="використовується у", minlen=1];
+}
