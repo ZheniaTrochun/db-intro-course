@@ -1,0 +1,90 @@
+ battle_id |   army_name    | province_name | terrain_type |     started_at      |      ended_at       | combat_role | outcome | friendly_manpower_lost | enemy_manpower_lost 
+-----------+----------------+---------------+--------------+---------------------+---------------------+-------------+---------+------------------------+---------------------
+         2 | 2. Panzerarmee | Smolensk      | forest       | 1941-07-16 04:00:00 | 1941-07-24 22:00:00 | attacker    | victory |                   5100 |                9400
+         3 | 6. Armee       | Pripyat       | marsh        | 1941-08-03 08:00:00 | 1941-08-09 15:00:00 | attacker    | defeat  |                   3850 |                2100
+         1 | 1. Panzerarmee | Kyiv          | urban        | 1941-09-12 06:00:00 | 1941-09-18 19:00:00 | attacker    | victory |                   4200 |               11800
+         4 | 1. Panzerarmee | Kursk         | plains       | 1943-07-05 05:00:00 | 1943-07-15 21:00:00 | attacker    | defeat  |                   9600 |               12400
+(4 rows)
+
+    equipment_name     | category  |   side   | loss_reason | quantity_lost 
+-----------------------+-----------+----------+-------------+---------------
+ Artillery II          | artillery | enemy    | captured    |            34
+ Infantry Equipment II | infantry  | enemy    | combat      |          1150
+ Medium Tank II        | armor     | friendly | attrition   |             9
+ Infantry Equipment II | infantry  | friendly | combat      |           420
+ Medium Tank II        | armor     | friendly | combat      |            28
+ Close Air Support I   | air       | friendly | shot_down   |            14
+(6 rows)
+
+ template_id | country_id |           name           | role_category | combat_width | manpower_size 
+-------------+------------+--------------------------+---------------+--------------+---------------
+           2 |          1 | Panzer-Division Medium   | armor         |           30 |         11400
+           5 |          2 | Tankoviy Korpus          | armor         |           30 |         10800
+           1 |          1 | Infanterie-Division 9/1  | infantry      |           21 |         10200
+           6 |          5 | Desert Infantry Division | infantry      |           20 |          9800
+           3 |          1 | Motorisierte Division    | motorized     |           20 |          9600
+(5 rows)
+
+BEGIN
+INSERT 0 1
+INSERT 0 2
+INSERT 0 3
+COMMIT
+ battle_id | army_id | province_id | outcome | friendly_manpower_lost | enemy_manpower_lost 
+-----------+---------+-------------+---------+------------------------+---------------------
+         9 |       1 |           2 | victory |                   3400 |                9100
+(1 row)
+
+INSERT 0 1
+ equipment_id |     name     | category | production_cost_ic | reliability 
+--------------+--------------+----------+--------------------+-------------
+            9 | Heavy Tank I | armor    |              25.00 |        0.72
+(1 row)
+
+ army_id |   name   |  commander_name  | commander_skill | commander_traits 
+---------+----------+------------------+-----------------+------------------
+       3 | 6. Armee | Friedrich Paulus |               3 | Infantry Officer
+(1 row)
+
+UPDATE 1
+ army_id |   name   |  commander_name  | commander_skill |              commander_traits              
+---------+----------+------------------+-----------------+--------------------------------------------
+       3 | 6. Armee | Friedrich Paulus |               4 | Infantry Officer, Urban Assault Specialist
+(1 row)
+
+ loss_id | battle_id | equipment_id |   side   | loss_reason | quantity_lost 
+---------+-----------+--------------+----------+-------------+---------------
+      25 |         9 |            4 | friendly | combat      |            31
+(1 row)
+
+UPDATE 1
+ loss_id | battle_id | equipment_id |   side   | loss_reason | quantity_lost 
+---------+-----------+--------------+----------+-------------+---------------
+      25 |         9 |            4 | friendly | combat      |            35
+(1 row)
+
+ loss_id | battle_id | equipment_id | side  | loss_reason | quantity_lost 
+---------+-----------+--------------+-------+-------------+---------------
+      27 |         9 |            1 | enemy | captured    |           380
+(1 row)
+
+DELETE 1
+ loss_id | battle_id | equipment_id |   side   | loss_reason | quantity_lost 
+---------+-----------+--------------+----------+-------------+---------------
+      25 |         9 |            4 | friendly | combat      |            35
+      26 |         9 |            4 | enemy    | combat      |            64
+(2 rows)
+
+BEGIN
+DELETE 1
+ battles_during_tx 
+-------------------
+                 8
+(1 row)
+
+ROLLBACK
+ battles_after_rollback 
+------------------------
+                      9
+(1 row)
+
