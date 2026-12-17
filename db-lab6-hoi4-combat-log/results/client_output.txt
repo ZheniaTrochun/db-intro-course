@@ -1,0 +1,32 @@
+﻿Created battle note: {
+  note_id: 1,
+  battle_id: 1,
+  author_tag: 'GER',
+  note_text: 'Urban encirclement completed; high infantry equipment losses in Kyiv sector.',
+  created_at: 2026-12-16T17:09:51.253Z
+}
+Updated equipment: { equipment_id: 6, name: 'Anti-Tank Gun I', is_obsolete: true }
+Battle with notes and province: {
+  "battle_id": 1,
+  "outcome": "victory",
+  "friendly_manpower_lost": 4200,
+  "provinces": {
+    "name": "Kyiv",
+    "terrain_type": "urban"
+  },
+  "battle_notes": [
+    {
+      "note_id": 1,
+      "author_tag": "GER",
+      "note_text": "Urban encirclement completed; high infantry equipment losses in Kyiv sector."
+    }
+  ]
+}
+Obsolete equipment: [
+  {
+    equipment_id: 6,
+    name: 'Anti-Tank Gun I',
+    category: 'artillery',
+    is_obsolete: true
+  }
+]

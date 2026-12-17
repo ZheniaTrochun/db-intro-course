@@ -1,0 +1,177 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model armies {
+  army_id      Int         @id @default(autoincrement())
+  theater_id   Int
+  name         String      @db.VarChar(100)
+  commander_id Int?
+  commanders   commanders? @relation(fields: [commander_id], references: [commander_id], onUpdate: NoAction)
+  theaters     theaters    @relation(fields: [theater_id], references: [theater_id], onUpdate: NoAction)
+  battles      battles[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model battle_equipment_losses {
+  loss_id         Int             @id @default(autoincrement())
+  battle_id       Int
+  equipment_id    Int
+  side            String          @db.VarChar(20)
+  loss_reason     String          @db.VarChar(20)
+  quantity_lost   Int
+  battles         battles         @relation(fields: [battle_id], references: [battle_id], onDelete: Cascade, onUpdate: NoAction)
+  equipment_types equipment_types @relation(fields: [equipment_id], references: [equipment_id], onUpdate: NoAction)
+
+  @@unique([battle_id, equipment_id, side, loss_reason], map: "uq_battle_equipment_row")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model battle_template_participation {
+  battle_id              Int
+  template_id            Int
+  divisions_engaged      Int
+  template_manpower_lost Int                @default(0)
+  battles                battles            @relation(fields: [battle_id], references: [battle_id], onDelete: Cascade, onUpdate: NoAction)
+  division_templates     division_templates @relation(fields: [template_id], references: [template_id], onUpdate: NoAction)
+
+  @@id([battle_id, template_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model battles {
+  battle_id                     Int                             @id @default(autoincrement())
+  army_id                       Int
+  province_id                   Int
+  enemy_country_id              Int
+  started_at                    DateTime                        @db.Timestamp(6)
+  ended_at                      DateTime                        @db.Timestamp(6)
+  combat_role                   String                          @db.VarChar(20)
+  outcome                       String                          @db.VarChar(20)
+  friendly_divisions_count      Int
+  enemy_divisions_count         Int
+  friendly_manpower_lost        Int                             @default(0)
+  enemy_manpower_lost           Int                             @default(0)
+  air_support_bonus             Decimal                         @default(0.00) @db.Decimal(4, 2)
+  battle_equipment_losses       battle_equipment_losses[]
+  battle_notes                  battle_notes[]
+  battle_template_participation battle_template_participation[]
+  armies                        armies                          @relation(fields: [army_id], references: [army_id], onUpdate: NoAction)
+  countries                     countries                       @relation(fields: [enemy_country_id], references: [country_id], onUpdate: NoAction)
+  provinces                     provinces                       @relation(fields: [province_id], references: [province_id], onUpdate: NoAction)
+}
+
+model commander_traits {
+  commander_id Int
+  trait_id     Int
+  commanders   commanders @relation(fields: [commander_id], references: [commander_id], onDelete: Cascade, onUpdate: NoAction)
+  traits       traits     @relation(fields: [trait_id], references: [trait_id], onUpdate: NoAction)
+
+  @@id([commander_id, trait_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model commanders {
+  commander_id     Int                @id @default(autoincrement())
+  country_id       Int
+  full_name        String             @unique @db.VarChar(100)
+  skill_level      Int
+  armies           armies[]
+  commander_traits commander_traits[]
+  countries        countries          @relation(fields: [country_id], references: [country_id], onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model countries {
+  country_id         Int                  @id @default(autoincrement())
+  country_tag        String               @unique @db.VarChar(3)
+  name               String               @unique @db.VarChar(100)
+  ideology           String               @db.VarChar(30)
+  faction_id         Int?
+  battles            battles[]
+  commanders         commanders[]
+  factions           factions?            @relation(fields: [faction_id], references: [faction_id], onUpdate: NoAction)
+  division_templates division_templates[]
+  theaters           theaters[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model division_templates {
+  template_id                   Int                             @id @default(autoincrement())
+  country_id                    Int
+  name                          String                          @db.VarChar(100)
+  role_category                 String                          @db.VarChar(30)
+  combat_width                  Int
+  manpower_size                 Int
+  battle_template_participation battle_template_participation[]
+  countries                     countries                       @relation(fields: [country_id], references: [country_id], onUpdate: NoAction)
+
+  @@unique([country_id, name], map: "uq_template_country_name")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model equipment_types {
+  equipment_id            Int                       @id @default(autoincrement())
+  name                    String                    @unique @db.VarChar(100)
+  category                String                    @db.VarChar(30)
+  production_cost_ic      Decimal                   @db.Decimal(8, 2)
+  reliability             Decimal                   @default(0.80) @db.Decimal(3, 2)
+  is_obsolete             Boolean                   @default(false)
+  battle_equipment_losses battle_equipment_losses[]
+}
+
+model factions {
+  faction_id Int         @id @default(autoincrement())
+  name       String      @unique @db.VarChar(100)
+  countries  countries[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model provinces {
+  province_id       Int               @id @default(autoincrement())
+  name              String            @db.VarChar(100)
+  terrain_type      String            @db.VarChar(30)
+  region_id         Int
+  battles           battles[]
+  strategic_regions strategic_regions @relation(fields: [region_id], references: [region_id], onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model strategic_regions {
+  region_id Int         @id @default(autoincrement())
+  name      String      @unique @db.VarChar(100)
+  climate   String      @db.VarChar(30)
+  provinces provinces[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model theaters {
+  theater_id     Int       @id @default(autoincrement())
+  country_id     Int
+  name           String    @db.VarChar(100)
+  priority_level String    @default("medium") @db.VarChar(20)
+  armies         armies[]
+  countries      countries @relation(fields: [country_id], references: [country_id], onUpdate: NoAction)
+
+  @@unique([country_id, name], map: "uq_theater_country_name")
+}
+
+model traits {
+  trait_id         Int                @id @default(autoincrement())
+  name             String             @unique @db.VarChar(100)
+  commander_traits commander_traits[]
+}
+
+model battle_notes {
+  note_id    Int      @id @default(autoincrement())
+  battle_id  Int
+  author_tag String   @db.VarChar(3)
+  note_text  String
+  created_at DateTime @default(now()) @db.Timestamp(6)
+  battles    battles  @relation(fields: [battle_id], references: [battle_id], onDelete: Cascade, onUpdate: NoAction)
+}
