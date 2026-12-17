@@ -92,15 +92,15 @@
 
 ## 7. Ілюстративні матеріали
 
-Скриншоти результатів виконання в DBeaver збережено в папці screenshots:
+Скриншоти результатів виконання в DBeaver збережено в папці [screenshots у гілці lab3-medical-clinic](https://github.com/Zhenya812/db-intro-course/tree/lab3-medical-clinic/lab3-medical-clinic/screenshots):
 
-1. 1.jpg — результат об'єднання рецептів із призначеними медикаментами.
-2. 2.jpg — тестовий пацієнт після додавання.
-3. 3.jpg — перевірка доданого пацієнта через SELECT.
-4. 4.jpg — тестовий пацієнт після оновлення контактних даних.
-5. 5.jpg — перевірка оновленого запису.
-6. photo_1_2026-12-17_20-15-30.jpg — порожній результат після завершення транзакції.
-7. photo_2_2026-12-17_20-15-30.jpg — додаткове зображення порожнього результату фінальної перевірки.
+1. [1.jpg](https://github.com/Zhenya812/db-intro-course/blob/lab3-medical-clinic/lab3-medical-clinic/screenshots/1.jpg) — результат об'єднання рецептів із призначеними медикаментами.
+2. [2.jpg](https://github.com/Zhenya812/db-intro-course/blob/lab3-medical-clinic/lab3-medical-clinic/screenshots/2.jpg) — тестовий пацієнт після додавання.
+3. [3.jpg](https://github.com/Zhenya812/db-intro-course/blob/lab3-medical-clinic/lab3-medical-clinic/screenshots/3.jpg) — перевірка доданого пацієнта через SELECT.
+4. [4.jpg](https://github.com/Zhenya812/db-intro-course/blob/lab3-medical-clinic/lab3-medical-clinic/screenshots/4.jpg) — тестовий пацієнт після оновлення контактних даних.
+5. [5.jpg](https://github.com/Zhenya812/db-intro-course/blob/lab3-medical-clinic/lab3-medical-clinic/screenshots/5.jpg) — перевірка оновленого запису.
+6. [photo_1_2026-12-17_20-15-30.jpg](https://github.com/Zhenya812/db-intro-course/blob/lab3-medical-clinic/lab3-medical-clinic/screenshots/photo_1_2026-12-17_20-15-30.jpg) — порожній результат після завершення транзакції.
+7. [photo_2_2026-12-17_20-15-30.jpg](https://github.com/Zhenya812/db-intro-course/blob/lab3-medical-clinic/lab3-medical-clinic/screenshots/photo_2_2026-12-17_20-15-30.jpg) — додаткове зображення порожнього результату фінальної перевірки.
 
 ## 8. Висновок
 
