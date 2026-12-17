@@ -1,0 +1,39 @@
+{
+  "name": "shawarmap",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "test:unit": "vitest run test/unit",
+    "test:watch": "vitest",
+    "contract:emit": "prisma contract emit",
+    "demo": "tsx src/demo.ts",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "db:seed": "tsx scripts/seed.ts",
+    "typecheck": "tsc --noEmit",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@prisma/orm-family-sql": "^8.0.0-rc.28",
+    "@prisma/orm-framework": "^8.0.0-rc.28",
+    "@prisma/orm-postgres": "^8.0.0-rc.28",
+    "@prisma/orm-target-postgres": "^8.0.0-rc.28",
+    "@prisma/orm-toolchain": "^8.0.0-rc.28",
+    "@types/pg": "^8.23.1",
+    "dotenv": "^18.0.10",
+    "pg": "^8.23.1",
+    "temporal-polyfill": "^1.0.9"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "prisma": "^8.0.0-rc.40",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "tar": "^7.5.7"
+  }
+}

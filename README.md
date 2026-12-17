@@ -1,128 +1,124 @@
-# Репозиторій курсу "Бази даних"
+# Shawarmap
 
-Цей репозиторій містить ресурси та налаштування середовища для курсу по базам даних.
+Backend для платформи пошуку, огляду й оцінки закладів, що продають шаурму, буріто, донер-кебаб та подібні страви. Курсова робота з баз даних: PostgreSQL, нормалізована схема (3НФ), транзакційні сценарії, аналітичні SQL-запити, інтеграційні тести, Docker Compose.
 
-## PCO "Бази даних" (потік ІМ)
+HTTP API немає: кожен сценарій це TypeScript-функція в `src/<зріз>/`, яку викликають тести та демо-скрипт `src/demo.ts` (узгоджено з викладачем).
 
-- 6 лабораторних робіт (10 балів кожна)
-- Контрольна робота (20 балів)
-- Екзамен (20 балів)
-- Доповіді (20 балів) - за бажанням
-- Додаткові бали за роботу на лекціях
+## Команда
 
-## PCO "Організація баз даних" (потік ІО)
+| Учасник | Зріз |
+|---|---|
+| Олег | Заклади й модерація (`src/venues`) |
+| Андрій | Відгуки й коментарі (`src/reviews`) |
+| Роман | Власники, реклама, акаунти (`src/business`) + каркас проєкту |
 
-- 6 лабораторних робіт (10 балів кожна)
-- Контрольна робота (20 балів)
-- Додаткові бали за роботу на лекціях
-- Додаткові бали за вправи з SQL
+Хто що зробив: [docs/CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md).
 
-Фінальний бал = (`бали за лабораторні` + `бали за контрольну`) * 1.25 + `додаткові бали`
+## Технологічний стек
 
-## Матеріали курсу
+- TypeScript 7, Node.js 24 (образ `node:24-slim` у `Dockerfile`)
+- PostgreSQL 17
+- Prisma ORM 8 (rc) через `@prisma/orm-postgres` для типізованих запитів: `db.orm.public.<Модель>`
+- `pg` для складних аналітичних запитів (CTE, віконні функції) з параметризацією
+- Vitest для тестів
+- Docker Compose
 
-Матеріали лекцій доступні в директорії [lectures](lectures/):
+## Налаштування
 
-- [Лекція 1 - Вступ](lectures/01%20-%20intro)
-- [Лекція 2 - ER діаграми](lectures/02%20-%20ER%20diagrams)
-- [Лекція 3 - Таблиці, рядки, колонки](lectures/03%20-%20Tables,%20rows,%20columns)
-- [Лекція 4 - SQL частина 1](lectures/04%20-%20DML%20basics)
-- [Лекція 5 - SQL частина 2 - JOIN та операції над множинами](lectures/05%20-%20JOINs%20and%20set%20operations)
-- [Лекція 6 - SQL частина 3 - GROUP BY та віконні функції](lectures/06%20-%20GROUP%20BY%20and%20window%20functions)
-- [Лекція 7 - SQL частина 4 - Підзапити та CTE](lectures/07%20-%20Subqueries%20and%20CTE)
-- [Лекція 8 - Нормалізація](lectures/08%20-%20Normalisation)
-- [Лекція 9 - Міграції](lectures/09%20-%20Migrations)
-- [Лекція 10 - Транзакції](lectures/10%20-%20Transactions)
-- [Лекція 11-12 - Індекси](lectures/11-12%20-%20Indices)
-- [Лекція 13 - Денормалізація](lectures/13%20-%20Denormalisation)
-- [Лекція 14 - Фізична організація даних на диску](lectures/14%20-%20Data%20storage%20on%20disk)
-- [Лекція 15 - Нереляційні бази даних (NoSQL)](lectures/15%20-%20Non-relational%20DBMS)
-
-Інструкції та матеріали для лабораторних робіт доступні в директорії [labs](labs/):
-
-- [Лабораторна 1 - ER діаграми](labs/1%20-%20ER%20Diagram/lab_1.md)
-- [Лабораторна 2 - DDL](labs/2%20-%20DDL/lab_2.md)
-- [Лабораторна 3 - OLTP](labs/3%20-%20OLTP/lab_3.md)
-- [Лабораторна 4 - OLAP](labs/4%20-%20OLAP/lab_4.md)
-- [Лабораторна 5 - Нормалізація](labs/5%20-%20Normalization/lab_5.md)
-- [Лабораторна 6 - Міграції](labs/6%20-%20Migrations/lab_6.md)
-
-[Коротенький довідник по матеріалам](./sql-cheat-sheet.md)  
-[Словничок термінів](./glossary.md)
-
-Додаткові матеріали курсу та завдання будуть додані до цього репозиторію протягом семестру.
-
-## Огляд
-
-Цей репозиторій надає готове до використання середовище бази даних з використанням Docker контейнерів.  
-Середовище включає:
-
-- Сервер бази даних PostgreSQL
-- Веб-інтерфейс pgAdmin для управління базою даних
-
-## Передумови
-
-Перед початком роботи переконайтеся, що встановлено наступні інструменти:
-
-- [Docker](https://www.docker.com/get-started)
-- [Docker Compose](https://docs.docker.com/compose/install/)
-
-## Початок роботи
-
-### Налаштування середовища
-
-1. Клонуйте цей репозиторій:
+1. Клонуйте репозиторій.
+2. Створіть `.env` на основі `.env.example`:
    ```bash
-   git clone https://github.com/ZheniaTrochun/db-intro-course.git
-   cd db-intro-course
+   cp .env.example .env
    ```
-
-2. Запустіть контейнери:
-   ```bash
-   docker-compose up -d
+   Для запуску з хоста (без контейнера застосунку) значення мають збігатися з `docker-compose.yml`:
    ```
-
-3. Щоб зупинити контейнери виконайте:
-   ```bash
-   docker-compose down
+   DATABASE_URL="postgresql://postgres:password123@localhost:5432/shawarmap_db?schema=public"
+   TEST_DATABASE_URL="postgresql://postgres:password123@localhost:5432/shawarmap_test?schema=public"
    ```
+3. Встановіть залежності (для запуску поза Docker): `npm ci`.
 
-## Сервіси
+## Запуск застосунку
 
-### PostgreSQL
-
-- **Порт**: 5432
-- **Ім'я користувача**: postgres
-- **Пароль**: password123
-- **Скрипти ініціалізації**: Розмістіть ваші SQL-скрипти в директорії `init-scripts`, щоб вони виконувалися при запуску контейнера
-
-### pgAdmin
-
-- **URL**: http://localhost:8080
-- **Електронна пошта**: root@kpi.edu
-- **Пароль**: password123
-
-## Підключення до бази даних
-
-### Використання pgAdmin
-
-1. Відкрийте http://localhost:8080 у вашому браузері
-2. Увійдіть, використовуючи вказані вище облікові дані
-3. Додайте новий сервер з наступними налаштуваннями:
-   - Назва: Будь-яка назва на ваш вибір
-   - Хост: postgres
-   - Порт: 5432
-   - Ім'я користувача: postgres
-   - Пароль: password123
-
-### Використання командного рядка
+Усе в контейнерах (міграції, сід, демо-скрипт):
 
 ```bash
-docker exec -it db-intro-course_postgres_1 psql -U postgres
+docker compose up --build
 ```
 
-## Збереження даних
+Контейнер `app` по черзі виконує `npm run db:migrate`, `npm run db:seed` і `npm run demo`. pgAdmin доступний на http://localhost:8080.
 
-Дані бази даних зберігаються в Docker volume:
-- `postgres_data`: Дані PostgreSQL
-- `pgadmin_data`: Конфігурація pgAdmin
+Локально (база в Docker, застосунок на хості):
+
+```bash
+docker compose up -d db
+npm run db:migrate    # застосовує migrations/*.sql і підписує базу для Prisma (prisma db sign)
+npm run db:seed       # очищає таблиці й завантажує seed/seed.sql в одній транзакції
+npm run demo          # викликає сценарії всіх зрізів
+```
+
+### Що виводить `npm run demo`
+
+Три секції: «Venues and moderation», «Reviews and comments», «Owners, promotions, accounts». У кожній секції демо-функція зрізу викликає його сценарії (створення, оновлення, видалення, вибірки, аналітика) і друкує результати.
+
+## Запуск тестів
+
+```bash
+docker compose run --rm tests                                            # усі тести в контейнері
+docker compose run --rm tests npx vitest run test/integration/venues.test.ts   # один файл
+npm test                                                                 # локально (потрібна запущена БД)
+npm run test:unit                                                        # лише модульні
+npm run test:coverage                                                    # покриття
+```
+
+Інтеграційні тести працюють з окремою базою `shawarmap_test` (її створює `test/global-setup.ts`, міграції накочуються автоматично). Між тестами всі таблиці очищаються (`TRUNCATE ... RESTART IDENTITY CASCADE`), дані створюються фабриками з `test/helpers/factories.ts`.
+
+## Структура проєкту
+
+```
+migrations/          SQL-міграції: 001_initial_schema.sql (25 таблиць, 7 тригерів), 002_add_indexes.sql (5 індексів під запити)
+seed/seed.sql        демо-дані
+scripts/             запускач міграцій і сіду (pg)
+src/prisma/          контракт Prisma 8 (contract.prisma, contract.json, contract.d.ts) і клієнт db.ts
+src/shared/          errors.ts (типізовані помилки), tx.ts (withTransaction), sql.ts (параметризований SQL)
+src/venues/          зріз: заклади й модерація
+src/reviews/         зріз: відгуки й коментарі
+src/business/        зріз: власники, реклама, акаунти
+src/demo.ts          демо-скрипт
+test/integration/    інтеграційні тести (реальна БД)
+test/unit/           модульні тести (без БД)
+test/helpers/        очищення БД, фабрики
+docs/                schema.md, queries.md, orm-cheatsheet.md
+```
+
+У кожному зрізі: `validators.ts` (чисті функції, без БД), `service.ts` (бізнес-логіка й транзакції), `analytics.ts` / `repository.ts` (запити), `demo.ts`. Роль `models/` виконує `src/prisma/contract.prisma`.
+
+## Правила коду
+
+1. Транзакції лише через `withTransaction(async (tx) => ...)`, а всередині лише `tx`, ніколи `db`: інакше запит піде поза транзакцією.
+2. Сирий SQL лише через `sql(text, params)` з `$1, $2...` і масивом параметрів. Конкатенація значень у рядок заборонена (захист від SQL-ін'єкцій).
+3. Помилки лише типи з `src/shared/errors.ts` (`ValidationError`, `NotFoundError`, `ConflictError`, `ForeignKeyError`, `ForbiddenError`). Помилки БД перетворюються за SQLSTATE.
+4. Схема заморожена: змінюємо лише через новий файл у `migrations/`. `prisma migrate dev` не запускаємо.
+5. Типи в ORM: `price`, `visitedOn`, `opensAt`, `closesAt`, `statDate` це рядки; `createdAt` та інші `timestamptz` це `Date`.
+
+Шпаргалка по ORM: [docs/orm-cheatsheet.md](docs/orm-cheatsheet.md).
+
+## Документація
+
+- [docs/schema.md](docs/schema.md): схема БД, ER-діаграма, рішення щодо дизайну
+- [docs/queries.md](docs/queries.md): складні запити з поясненнями
+- [docs/CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md): внесок кожного учасника
+
+## Приклад використання
+
+```ts
+import { proposeVenue } from './src/venues';
+
+const venue = await proposeVenue({
+  cityId: 1, createdBy: 2,
+  name: 'Нова шаурмічна', description: '...', address: 'вул. Прикладна, 1',
+  latitude: 50.45, longitude: 30.52, phone: '+380000000000', website: 'https://example.com',
+  typeIds: [1], featureIds: [1],
+  hours: [{ weekday: 1, opensAt: '09:00:00', closesAt: '21:00:00' }],
+  menu: [{ name: 'Шаурма', description: 'класична', price: '120.00' }],
+});
+```

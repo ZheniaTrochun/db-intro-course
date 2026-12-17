@@ -1,22 +1,24 @@
-version: '3.8'
-
 services:
-  postgres:
-    image: postgres:17.5-alpine
-    restart: always
+  db:
+    image: docker.io/library/postgres:17.5-alpine
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: password123
+      POSTGRES_DB: shawarmap_db
     ports:
       - "5432:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
-      - ./init-scripts:/docker-entrypoint-initdb.d
+      - pgdata:/var/lib/postgresql/data
     networks:
       - db-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d shawarmap_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   pgadmin:
-    image: dpage/pgadmin4:latest
+    image: docker.io/dpage/pgadmin4:latest
     restart: always
     environment:
       PGADMIN_DEFAULT_EMAIL: root@kpi.edu
@@ -26,17 +28,40 @@ services:
       - "8080:80"
     volumes:
       - pgadmin_data:/var/lib/pgadmin
-    depends_on:
-      - postgres
     networks:
       - db-network
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://postgres:password123@db:5432/shawarmap_db?schema=public
+      TEST_DATABASE_URL: postgresql://postgres:password123@db:5432/shawarmap_test?schema=public
+    networks:
+      - db-network
+    command: sh -c "npm run db:migrate && npm run db:seed && npm run demo"
+
+  tests:
+    build: .
+    profiles: ["test"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://postgres:password123@db:5432/shawarmap_db?schema=public
+      TEST_DATABASE_URL: postgresql://postgres:password123@db:5432/shawarmap_test?schema=public
+    networks:
+      - db-network
+    command: npm test
 
 volumes:
-  postgres_data:
-    driver: local
+  pgdata:
   pgadmin_data:
-    driver: local
 
 networks:
   db-network:
-    driver: bridge
