@@ -1,0 +1,122 @@
+erDiagram
+  USERS ||--o{ WORKSPACE_MEMBERS : "participates_as"
+  WORKSPACES ||--o{ WORKSPACE_MEMBERS : "has"
+
+  USERS ||--o{ HABITS : "creates"
+  USERS ||--o{ HABITS_CATEGORIES : "owns"
+  HABITS_CATEGORIES o|--o{ HABITS : "classifies"
+
+  HABITS ||--o{ HABIT_COMPLETIONS : "tracks"
+  HABITS ||--o{ HABIT_WEEKDAYS : "scheduled_on"
+  WEEKDAYS ||--o{ HABIT_WEEKDAYS : "used_by"
+
+  USERS ||--o{ TASK_CATEGORIES : "owns"
+  WORKSPACES o|--o{ TASK_CATEGORIES : "contains"
+  USERS ||--o{ TASKS : "creates"
+  USERS o|--o{ TASKS : "assigned_to"
+  WORKSPACES o|--o{ TASKS : "contains"
+  TASK_CATEGORIES o|--o{ TASKS : "classifies"
+  TASK_PRIORITIES o|--o{ TASKS : "defines"
+
+  USERS {
+    BIGINT id PK
+    VARCHAR name
+    VARCHAR nickname UK
+    VARCHAR phone_number UK
+    VARCHAR password
+    VARCHAR email UK
+    VARCHAR timezone
+    TIMESTAMPTZ created_at
+  }
+
+  WORKSPACES {
+    BIGINT id PK
+    VARCHAR name
+    TEXT description
+    VARCHAR status
+    TIMESTAMPTZ created_at
+  }
+
+  WORKSPACE_MEMBERS {
+    BIGINT user_id PK,FK
+    BIGINT workspace_id PK,FK
+    VARCHAR role
+    VARCHAR status
+    TIMESTAMPTZ joined_at
+  }
+
+  HABITS_CATEGORIES {
+    BIGINT id PK
+    BIGINT user_id FK
+    VARCHAR name
+    VARCHAR color
+    TIMESTAMPTZ created_at
+    TIMESTAMPTZ deleted_at
+    TIMESTAMPTZ updated_at
+  }
+
+  HABITS {
+    BIGINT id PK
+    VARCHAR name
+    TEXT description
+    BIGINT creator_id FK
+    BIGINT category_id FK
+    VARCHAR timezone
+    VARCHAR status
+    DATE start_day
+    DATE end_day
+    TIMESTAMPTZ created_at
+    TIMESTAMPTZ deleted_at
+    TIMESTAMPTZ updated_at
+  }
+
+  HABIT_COMPLETIONS {
+    BIGINT id PK
+    BIGINT habit_id FK
+    TIMESTAMPTZ completed_at
+    SMALLINT actual_value
+    TEXT note
+    VARCHAR status
+  }
+
+  WEEKDAYS {
+    SMALLINT weekday PK
+    VARCHAR name
+  }
+
+  HABIT_WEEKDAYS {
+    BIGINT habit_id PK,FK
+    SMALLINT weekday PK,FK
+  }
+
+  TASK_PRIORITIES {
+    INTEGER id PK
+    VARCHAR name UK
+  }
+
+  TASK_CATEGORIES {
+    BIGINT id PK
+    BIGINT user_id FK
+    BIGINT workspace_id FK
+    VARCHAR name
+    VARCHAR color
+    TIMESTAMPTZ created_at
+    TIMESTAMPTZ deleted_at
+    TIMESTAMPTZ updated_at
+  }
+
+  TASKS {
+    BIGINT id PK
+    VARCHAR name
+    TEXT description
+    VARCHAR status
+    INTEGER priority_id FK
+    BIGINT creator_id FK
+    BIGINT assignee_id FK
+    BIGINT workspace_id FK
+    BIGINT category_id FK
+    TIMESTAMPTZ created_at
+    TIMESTAMPTZ deadline
+    TIMESTAMPTZ deleted_at
+    TIMESTAMPTZ updated_at
+  }
