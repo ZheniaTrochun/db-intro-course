@@ -11,6 +11,7 @@
 --          - назвою курсу, потім за типом активності, потім за іменем
 
 -- Рішення:
+
 SELECT
     p.first_name || ' ' || p.last_name AS full_name,
     c.course_name,
@@ -22,7 +23,7 @@ JOIN person p
     ON p.person_id = s.person_id
 JOIN course c
     ON c.course_id = e.course_id
-WHERE c.course_status = 'active'
+    AND c.course_status = 'active'
 
 UNION ALL
 
@@ -37,6 +38,6 @@ JOIN person p
     ON p.person_id = prof.person_id
 JOIN course c
     ON c.course_id = ct.course_id
-WHERE c.course_status = 'active'
+    AND c.course_status = 'active'
 
 ORDER BY course_name, activity_type, full_name;

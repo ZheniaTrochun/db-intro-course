@@ -38,4 +38,4 @@ JOIN person lp
 WHERE e.grade IS NOT NULL
   AND e.grade < 60
   AND ct.professor_role IN ('lecturer', 'full_ownership')
-ORDER BY e.grade ASC, sg.group_name ASC, student_name ASC, c.course_name ASC;
+ORDER BY e.grade, sg.group_name, student_name, c.course_name;
