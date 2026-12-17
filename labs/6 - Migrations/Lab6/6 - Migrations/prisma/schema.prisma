@@ -1,0 +1,69 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model categories {
+  category_id Int          @id @default(autoincrement())
+  name        String       @unique @db.VarChar(50)
+  menu_items  menu_items[]
+}
+
+model customers {
+  customer_id Int       @id @default(autoincrement())
+  full_name   String    @db.VarChar(100)
+  phone       String    @unique @db.VarChar(20)
+  birth_date  DateTime? @db.Date
+  orders      orders[]
+}
+
+model employees {
+  employee_id Int      @id @default(autoincrement())
+  full_name   String   @db.VarChar(100)
+  orders      orders[]
+}
+
+model menu_items {
+  item_id     Int           @id @default(autoincrement())
+  name        String        @db.VarChar(100)
+  price       Decimal       @db.Decimal(8, 2)
+  category_id Int
+  categories  categories    @relation(fields: [category_id], references: [category_id], onDelete: NoAction, onUpdate: NoAction)
+  order_items order_items[]
+}
+
+model order_items {
+  order_id   Int
+  item_id    Int
+  quantity   Int
+  unit_price Decimal    @db.Decimal(8, 2)
+  menu_items menu_items @relation(fields: [item_id], references: [item_id], onDelete: NoAction, onUpdate: NoAction)
+  orders     orders     @relation(fields: [order_id], references: [order_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([order_id, item_id])
+}
+
+model orders {
+  order_id    Int           @id @default(autoincrement())
+  order_date  DateTime      @default(now()) @db.Timestamp(6)
+  status      String        @default("new") @db.VarChar(20)
+  customer_id Int
+  employee_id Int
+  comments    comments[]
+  order_items order_items[]
+  customers   customers     @relation(fields: [customer_id], references: [customer_id], onDelete: NoAction, onUpdate: NoAction)
+  employees   employees     @relation(fields: [employee_id], references: [employee_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model comments {
+  comment_id Int      @id @default(autoincrement())
+  order_id   Int
+  rating     Int
+  text       String?  @db.VarChar(500)
+  created_at DateTime @default(now()) @db.Timestamp(6)
+  orders     orders   @relation(fields: [order_id], references: [order_id], onDelete: NoAction, onUpdate: NoAction)
+}
