@@ -50,6 +50,6 @@ JOIN student_group g ON sg.group_id = g.group_id
 WHERE ROUND(sg.avg_student_grade, 2) > ROUND(gg.avg_group_grade, 2)
 ORDER BY
     g.group_name ASC,
-    sg.avg_student_grade DESC,
+    ROUND(sg.avg_student_grade, 2) DESC,
     sg.full_name ASC,
     sg.student_id ASC;
