@@ -1,0 +1,124 @@
+erDiagram
+    factions {
+        int faction_id PK
+        varchar name UK
+    }
+
+    countries {
+        int country_id PK
+        varchar country_tag UK
+        varchar name UK
+        varchar ideology
+        int faction_id FK
+    }
+
+    theaters {
+        int theater_id PK
+        int country_id FK
+        varchar name
+        varchar priority_level
+    }
+
+    commanders {
+        int commander_id PK
+        int country_id FK
+        varchar full_name UK
+        int skill_level
+    }
+
+    traits {
+        int trait_id PK
+        varchar name UK
+    }
+
+    commander_traits {
+        int commander_id PK,FK
+        int trait_id PK,FK
+    }
+
+    armies {
+        int army_id PK
+        int theater_id FK
+        int commander_id FK
+        varchar name
+    }
+
+    strategic_regions {
+        int region_id PK
+        varchar name UK
+        varchar climate
+    }
+
+    provinces {
+        int province_id PK
+        int region_id FK
+        varchar name
+        varchar terrain_type
+        boolean supply_hub_present
+    }
+
+    division_templates {
+        int template_id PK
+        int country_id FK
+        varchar name
+        varchar role_category
+        int combat_width
+        int manpower_size
+    }
+
+    equipment_types {
+        int equipment_id PK
+        varchar name UK
+        varchar category
+        decimal production_cost_ic
+        decimal reliability
+    }
+
+    battles {
+        int battle_id PK
+        int army_id FK
+        int province_id FK
+        int enemy_country_id FK
+        timestamp started_at
+        timestamp ended_at
+        varchar combat_role
+        varchar outcome
+        int friendly_divisions_count
+        int enemy_divisions_count
+        int friendly_manpower_lost
+        int enemy_manpower_lost
+        decimal air_support_bonus
+    }
+
+    battle_template_participation {
+        int battle_id PK,FK
+        int template_id PK,FK
+        int divisions_engaged
+        int template_manpower_lost
+    }
+
+    battle_equipment_losses {
+        int loss_id PK
+        int battle_id FK
+        int equipment_id FK
+        varchar side
+        varchar loss_reason
+        int quantity_lost
+    }
+
+    factions ||--o{ countries : "includes"
+    countries ||--o{ theaters : "organizes"
+    countries ||--o{ commanders : "assigns"
+    commanders ||--o{ commander_traits : "has"
+    traits ||--o{ commander_traits : "assigned to"
+    theaters ||--o{ armies : "contains"
+    commanders ||--o{ armies : "leads"
+    strategic_regions ||--o{ provinces : "contains"
+    armies ||--o{ battles : "fights in"
+    countries ||--o{ battles : "opposes"
+    provinces ||--o{ battles : "hosts"
+    countries ||--o{ division_templates : "designs"
+    battles ||--o{ battle_template_participation : "involves"
+    division_templates ||--o{ battle_template_participation : "participates"
+    battles ||--o{ battle_equipment_losses : "records"
+    equipment_types ||--o{ battle_equipment_losses : "lost/captured"

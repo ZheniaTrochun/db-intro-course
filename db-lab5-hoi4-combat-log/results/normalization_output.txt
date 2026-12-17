@@ -1,0 +1,99 @@
+BEGIN
+CREATE TABLE
+INSERT 0 3
+ALTER TABLE
+UPDATE 6
+ALTER TABLE
+CREATE TABLE
+INSERT 0 5
+ALTER TABLE
+UPDATE 7
+ALTER TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+INSERT 0 6
+INSERT 0 9
+INSERT 0 14
+ALTER TABLE
+UPDATE 6
+ALTER TABLE
+COMMIT
+ faction_id |   name    
+------------+-----------
+          1 | Allies
+          2 | Axis
+          3 | Comintern
+(3 rows)
+
+ region_id |      name      |  climate  
+-----------+----------------+-----------
+         1 | Belarus        | temperate
+         2 | Egypt          | arid
+         3 | Libya          | arid
+         4 | Ukraine        | temperate
+         5 | Western Russia | temperate
+(5 rows)
+
+ commander_id | country_id |     full_name      | skill_level 
+--------------+------------+--------------------+-------------
+            1 |          5 | Bernard Montgomery |           4
+            2 |          1 | Erich von Manstein |           5
+            3 |          1 | Erwin Rommel       |           5
+            4 |          1 | Friedrich Paulus   |           3
+            5 |          2 | Georgy Zhukov      |           5
+            6 |          1 | Heinz Guderian     |           5
+(6 rows)
+
+ trait_id |         name          
+----------+-----------------------
+        1 | Armor Officer
+        2 | Brilliant Strategist
+        3 | Desert Fox
+        4 | Infantry Officer
+        5 | Inflexible Strategist
+        6 | Media Personality
+        7 | Panzer Leader
+        8 | Trickster
+        9 | Winter Specialist
+(9 rows)
+
+     full_name      |      trait_name       
+--------------------+-----------------------
+ Bernard Montgomery | Desert Fox
+ Bernard Montgomery | Inflexible Strategist
+ Erich von Manstein | Brilliant Strategist
+ Erich von Manstein | Panzer Leader
+ Erich von Manstein | Trickster
+ Erwin Rommel       | Desert Fox
+ Erwin Rommel       | Panzer Leader
+ Erwin Rommel       | Trickster
+ Friedrich Paulus   | Infantry Officer
+ Georgy Zhukov      | Armor Officer
+ Georgy Zhukov      | Media Personality
+ Georgy Zhukov      | Winter Specialist
+ Heinz Guderian     | Armor Officer
+ Heinz Guderian     | Panzer Leader
+(14 rows)
+
+ army_id |       army_name       |     commander      | skill_level 
+---------+-----------------------+--------------------+-------------
+       1 | 1. Panzerarmee        | Erich von Manstein |           5
+       2 | 2. Panzerarmee        | Heinz Guderian     |           5
+       3 | 6. Armee              | Friedrich Paulus   |           3
+       4 | Deutsches Afrikakorps | Erwin Rommel       |           5
+       5 | 1st Ukrainian Front   | Georgy Zhukov      |           5
+       6 | British Eighth Army   | Bernard Montgomery |           4
+(6 rows)
+
+ province_id | province_name |     region     |  climate  
+-------------+---------------+----------------+-----------
+           1 | Kyiv          | Ukraine        | temperate
+           2 | Kharkiv       | Ukraine        | temperate
+           3 | Kursk         | Western Russia | temperate
+           4 | Smolensk      | Western Russia | temperate
+           5 | Pripyat       | Belarus        | temperate
+           6 | El Alamein    | Egypt          | arid
+           7 | Tobruk        | Libya          | arid
+(7 rows)
+
