@@ -1,0 +1,10 @@
+erDiagram
+    USER ||--o{ VIDEO : uploads
+    USER ||--o{ COMMENT : writes
+    VIDEO ||--o{ COMMENT : has
+    USER ||--o{ VIDEO_LIKE : gives
+    VIDEO ||--o{ VIDEO_LIKE : receives
+    USER ||--o{ SUBSCRIPTION : subscriber
+    USER ||--o{ SUBSCRIPTION : channel
+    VIDEO ||--o{ VIDEO_CATEGORY : classified
+    CATEGORY ||--o{ VIDEO_CATEGORY : contains
