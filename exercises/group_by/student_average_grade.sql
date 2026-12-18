@@ -10,45 +10,38 @@
 --          - за назвою групи, потім за іменем студента, потім за ідентифікатором студента
 
 -- Рішення:
-WITH student_grades AS (
+WITH student_avg AS (
     SELECT
         s.student_id,
         p.first_name || ' ' || p.last_name AS full_name,
-        sg.group_id,
-        sg.group_name,
-        AVG(e.grade) AS avg_student_grade
+        AVG(e.grade) AS avg_grade
     FROM student s
-    JOIN person p ON s.person_id = p.person_id
-    JOIN student_group_assignment sga ON s.student_id = sga.student_id
-    JOIN student_group sg ON sga.group_id = sg.group_id
-    JOIN enrolment e ON s.student_id = e.student_id
-    WHERE e.grade IS NOT NULL
+    JOIN person p ON p.person_id = s.person_id
+    LEFT JOIN enrolment e ON e.student_id = s.student_id
     GROUP BY
         s.student_id,
         p.first_name,
-        p.last_name,
-        sg.group_id,
-        sg.group_name
+        p.last_name
 ),
-group_grades AS (
+group_avg AS (
     SELECT
-        sg.group_id,
-        AVG(e.grade) AS avg_group_grade
-    FROM student_group sg
-    JOIN student_group_assignment sga ON sg.group_id = sga.group_id
-    JOIN enrolment e ON sga.student_id = e.student_id
-    WHERE e.grade IS NOT NULL
-    GROUP BY sg.group_id
+        sga.group_id,
+        AVG(sa.avg_grade) AS avg_grade
+    FROM student_group_assignment sga
+    JOIN student_avg sa ON sa.student_id = sga.student_id
+    GROUP BY sga.group_id
 )
 SELECT
-    sg.student_id,
-    sg.full_name,
-    ROUND(sg.avg_student_grade, 2) AS avg_student_grade,
+    sa.student_id,
+    sa.full_name,
+    ROUND(sa.avg_grade, 2) AS avg_student_grade,
     sg.group_name,
-    ROUND(gg.avg_group_grade, 2) AS avg_group_grade
-FROM student_grades sg
-JOIN group_grades gg ON sg.group_id = gg.group_id
+    ROUND(ga.avg_grade, 2) AS avg_group_grade
+FROM student_avg sa
+JOIN student_group_assignment sga ON sga.student_id = sa.student_id
+JOIN student_group sg ON sg.group_id = sga.group_id
+JOIN group_avg ga ON ga.group_id = sg.group_id
 ORDER BY
     sg.group_name,
-    sg.full_name,
-    sg.student_id;
+    sa.full_name,
+    sa.student_id;

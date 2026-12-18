@@ -11,47 +11,37 @@
 --          - назвою групи, потім за середнім балом студента (спадання), потім за іменем студента, потім за ідентифікатором студента
 
 -- Рішення:
-WITH student_grades AS (
+WITH student_avg AS (
     SELECT
-        s.student_id,
-        p.first_name || ' ' || p.last_name AS full_name,
-        sg.group_id,
-        sg.group_name,
+        e.student_id,
         AVG(e.grade) AS avg_student_grade
-    FROM student s
-    JOIN person p ON s.person_id = p.person_id
-    JOIN student_group_assignment sga ON s.student_id = sga.student_id
-    JOIN student_group sg ON sga.group_id = sg.group_id
-    JOIN enrolment e ON s.student_id = e.student_id
+    FROM enrolment e
     WHERE e.grade IS NOT NULL
-    GROUP BY
-        s.student_id,
-        p.first_name,
-        p.last_name,
-        sg.group_id,
-        sg.group_name
+    GROUP BY e.student_id
 ),
-group_grades AS (
+group_avg AS (
     SELECT
-        sg.group_id,
+        sga.group_id,
         AVG(e.grade) AS avg_group_grade
-    FROM student_group sg
-    JOIN student_group_assignment sga ON sg.group_id = sga.group_id
-    JOIN enrolment e ON sga.student_id = e.student_id
-    WHERE e.grade IS NOT NULL
-    GROUP BY sg.group_id
+    FROM student_group_assignment sga
+    JOIN enrolment e ON e.student_id = sga.student_id
+    GROUP BY sga.group_id
 )
 SELECT
-    sg.student_id,
-    sg.full_name,
+    s.student_id,
+    p.first_name || ' ' || p.last_name AS full_name,
     sg.group_name,
-    ROUND(sg.avg_student_grade, 2) AS avg_student_grade,
-    ROUND(gg.avg_group_grade, 2) AS avg_group_grade
-FROM student_grades sg
-JOIN group_grades gg ON sg.group_id = gg.group_id
-WHERE sg.avg_student_grade > gg.avg_group_grade
+    ROUND(sa.avg_student_grade, 2) AS avg_student_grade,
+    ROUND(ga.avg_group_grade, 2) AS avg_group_grade
+FROM student s
+JOIN person p ON p.person_id = s.person_id
+JOIN student_avg sa ON sa.student_id = s.student_id
+JOIN student_group_assignment sga ON sga.student_id = s.student_id
+JOIN student_group sg ON sg.group_id = sga.group_id
+JOIN group_avg ga ON ga.group_id = sga.group_id
+WHERE ROUND(sa.avg_student_grade, 2) > ROUND(ga.avg_group_grade, 2)
 ORDER BY
     sg.group_name,
-    sg.avg_student_grade DESC,
-    sg.full_name,
-    sg.student_id;
+    avg_student_grade DESC,
+    full_name,
+    s.student_id;

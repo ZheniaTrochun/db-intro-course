@@ -10,24 +10,20 @@
 -- Рішення:
 WITH teacher_credits AS (
     SELECT
-        pr.professor_id,
-        p.first_name || ' ' || p.last_name AS full_name,
-        COALESCE(SUM(c.credits), 0) AS total_credits
-    FROM professor pr
-    JOIN person p ON pr.person_id = p.person_id
-    LEFT JOIN course_teacher ct ON pr.professor_id = ct.professor_id
-    LEFT JOIN course c ON ct.course_id = c.course_id
-    GROUP BY
-        pr.professor_id,
-        p.first_name,
-        p.last_name
+        ct.professor_id,
+        SUM(c.credits) AS total_credits
+    FROM course_teacher ct
+    JOIN course c ON c.course_id = ct.course_id
+    GROUP BY ct.professor_id
 )
 SELECT
-    full_name,
-    total_credits,
-    ROUND(AVG(total_credits) OVER (), 2) AS avg_total_credits
-FROM teacher_credits
+    p.first_name || ' ' || p.last_name AS full_name,
+    tc.total_credits,
+    (SELECT ROUND(AVG(total_credits), 2) FROM teacher_credits) AS avg_total_credits
+FROM teacher_credits tc
+JOIN professor pr ON pr.professor_id = tc.professor_id
+JOIN person p ON p.person_id = pr.person_id
 ORDER BY
-    total_credits DESC,
+    tc.total_credits DESC,
     full_name
 LIMIT 100;
