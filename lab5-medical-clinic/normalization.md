@@ -246,7 +246,7 @@ ALTER TABLE appointments
 
 ![ER-діаграма фінальної схеми medical_clinic](model/medical-clinic-3nf.svg)
 
-[Відкрити діаграму у форматі SVG](model/medical-clinic-3nf.svg) · [PNG-версія](model/medical-clinic-3nf.png) · [Вихідний файл DOT](model/medical-clinic-3nf.dot)
+[Відкрити діаграму у форматі SVG](model/medical-clinic-3nf.svg) · [Вихідний файл DOT](model/medical-clinic-3nf.dot)
 
 ## 9. Перевірка фінальної схеми в DBeaver
 
