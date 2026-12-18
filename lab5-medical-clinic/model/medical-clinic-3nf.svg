@@ -1,3 +1,301 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="2050" viewBox="0 0 1600 2050"><defs><style>
-.title{font:bold 24px Arial,sans-serif;fill:#18232d}.head{font:bold 15px Arial,sans-serif;fill:#18232d}.cell{font:13px Arial,sans-serif;fill:#263746}.key{font:11px Arial,sans-serif;fill:#263746}.edge{fill:none;stroke:#607487;stroke-width:1.7}.rel{font:12px Arial,sans-serif;fill:#263746}
-</style><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#607487"/></marker></defs><rect width="100%" height="100%" fill="white"/><text x="800" y="45" text-anchor="middle" class="title">Реляційна схема бази даних medical_clinic (3НФ)</text><path class="edge" d="M560 230 L560 410 L650 410 L650 510" marker-end="url(#arrow)"/><text x="605" y="398" text-anchor="middle" class="rel">1 : N</text><path class="edge" d="M1300 230 L1300 410 L950 410 L950 510" marker-end="url(#arrow)"/><text x="1120" y="398" text-anchor="middle" class="rel">1 : N</text><path class="edge" d="M560 600 L540 600" marker-end="url(#arrow)"/><text x="550" y="580" text-anchor="middle" class="rel">1 : N</text><path class="edge" d="M800 900 L800 1130" marker-end="url(#arrow)"/><text x="835" y="1025" text-anchor="middle" class="rel">1 : 0..1</text><path class="edge" d="M560 1300 L560 1415 L720 1415 L720 1530" marker-end="url(#arrow)"/><text x="640" y="1400" text-anchor="middle" class="rel">1 : N</text><path class="edge" d="M1300 1360 L1300 1450 L1060 1450 L1060 1530" marker-end="url(#arrow)"/><text x="1180" y="1435" text-anchor="middle" class="rel">1 : N</text><g><rect x="40" y="90" width="520" height="246" fill="white" stroke="#b8c4cf" stroke-width="1.3"/><rect x="40" y="90" width="520" height="42" fill="#dce9f3" stroke="#b8c4cf"/><text x="300" y="117" text-anchor="middle" class="head">Пацієнти (patients)</text><rect x="40" y="132" width="195" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="48" y="154" class="cell">patient_id</text><rect x="235" y="132" width="180" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="243" y="154" class="cell">INTEGER IDENTITY</text><rect x="415" y="132" width="145" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="423" y="154" class="key">PK, NOT NULL</text><rect x="40" y="166" width="195" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="48" y="188" class="cell">first_name</text><rect x="235" y="166" width="180" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="243" y="188" class="cell">VARCHAR(80)</text><rect x="415" y="166" width="145" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="423" y="188" class="key">NOT NULL, CHECK</text><rect x="40" y="200" width="195" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="48" y="222" class="cell">last_name</text><rect x="235" y="200" width="180" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="243" y="222" class="cell">VARCHAR(80)</text><rect x="415" y="200" width="145" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="423" y="222" class="key">NOT NULL, CHECK</text><rect x="40" y="234" width="195" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="48" y="256" class="cell">date_of_birth</text><rect x="235" y="234" width="180" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="243" y="256" class="cell">DATE</text><rect x="415" y="234" width="145" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="423" y="256" class="key">NOT NULL, CHECK</text><rect x="40" y="268" width="195" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="48" y="290" class="cell">phone</text><rect x="235" y="268" width="180" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="243" y="290" class="cell">VARCHAR(20)</text><rect x="415" y="268" width="145" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="423" y="290" class="key">NOT NULL, CHECK</text><rect x="40" y="302" width="195" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="48" y="324" class="cell">email</text><rect x="235" y="302" width="180" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="243" y="324" class="cell">VARCHAR(254)</text><rect x="415" y="302" width="145" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="423" y="324" class="key">CHECK, NULL</text></g><g><rect x="1040" y="90" width="520" height="246" fill="white" stroke="#b8c4cf" stroke-width="1.3"/><rect x="1040" y="90" width="520" height="42" fill="#dce9f3" stroke="#b8c4cf"/><text x="1300" y="117" text-anchor="middle" class="head">Лікарі (doctors)</text><rect x="1040" y="132" width="195" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="1048" y="154" class="cell">doctor_id</text><rect x="1235" y="132" width="180" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="1243" y="154" class="cell">INTEGER IDENTITY</text><rect x="1415" y="132" width="145" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="1423" y="154" class="key">PK, NOT NULL</text><rect x="1040" y="166" width="195" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="1048" y="188" class="cell">first_name</text><rect x="1235" y="166" width="180" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="1243" y="188" class="cell">VARCHAR(80)</text><rect x="1415" y="166" width="145" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="1423" y="188" class="key">NOT NULL, CHECK</text><rect x="1040" y="200" width="195" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="1048" y="222" class="cell">last_name</text><rect x="1235" y="200" width="180" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="1243" y="222" class="cell">VARCHAR(80)</text><rect x="1415" y="200" width="145" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="1423" y="222" class="key">NOT NULL, CHECK</text><rect x="1040" y="234" width="195" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="1048" y="256" class="cell">specialization</text><rect x="1235" y="234" width="180" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="1243" y="256" class="cell">VARCHAR(100)</text><rect x="1415" y="234" width="145" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="1423" y="256" class="key">NOT NULL, CHECK</text><rect x="1040" y="268" width="195" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="1048" y="290" class="cell">phone</text><rect x="1235" y="268" width="180" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="1243" y="290" class="cell">VARCHAR(20)</text><rect x="1415" y="268" width="145" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="1423" y="290" class="key">NOT NULL, CHECK</text><rect x="1040" y="302" width="195" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="1048" y="324" class="cell">email</text><rect x="1235" y="302" width="180" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="1243" y="324" class="cell">VARCHAR(254)</text><rect x="1415" y="302" width="145" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="1423" y="324" class="key">CHECK, NULL</text></g><g><rect x="40" y="510" width="520" height="178" fill="white" stroke="#b8c4cf" stroke-width="1.3"/><rect x="40" y="510" width="520" height="42" fill="#dce9f3" stroke="#b8c4cf"/><text x="300" y="537" text-anchor="middle" class="head">Довідник статусів (appointment_statuses)</text><rect x="40" y="552" width="195" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="48" y="574" class="cell">status_code</text><rect x="235" y="552" width="180" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="243" y="574" class="cell">VARCHAR(20)</text><rect x="415" y="552" width="145" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="423" y="574" class="key">PK, NOT NULL</text><rect x="40" y="586" width="195" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="48" y="608" class="cell">display_name</text><rect x="235" y="586" width="180" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="243" y="608" class="cell">VARCHAR(50)</text><rect x="415" y="586" width="145" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="423" y="608" class="key">NOT NULL, UQ, CHECK</text><rect x="40" y="620" width="195" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="48" y="642" class="cell">description</text><rect x="235" y="620" width="180" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="243" y="642" class="cell">TEXT</text><rect x="415" y="620" width="145" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="423" y="642" class="key">NOT NULL, CHECK</text><rect x="40" y="654" width="195" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="48" y="676" class="cell">is_final</text><rect x="235" y="654" width="180" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="243" y="676" class="cell">BOOLEAN</text><rect x="415" y="654" width="145" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="423" y="676" class="key">NOT NULL</text></g><g><rect x="540" y="510" width="520" height="314" fill="white" stroke="#b8c4cf" stroke-width="1.3"/><rect x="540" y="510" width="520" height="42" fill="#dce9f3" stroke="#b8c4cf"/><text x="800" y="537" text-anchor="middle" class="head">Прийоми (appointments)</text><rect x="540" y="552" width="195" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="548" y="574" class="cell">appointment_id</text><rect x="735" y="552" width="180" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="743" y="574" class="cell">INTEGER IDENTITY</text><rect x="915" y="552" width="145" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="923" y="574" class="key">PK, NOT NULL</text><rect x="540" y="586" width="195" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="548" y="608" class="cell">patient_id</text><rect x="735" y="586" width="180" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="743" y="608" class="cell">INTEGER</text><rect x="915" y="586" width="145" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="923" y="608" class="key">FK, NOT NULL</text><rect x="540" y="620" width="195" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="548" y="642" class="cell">doctor_id</text><rect x="735" y="620" width="180" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="743" y="642" class="cell">INTEGER</text><rect x="915" y="620" width="145" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="923" y="642" class="key">FK, NOT NULL</text><rect x="540" y="654" width="195" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="548" y="676" class="cell">starts_at</text><rect x="735" y="654" width="180" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="743" y="676" class="cell">TIMESTAMPTZ</text><rect x="915" y="654" width="145" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="923" y="676" class="key">NOT NULL</text><rect x="540" y="688" width="195" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="548" y="710" class="cell">ends_at</text><rect x="735" y="688" width="180" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="743" y="710" class="cell">TIMESTAMPTZ</text><rect x="915" y="688" width="145" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="923" y="710" class="key">NOT NULL, CHECK</text><rect x="540" y="722" width="195" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="548" y="744" class="cell">reason</text><rect x="735" y="722" width="180" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="743" y="744" class="cell">TEXT</text><rect x="915" y="722" width="145" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="923" y="744" class="key">NOT NULL, CHECK</text><rect x="540" y="756" width="195" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="548" y="778" class="cell">status</text><rect x="735" y="756" width="180" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="743" y="778" class="cell">VARCHAR(20)</text><rect x="915" y="756" width="145" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="923" y="778" class="key">FK, NOT NULL, DEFAULT</text><rect x="540" y="790" width="195" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="548" y="812" class="cell">result</text><rect x="735" y="790" width="180" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="743" y="812" class="cell">TEXT</text><rect x="915" y="790" width="145" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="923" y="812" class="key">CHECK, NULL</text></g><g><rect x="40" y="1130" width="520" height="178" fill="white" stroke="#b8c4cf" stroke-width="1.3"/><rect x="40" y="1130" width="520" height="42" fill="#dce9f3" stroke="#b8c4cf"/><text x="300" y="1157" text-anchor="middle" class="head">Рецепти (prescriptions)</text><rect x="40" y="1172" width="195" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="48" y="1194" class="cell">prescription_id</text><rect x="235" y="1172" width="180" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="243" y="1194" class="cell">INTEGER IDENTITY</text><rect x="415" y="1172" width="145" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="423" y="1194" class="key">PK, NOT NULL</text><rect x="40" y="1206" width="195" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="48" y="1228" class="cell">appointment_id</text><rect x="235" y="1206" width="180" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="243" y="1228" class="cell">INTEGER</text><rect x="415" y="1206" width="145" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="423" y="1228" class="key">FK, UNIQUE, NOT NULL</text><rect x="40" y="1240" width="195" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="48" y="1262" class="cell">created_at</text><rect x="235" y="1240" width="180" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="243" y="1262" class="cell">TIMESTAMPTZ</text><rect x="415" y="1240" width="145" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="423" y="1262" class="key">NOT NULL, DEFAULT</text><rect x="40" y="1274" width="195" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="48" y="1296" class="cell">notes</text><rect x="235" y="1274" width="180" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="243" y="1296" class="cell">TEXT</text><rect x="415" y="1274" width="145" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="423" y="1296" class="key">CHECK, NULL</text></g><g><rect x="1040" y="1130" width="520" height="212" fill="white" stroke="#b8c4cf" stroke-width="1.3"/><rect x="1040" y="1130" width="520" height="42" fill="#dce9f3" stroke="#b8c4cf"/><text x="1300" y="1157" text-anchor="middle" class="head">Медикаменти (medications)</text><rect x="1040" y="1172" width="195" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="1048" y="1194" class="cell">medication_id</text><rect x="1235" y="1172" width="180" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="1243" y="1194" class="cell">INTEGER IDENTITY</text><rect x="1415" y="1172" width="145" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="1423" y="1194" class="key">PK, NOT NULL</text><rect x="1040" y="1206" width="195" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="1048" y="1228" class="cell">name</text><rect x="1235" y="1206" width="180" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="1243" y="1228" class="cell">VARCHAR(150)</text><rect x="1415" y="1206" width="145" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="1423" y="1228" class="key">NOT NULL, CHECK</text><rect x="1040" y="1240" width="195" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="1048" y="1262" class="cell">active_ingredient</text><rect x="1235" y="1240" width="180" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="1243" y="1262" class="cell">VARCHAR(150)</text><rect x="1415" y="1240" width="145" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="1423" y="1262" class="key">NOT NULL, CHECK</text><rect x="1040" y="1274" width="195" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="1048" y="1296" class="cell">dosage_form</text><rect x="1235" y="1274" width="180" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="1243" y="1296" class="cell">VARCHAR(60)</text><rect x="1415" y="1274" width="145" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="1423" y="1296" class="key">NOT NULL, CHECK</text><rect x="1040" y="1308" width="195" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="1048" y="1330" class="cell">strength</text><rect x="1235" y="1308" width="180" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="1243" y="1330" class="cell">VARCHAR(60)</text><rect x="1415" y="1308" width="145" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="1423" y="1330" class="key">NOT NULL, CHECK</text></g><g><rect x="540" y="1530" width="520" height="314" fill="white" stroke="#b8c4cf" stroke-width="1.3"/><rect x="540" y="1530" width="520" height="42" fill="#dce9f3" stroke="#b8c4cf"/><text x="800" y="1557" text-anchor="middle" class="head">Позиції рецептів (prescription_items)</text><rect x="540" y="1572" width="195" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="548" y="1594" class="cell">prescription_item_id</text><rect x="735" y="1572" width="180" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="743" y="1594" class="cell">INTEGER IDENTITY</text><rect x="915" y="1572" width="145" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="923" y="1594" class="key">PK, NOT NULL</text><rect x="540" y="1606" width="195" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="548" y="1628" class="cell">prescription_id</text><rect x="735" y="1606" width="180" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="743" y="1628" class="cell">INTEGER</text><rect x="915" y="1606" width="145" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="923" y="1628" class="key">FK, NOT NULL</text><rect x="540" y="1640" width="195" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="548" y="1662" class="cell">medication_id</text><rect x="735" y="1640" width="180" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="743" y="1662" class="cell">INTEGER</text><rect x="915" y="1640" width="145" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="923" y="1662" class="key">FK, NOT NULL</text><rect x="540" y="1674" width="195" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="548" y="1696" class="cell">dosage</text><rect x="735" y="1674" width="180" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="743" y="1696" class="cell">VARCHAR(100)</text><rect x="915" y="1674" width="145" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="923" y="1696" class="key">NOT NULL, CHECK</text><rect x="540" y="1708" width="195" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="548" y="1730" class="cell">frequency</text><rect x="735" y="1708" width="180" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="743" y="1730" class="cell">VARCHAR(100)</text><rect x="915" y="1708" width="145" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="923" y="1730" class="key">NOT NULL, CHECK</text><rect x="540" y="1742" width="195" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="548" y="1764" class="cell">duration_days</text><rect x="735" y="1742" width="180" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="743" y="1764" class="cell">INTEGER</text><rect x="915" y="1742" width="145" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="923" y="1764" class="key">NOT NULL, CHECK</text><rect x="540" y="1776" width="195" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="548" y="1798" class="cell">instructions</text><rect x="735" y="1776" width="180" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="743" y="1798" class="cell">TEXT</text><rect x="915" y="1776" width="145" height="34" fill="#f1f5f8" stroke="#b8c4cf" stroke-width=".7"/><text x="923" y="1798" class="key">CHECK, NULL</text><rect x="540" y="1810" width="195" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="548" y="1832" class="cell">(prescription_id, medication_id)</text><rect x="735" y="1810" width="180" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="743" y="1832" class="cell">—</text><rect x="915" y="1810" width="145" height="34" fill="#ffffff" stroke="#b8c4cf" stroke-width=".7"/><text x="923" y="1832" class="key">UNIQUE</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1830" viewBox="0 0 1700 1830">
+<defs><style>
+.title{font:bold 23px Arial,sans-serif;fill:#18232d}
+.head{font:bold 15px Arial,sans-serif;fill:#18232d}
+.cell{font:12px Arial,sans-serif;fill:#263746}
+.key{font:9.4px Arial,sans-serif;fill:#263746}
+.rel{font:12px Arial,sans-serif;fill:#263746}
+.edge{fill:none;stroke:#607487;stroke-width:1.6;stroke-linecap:square;stroke-linejoin:miter}
+</style>
+<marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#607487"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="white"/>
+<text x="850" y="38" text-anchor="middle" class="title">Реляційна схема бази даних medical_clinic (3НФ)</text>
+<path d="M 540 191 L 565 191 L 565 650 L 600 650" class="edge" marker-end="url(#arrow)"/><rect x="539" y="408" width="52" height="20" rx="2" fill="white"/><text x="565" y="423" class="rel" text-anchor="middle">1 : N</text>
+<path d="M 850 302 L 850 500" class="edge" marker-end="url(#arrow)"/><rect x="869" y="393" width="52" height="20" rx="2" fill="white"/><text x="895" y="408" class="rel" text-anchor="middle">1 : N</text>
+<path d="M 1160 160 L 1135 160 L 1135 650 L 1100 650" class="edge" marker-end="url(#arrow)"/><rect x="1109" y="408" width="52" height="20" rx="2" fill="white"/><text x="1135" y="423" class="rel" text-anchor="middle">1 : N</text>
+<path d="M 850 784 L 850 920 L 580 920 L 580 1010" class="edge" marker-end="url(#arrow)"/><rect x="680.2" y="893" width="69.6" height="20" rx="2" fill="white"/><text x="715" y="908" class="rel" text-anchor="middle">1 : 0..1</text>
+<path d="M 580 1170 L 580 1350 L 850 1350 L 850 1500" class="edge" marker-end="url(#arrow)"/><rect x="689" y="1323" width="52" height="20" rx="2" fill="white"/><text x="715" y="1338" class="rel" text-anchor="middle">1 : N</text>
+<path d="M 1420 1201 L 1450 1201 L 1450 1642 L 1100 1642" class="edge" marker-end="url(#arrow)"/><rect x="1424" y="1408" width="52" height="20" rx="2" fill="white"/><text x="1450" y="1423" class="rel" text-anchor="middle">1 : N</text>
+<g id="patients">
+<rect x="40" y="80" width="500" height="222" fill="#ffffff" stroke="#b8c4cf" stroke-width="1.2"/>
+<rect x="40" y="80" width="500" height="36" fill="#dce9f3" stroke="#b8c4cf" stroke-width="1"/>
+<text x="290" y="104" text-anchor="middle" class="head">Пацієнти (patients)</text>
+<rect x="40" y="116" width="190" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="48" y="136" class="cell" font-size="12px">patient_id</text>
+<rect x="230" y="116" width="180" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="238" y="136" class="cell" font-size="12px">INTEGER IDENTITY</text>
+<rect x="410" y="116" width="130" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="418" y="136" class="key" font-size="9.4px">PK, NOT NULL</text>
+<rect x="40" y="147" width="190" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="48" y="167" class="cell" font-size="12px">first_name</text>
+<rect x="230" y="147" width="180" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="238" y="167" class="cell" font-size="12px">VARCHAR(80)</text>
+<rect x="410" y="147" width="130" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="418" y="167" class="key" font-size="9.4px">NOT NULL, CHECK</text>
+<rect x="40" y="178" width="190" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="48" y="198" class="cell" font-size="12px">last_name</text>
+<rect x="230" y="178" width="180" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="238" y="198" class="cell" font-size="12px">VARCHAR(80)</text>
+<rect x="410" y="178" width="130" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="418" y="198" class="key" font-size="9.4px">NOT NULL, CHECK</text>
+<rect x="40" y="209" width="190" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="48" y="229" class="cell" font-size="12px">date_of_birth</text>
+<rect x="230" y="209" width="180" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="238" y="229" class="cell" font-size="12px">DATE</text>
+<rect x="410" y="209" width="130" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="418" y="229" class="key" font-size="9.4px">NOT NULL, CHECK</text>
+<rect x="40" y="240" width="190" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="48" y="260" class="cell" font-size="12px">phone</text>
+<rect x="230" y="240" width="180" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="238" y="260" class="cell" font-size="12px">VARCHAR(20)</text>
+<rect x="410" y="240" width="130" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="418" y="260" class="key" font-size="9.4px">NOT NULL, CHECK</text>
+<rect x="40" y="271" width="190" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="48" y="291" class="cell" font-size="12px">email</text>
+<rect x="230" y="271" width="180" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="238" y="291" class="cell" font-size="12px">VARCHAR(254)</text>
+<rect x="410" y="271" width="130" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="418" y="291" class="key" font-size="9.4px">CHECK, NULL</text>
+</g>
+<g id="doctors">
+<rect x="600" y="80" width="500" height="222" fill="#ffffff" stroke="#b8c4cf" stroke-width="1.2"/>
+<rect x="600" y="80" width="500" height="36" fill="#dce9f3" stroke="#b8c4cf" stroke-width="1"/>
+<text x="850" y="104" text-anchor="middle" class="head">Лікарі (doctors)</text>
+<rect x="600" y="116" width="190" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="608" y="136" class="cell" font-size="12px">doctor_id</text>
+<rect x="790" y="116" width="180" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="798" y="136" class="cell" font-size="12px">INTEGER IDENTITY</text>
+<rect x="970" y="116" width="130" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="978" y="136" class="key" font-size="9.4px">PK, NOT NULL</text>
+<rect x="600" y="147" width="190" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="608" y="167" class="cell" font-size="12px">first_name</text>
+<rect x="790" y="147" width="180" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="798" y="167" class="cell" font-size="12px">VARCHAR(80)</text>
+<rect x="970" y="147" width="130" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="978" y="167" class="key" font-size="9.4px">NOT NULL, CHECK</text>
+<rect x="600" y="178" width="190" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="608" y="198" class="cell" font-size="12px">last_name</text>
+<rect x="790" y="178" width="180" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="798" y="198" class="cell" font-size="12px">VARCHAR(80)</text>
+<rect x="970" y="178" width="130" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="978" y="198" class="key" font-size="9.4px">NOT NULL, CHECK</text>
+<rect x="600" y="209" width="190" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="608" y="229" class="cell" font-size="12px">specialization</text>
+<rect x="790" y="209" width="180" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="798" y="229" class="cell" font-size="12px">VARCHAR(100)</text>
+<rect x="970" y="209" width="130" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="978" y="229" class="key" font-size="9.4px">NOT NULL, CHECK</text>
+<rect x="600" y="240" width="190" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="608" y="260" class="cell" font-size="12px">phone</text>
+<rect x="790" y="240" width="180" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="798" y="260" class="cell" font-size="12px">VARCHAR(20)</text>
+<rect x="970" y="240" width="130" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="978" y="260" class="key" font-size="9.4px">NOT NULL, CHECK</text>
+<rect x="600" y="271" width="190" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="608" y="291" class="cell" font-size="12px">email</text>
+<rect x="790" y="271" width="180" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="798" y="291" class="cell" font-size="12px">VARCHAR(254)</text>
+<rect x="970" y="271" width="130" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="978" y="291" class="key" font-size="9.4px">CHECK, NULL</text>
+</g>
+<g id="statuses">
+<rect x="1160" y="80" width="500" height="160" fill="#ffffff" stroke="#b8c4cf" stroke-width="1.2"/>
+<rect x="1160" y="80" width="500" height="36" fill="#dce9f3" stroke="#b8c4cf" stroke-width="1"/>
+<text x="1410" y="104" text-anchor="middle" class="head">Довідник статусів (appointment_statuses)</text>
+<rect x="1160" y="116" width="190" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="1168" y="136" class="cell" font-size="12px">status_code</text>
+<rect x="1350" y="116" width="180" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="1358" y="136" class="cell" font-size="12px">VARCHAR(20)</text>
+<rect x="1530" y="116" width="130" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="1538" y="136" class="key" font-size="9.4px">PK, NOT NULL</text>
+<rect x="1160" y="147" width="190" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="1168" y="167" class="cell" font-size="12px">display_name</text>
+<rect x="1350" y="147" width="180" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="1358" y="167" class="cell" font-size="12px">VARCHAR(50)</text>
+<rect x="1530" y="147" width="130" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="1538" y="167" class="key" font-size="9.4px">NOT NULL, UNIQUE</text>
+<rect x="1160" y="178" width="190" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="1168" y="198" class="cell" font-size="12px">description</text>
+<rect x="1350" y="178" width="180" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="1358" y="198" class="cell" font-size="12px">TEXT</text>
+<rect x="1530" y="178" width="130" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="1538" y="198" class="key" font-size="9.4px">NOT NULL, CHECK</text>
+<rect x="1160" y="209" width="190" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="1168" y="229" class="cell" font-size="12px">is_final</text>
+<rect x="1350" y="209" width="180" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="1358" y="229" class="cell" font-size="12px">BOOLEAN</text>
+<rect x="1530" y="209" width="130" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="1538" y="229" class="key" font-size="9.4px">NOT NULL</text>
+</g>
+<g id="appointments">
+<rect x="600" y="500" width="500" height="284" fill="#ffffff" stroke="#b8c4cf" stroke-width="1.2"/>
+<rect x="600" y="500" width="500" height="36" fill="#dce9f3" stroke="#b8c4cf" stroke-width="1"/>
+<text x="850" y="524" text-anchor="middle" class="head">Прийоми (appointments)</text>
+<rect x="600" y="536" width="190" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="608" y="556" class="cell" font-size="12px">appointment_id</text>
+<rect x="790" y="536" width="180" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="798" y="556" class="cell" font-size="12px">INTEGER IDENTITY</text>
+<rect x="970" y="536" width="130" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="978" y="556" class="key" font-size="9.4px">PK, NOT NULL</text>
+<rect x="600" y="567" width="190" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="608" y="587" class="cell" font-size="12px">patient_id</text>
+<rect x="790" y="567" width="180" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="798" y="587" class="cell" font-size="12px">INTEGER</text>
+<rect x="970" y="567" width="130" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="978" y="587" class="key" font-size="9.4px">FK, NOT NULL</text>
+<rect x="600" y="598" width="190" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="608" y="618" class="cell" font-size="12px">doctor_id</text>
+<rect x="790" y="598" width="180" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="798" y="618" class="cell" font-size="12px">INTEGER</text>
+<rect x="970" y="598" width="130" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="978" y="618" class="key" font-size="9.4px">FK, NOT NULL</text>
+<rect x="600" y="629" width="190" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="608" y="649" class="cell" font-size="12px">starts_at</text>
+<rect x="790" y="629" width="180" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="798" y="649" class="cell" font-size="12px">TIMESTAMPTZ</text>
+<rect x="970" y="629" width="130" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="978" y="649" class="key" font-size="9.4px">NOT NULL</text>
+<rect x="600" y="660" width="190" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="608" y="680" class="cell" font-size="12px">ends_at</text>
+<rect x="790" y="660" width="180" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="798" y="680" class="cell" font-size="12px">TIMESTAMPTZ</text>
+<rect x="970" y="660" width="130" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="978" y="680" class="key" font-size="9.4px">NOT NULL, CHECK</text>
+<rect x="600" y="691" width="190" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="608" y="711" class="cell" font-size="12px">reason</text>
+<rect x="790" y="691" width="180" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="798" y="711" class="cell" font-size="12px">TEXT</text>
+<rect x="970" y="691" width="130" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="978" y="711" class="key" font-size="9.4px">NOT NULL, CHECK</text>
+<rect x="600" y="722" width="190" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="608" y="742" class="cell" font-size="12px">status</text>
+<rect x="790" y="722" width="180" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="798" y="742" class="cell" font-size="12px">VARCHAR(20)</text>
+<rect x="970" y="722" width="130" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="978" y="742" class="key" font-size="9.4px">FK, NOT NULL, DEFAULT</text>
+<rect x="600" y="753" width="190" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="608" y="773" class="cell" font-size="12px">result</text>
+<rect x="790" y="753" width="180" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="798" y="773" class="cell" font-size="12px">TEXT</text>
+<rect x="970" y="753" width="130" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="978" y="773" class="key" font-size="9.4px">CHECK, NULL</text>
+</g>
+<g id="prescriptions">
+<rect x="330" y="1010" width="500" height="160" fill="#ffffff" stroke="#b8c4cf" stroke-width="1.2"/>
+<rect x="330" y="1010" width="500" height="36" fill="#dce9f3" stroke="#b8c4cf" stroke-width="1"/>
+<text x="580" y="1034" text-anchor="middle" class="head">Рецепти (prescriptions)</text>
+<rect x="330" y="1046" width="190" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="338" y="1066" class="cell" font-size="12px">prescription_id</text>
+<rect x="520" y="1046" width="180" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="528" y="1066" class="cell" font-size="12px">INTEGER IDENTITY</text>
+<rect x="700" y="1046" width="130" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="708" y="1066" class="key" font-size="9.4px">PK, NOT NULL</text>
+<rect x="330" y="1077" width="190" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="338" y="1097" class="cell" font-size="12px">appointment_id</text>
+<rect x="520" y="1077" width="180" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="528" y="1097" class="cell" font-size="12px">INTEGER</text>
+<rect x="700" y="1077" width="130" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="708" y="1097" class="key" font-size="9.4px">FK, UNIQUE, NOT NULL</text>
+<rect x="330" y="1108" width="190" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="338" y="1128" class="cell" font-size="12px">created_at</text>
+<rect x="520" y="1108" width="180" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="528" y="1128" class="cell" font-size="12px">TIMESTAMPTZ</text>
+<rect x="700" y="1108" width="130" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="708" y="1128" class="key" font-size="9.4px">NOT NULL, DEFAULT</text>
+<rect x="330" y="1139" width="190" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="338" y="1159" class="cell" font-size="12px">notes</text>
+<rect x="520" y="1139" width="180" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="528" y="1159" class="cell" font-size="12px">TEXT</text>
+<rect x="700" y="1139" width="130" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="708" y="1159" class="key" font-size="9.4px">CHECK, NULL</text>
+</g>
+<g id="medications">
+<rect x="1170" y="1010" width="500" height="191" fill="#ffffff" stroke="#b8c4cf" stroke-width="1.2"/>
+<rect x="1170" y="1010" width="500" height="36" fill="#dce9f3" stroke="#b8c4cf" stroke-width="1"/>
+<text x="1420" y="1034" text-anchor="middle" class="head">Медикаменти (medications)</text>
+<rect x="1170" y="1046" width="190" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="1178" y="1066" class="cell" font-size="12px">medication_id</text>
+<rect x="1360" y="1046" width="180" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="1368" y="1066" class="cell" font-size="12px">INTEGER IDENTITY</text>
+<rect x="1540" y="1046" width="130" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="1548" y="1066" class="key" font-size="9.4px">PK, NOT NULL</text>
+<rect x="1170" y="1077" width="190" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="1178" y="1097" class="cell" font-size="12px">name</text>
+<rect x="1360" y="1077" width="180" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="1368" y="1097" class="cell" font-size="12px">VARCHAR(150)</text>
+<rect x="1540" y="1077" width="130" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="1548" y="1097" class="key" font-size="9.4px">NOT NULL, CHECK</text>
+<rect x="1170" y="1108" width="190" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="1178" y="1128" class="cell" font-size="12px">active_ingredient</text>
+<rect x="1360" y="1108" width="180" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="1368" y="1128" class="cell" font-size="12px">VARCHAR(150)</text>
+<rect x="1540" y="1108" width="130" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="1548" y="1128" class="key" font-size="9.4px">NOT NULL, CHECK</text>
+<rect x="1170" y="1139" width="190" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="1178" y="1159" class="cell" font-size="12px">dosage_form</text>
+<rect x="1360" y="1139" width="180" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="1368" y="1159" class="cell" font-size="12px">VARCHAR(60)</text>
+<rect x="1540" y="1139" width="130" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="1548" y="1159" class="key" font-size="9.4px">NOT NULL, CHECK</text>
+<rect x="1170" y="1170" width="190" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="1178" y="1190" class="cell" font-size="12px">strength</text>
+<rect x="1360" y="1170" width="180" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="1368" y="1190" class="cell" font-size="12px">VARCHAR(60)</text>
+<rect x="1540" y="1170" width="130" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="1548" y="1190" class="key" font-size="9.4px">NOT NULL, CHECK</text>
+</g>
+<g id="items">
+<rect x="600" y="1500" width="500" height="284" fill="#ffffff" stroke="#b8c4cf" stroke-width="1.2"/>
+<rect x="600" y="1500" width="500" height="36" fill="#dce9f3" stroke="#b8c4cf" stroke-width="1"/>
+<text x="850" y="1524" text-anchor="middle" class="head">Позиції рецептів (prescription_items)</text>
+<rect x="600" y="1536" width="190" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="608" y="1556" class="cell" font-size="12px">prescription_item_id</text>
+<rect x="790" y="1536" width="180" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="798" y="1556" class="cell" font-size="12px">INTEGER IDENTITY</text>
+<rect x="970" y="1536" width="130" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="978" y="1556" class="key" font-size="9.4px">PK, NOT NULL</text>
+<rect x="600" y="1567" width="190" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="608" y="1587" class="cell" font-size="12px">prescription_id</text>
+<rect x="790" y="1567" width="180" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="798" y="1587" class="cell" font-size="12px">INTEGER</text>
+<rect x="970" y="1567" width="130" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="978" y="1587" class="key" font-size="9.4px">FK, NOT NULL</text>
+<rect x="600" y="1598" width="190" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="608" y="1618" class="cell" font-size="12px">medication_id</text>
+<rect x="790" y="1598" width="180" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="798" y="1618" class="cell" font-size="12px">INTEGER</text>
+<rect x="970" y="1598" width="130" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="978" y="1618" class="key" font-size="9.4px">FK, NOT NULL</text>
+<rect x="600" y="1629" width="190" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="608" y="1649" class="cell" font-size="12px">dosage</text>
+<rect x="790" y="1629" width="180" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="798" y="1649" class="cell" font-size="12px">VARCHAR(100)</text>
+<rect x="970" y="1629" width="130" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="978" y="1649" class="key" font-size="9.4px">NOT NULL, CHECK</text>
+<rect x="600" y="1660" width="190" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="608" y="1680" class="cell" font-size="12px">frequency</text>
+<rect x="790" y="1660" width="180" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="798" y="1680" class="cell" font-size="12px">VARCHAR(100)</text>
+<rect x="970" y="1660" width="130" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="978" y="1680" class="key" font-size="9.4px">NOT NULL, CHECK</text>
+<rect x="600" y="1691" width="190" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="608" y="1711" class="cell" font-size="12px">duration_days</text>
+<rect x="790" y="1691" width="180" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="798" y="1711" class="cell" font-size="12px">INTEGER</text>
+<rect x="970" y="1691" width="130" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="978" y="1711" class="key" font-size="9.4px">NOT NULL, CHECK</text>
+<rect x="600" y="1722" width="190" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="608" y="1742" class="cell" font-size="12px">instructions</text>
+<rect x="790" y="1722" width="180" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="798" y="1742" class="cell" font-size="12px">TEXT</text>
+<rect x="970" y="1722" width="130" height="31" fill="#f1f5f8" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="978" y="1742" class="key" font-size="9.4px">CHECK, NULL</text>
+<rect x="600" y="1753" width="190" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="608" y="1773" class="cell" font-size="10.2px">prescription_id + medication_id</text>
+<rect x="790" y="1753" width="180" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="798" y="1773" class="cell" font-size="12px">—</text>
+<rect x="970" y="1753" width="130" height="31" fill="#ffffff" stroke="#b8c4cf" stroke-width="0.7"/>
+<text x="978" y="1773" class="key" font-size="9.4px">UNIQUE</text>
+</g>
+</svg>
