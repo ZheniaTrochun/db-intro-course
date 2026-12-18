@@ -9,9 +9,9 @@
 
 -- Рішення:
 SELECT
-    c.name AS course_name,
-    prereq.name AS prerequisite_name
+    c.course_name,
+    prereq.course_name AS prerequisite_name
 FROM course c
 LEFT JOIN course_prerequisite cp ON cp.course_id = c.course_id
 LEFT JOIN course prereq ON prereq.course_id = cp.prerequisite_course_id
-ORDER BY course_name ASC, prerequisite_name ASC;
+ORDER BY c.course_name ASC, prerequisite_name ASC;

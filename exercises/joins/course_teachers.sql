@@ -10,12 +10,12 @@
 
 -- Рішення:
 SELECT
-    c.name AS course_name,
-    p.first_name || ' ' || p.last_name AS teacher_name,
+    c.course_name,
+    p.first_name || ' ' || p.last_name AS professor_name,
     ct.professor_role AS role
 FROM course c
 LEFT JOIN course_teacher ct ON ct.course_id = c.course_id
 LEFT JOIN professor prof ON prof.professor_id = ct.professor_id
 LEFT JOIN person p ON p.person_id = prof.person_id
-WHERE c.status = 'активний'
-ORDER BY course_name ASC, role ASC;
+WHERE c.course_status = 'active'
+ORDER BY c.course_name ASC, role ASC;

@@ -29,9 +29,9 @@ WITH RECURSIVE course_dependencies AS (
 )
 SELECT
     c.course_id,
-    c.name,
+    c.course_name,
     MAX(cd.level) AS min_year
 FROM course_dependencies cd
 INNER JOIN course c ON c.course_id = cd.course_id
-GROUP BY c.course_id, c.name
-ORDER BY min_year ASC, c.name ASC;
+GROUP BY c.course_id, c.course_name
+ORDER BY min_year ASC, c.course_name ASC;
