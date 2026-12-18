@@ -11,3 +11,27 @@
 --          - назвою курсу, потім за типом активності, потім за іменем
 
 -- Рішення:
+
+SELECT
+    sp.first_name || ' ' || sp.last_name AS full_name,
+    c.course_name AS course_name,
+    'запис на курс' AS activity_type
+FROM enrolment e
+JOIN student s USING(student_id)
+JOIN person sp ON sp.person_id = s.person_id
+JOIN course c using(course_id)
+WHERE c.course_status = 'active'
+
+UNION ALL
+
+SELECT
+    pp.first_name || ' ' || pp.last_name AS full_name,
+    c.course_name AS course_name,
+    'викладання курсу' AS activity_type
+FROM course_teacher ct
+JOIN professor pr USING(professor_id)
+JOIN person pp ON pp.person_id = pr.person_id
+JOIN course c USING(course_id)
+WHERE c.course_status = 'active'
+
+ORDER BY course_name, activity_type, full_name;
