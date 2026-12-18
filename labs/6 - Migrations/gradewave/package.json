@@ -1,0 +1,22 @@
+{
+  "name": "gradewave",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "generate": "prisma generate --schema prisma/baseline.prisma && prisma generate",
+    "seed": "node prisma/seed.ts",
+    "typecheck": "tsc --noEmit",
+    "verify": "node src/verify-client.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.3"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "prisma": "6.19.3",
+    "typescript": "5.9.3"
+  }
+}
