@@ -14,6 +14,31 @@
 - `labels` - глобальні мітки
 - `task_labels` - зв’язок між завданнями та мітками
 
+## Структура таблиць
+
+| Таблиця | Стовпці | Первинний ключ |
+|---|---|---|
+| users | user_id, name, email | user_id |
+| projects | project_id, name, description | project_id |
+| project_members | project_id, user_id, role | (project_id, user_id) |
+| tasks | task_id, project_id, title, status, priority, created_at, due_date, assignee_id, estimated_hours, completed_at | task_id |
+| comments | comment_id, task_id, author_id, body, created_at | comment_id |
+| labels | label_id, name | label_id |
+| task_labels | task_id, label_id | (task_id, label_id) |
+
+## Зовнішні ключі
+
+| Таблиця | Стовпець | Посилається на |
+|---|---|---|
+| project_members | project_id | projects(project_id) |
+| project_members | user_id | users(user_id) |
+| tasks | project_id | projects(project_id) |
+| tasks | (project_id, assignee_id) | project_members(project_id, user_id) |
+| comments | task_id | tasks(task_id) |
+| comments | author_id | users(user_id) |
+| task_labels | task_id | tasks(task_id) |
+| task_labels | label_id | labels(label_id) |
+
 ## Ключі та обмеження
 
 - Усі таблиці мають первинні ключі
