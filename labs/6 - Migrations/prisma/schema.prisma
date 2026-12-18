@@ -1,0 +1,109 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model categories {
+  category_id Int        @id @default(autoincrement())
+  name        String     @unique @db.VarChar(100)
+  products    products[]
+}
+
+model cities {
+  city_id            Int                  @id @default(autoincrement())
+  city_name          String               @unique @db.VarChar(100)
+  customer_addresses customer_addresses[]
+}
+
+model customer_addresses {
+  address_id  Int       @id @default(autoincrement())
+  customer_id Int
+  city_id     Int
+  street      String    @db.VarChar(150)
+  building    String    @db.VarChar(20)
+  apartment   String?   @db.VarChar(20)
+  cities      cities    @relation(fields: [city_id], references: [city_id], onUpdate: NoAction)
+  customers   customers @relation(fields: [customer_id], references: [customer_id], onDelete: Cascade, onUpdate: NoAction)
+  orders      orders[]
+
+  @@unique([customer_id, city_id, street, building, apartment], map: "uq_customer_address")
+}
+
+model customers {
+  customer_id        Int                  @id @default(autoincrement())
+  last_name          String               @db.VarChar(50)
+  first_name         String               @db.VarChar(50)
+  middle_name        String?              @db.VarChar(50)
+  email              String               @unique @db.VarChar(255)
+  phone              String               @db.VarChar(20)
+  created_at         DateTime             @default(now()) @db.Timestamp(6)
+  customer_addresses customer_addresses[]
+  orders             orders[]
+  reviews            reviews[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model order_items {
+  order_item_id Int      @id @default(autoincrement())
+  order_id      Int
+  product_id    Int
+  quantity      Int
+  unit_price    Decimal  @db.Decimal(10, 2)
+  orders        orders   @relation(fields: [order_id], references: [order_id], onDelete: Cascade, onUpdate: NoAction)
+  products      products @relation(fields: [product_id], references: [product_id], onUpdate: NoAction)
+
+  @@unique([order_id, product_id], map: "uq_order_product")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model orders {
+  order_id           Int                @id @default(autoincrement())
+  customer_id        Int
+  address_id         Int
+  order_date         DateTime           @default(now()) @db.Timestamp(6)
+  status             String             @default("new") @db.VarChar(30)
+  order_items        order_items[]
+  customer_addresses customer_addresses @relation(fields: [address_id], references: [address_id], onUpdate: NoAction)
+  customers          customers          @relation(fields: [customer_id], references: [customer_id], onUpdate: NoAction)
+  payments           payments?
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model payments {
+  payment_id     Int      @id @default(autoincrement())
+  order_id       Int      @unique
+  payment_date   DateTime @default(now()) @db.Timestamp(6)
+  amount         Decimal  @db.Decimal(10, 2)
+  payment_method String   @db.VarChar(50)
+  status         String   @default("pending") @db.VarChar(30)
+  orders         orders   @relation(fields: [order_id], references: [order_id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model products {
+  product_id     Int           @id @default(autoincrement())
+  category_id    Int
+  name           String        @db.VarChar(150)
+  price          Decimal       @db.Decimal(10, 2)
+  stock_quantity Int           @default(0)
+  is_available   Boolean       @default(true)
+  order_items    order_items[]
+  categories     categories    @relation(fields: [category_id], references: [category_id], onUpdate: NoAction)
+  reviews        reviews[]
+}
+
+
+model reviews {
+  review_id   Int       @id @default(autoincrement())
+  product_id  Int
+  customer_id Int
+  rating      Int
+  comment     String?
+  created_at  DateTime  @default(now()) @db.Timestamp(6)
+  products    products  @relation(fields: [product_id], references: [product_id], onDelete: Cascade, onUpdate: NoAction)
+  customers   customers @relation(fields: [customer_id], references: [customer_id], onDelete: Cascade, onUpdate: NoAction)
+}
