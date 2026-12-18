@@ -1,0 +1,145 @@
+// Лабораторна робота №6: схема Prisma для інтернет-магазину електроніки.
+// Початковий варіант отримано командою `npx prisma db pull` з бази лабораторної №5,
+// далі змінено трьома міграціями (див. migration-notes.md).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model accounts {
+  account_id      Int               @id @default(autoincrement())
+  full_name       String            @db.VarChar(120)
+  email           String            @unique @db.VarChar(254)
+  password_hash   String            @db.VarChar(255)
+  role            String            @db.VarChar(20)
+  carts           carts?
+  customer_orders customer_orders[]
+  reviews         reviews[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model attributes {
+  attribute_id    Int               @id @default(autoincrement())
+  name            String            @unique @db.VarChar(80)
+  value_type      String            @db.VarChar(20)
+  unit            String?           @db.VarChar(20)
+  characteristics characteristics[]
+}
+
+model brands {
+  brand_id Int        @id @default(autoincrement())
+  name     String     @unique @db.VarChar(80)
+  products products[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model cart_items {
+  cart_id    Int
+  product_id Int
+  quantity   Int
+  carts      carts    @relation(fields: [cart_id], references: [cart_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_cart_items_cart")
+  products   products @relation(fields: [product_id], references: [product_id], onDelete: Restrict, onUpdate: NoAction, map: "fk_cart_items_product")
+
+  @@id([cart_id, product_id], map: "pk_cart_items")
+}
+
+model carts {
+  cart_id    Int          @id @default(autoincrement())
+  account_id Int          @unique
+  cart_items cart_items[]
+  accounts   accounts     @relation(fields: [account_id], references: [account_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_carts_account")
+}
+
+model categories {
+  category_id     Int               @id @default(autoincrement())
+  name            String            @unique @db.VarChar(80)
+  characteristics characteristics[]
+  products        products[]
+}
+
+model characteristics {
+  characteristic_id       Int                       @id @default(autoincrement())
+  category_id             Int
+  attribute_id            Int
+  attributes              attributes                @relation(fields: [attribute_id], references: [attribute_id], onDelete: Restrict, onUpdate: NoAction, map: "fk_characteristics_attribute")
+  categories              categories                @relation(fields: [category_id], references: [category_id], onDelete: Restrict, onUpdate: NoAction, map: "fk_characteristics_category")
+  product_characteristics product_characteristics[]
+
+  @@unique([category_id, attribute_id], map: "uq_characteristics_category_attribute")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model customer_orders {
+  order_id         Int           @id @default(autoincrement())
+  account_id       Int
+  created_at       DateTime      @default(now()) @db.Timestamptz(6)
+  status           String        @default("new") @db.VarChar(20)
+  payment_method   String        @db.VarChar(30)
+  recipient_name   String        @db.VarChar(120)
+  recipient_phone  String        @db.VarChar(30)
+  delivery_address String
+  accounts         accounts      @relation(fields: [account_id], references: [account_id], onDelete: Restrict, onUpdate: NoAction, map: "fk_customer_orders_account")
+  order_items      order_items[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model order_items {
+  order_id        Int
+  product_id      Int
+  quantity        Int
+  unit_price      Decimal         @db.Decimal(10, 2)
+  customer_orders customer_orders @relation(fields: [order_id], references: [order_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_order_items_order")
+  products        products        @relation(fields: [product_id], references: [product_id], onDelete: Restrict, onUpdate: NoAction, map: "fk_order_items_product")
+
+  @@id([order_id, product_id], map: "pk_order_items")
+}
+
+model product_characteristics {
+  product_id        Int
+  characteristic_id Int
+  value             String          @db.VarChar(255)
+  characteristics   characteristics @relation(fields: [characteristic_id], references: [characteristic_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_product_characteristics_characteristic")
+  products          products        @relation(fields: [product_id], references: [product_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_product_characteristics_product")
+
+  @@id([product_id, characteristic_id], map: "pk_product_characteristics")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model products {
+  product_id              Int                       @id @default(autoincrement())
+  category_id             Int
+  brand_id                Int
+  model                   String                    @db.VarChar(80)
+  price                   Decimal                   @db.Decimal(10, 2)
+  stock_quantity          Int                       @default(0)
+  is_available            Boolean                   @default(true)
+  cart_items              cart_items[]
+  order_items             order_items[]
+  product_characteristics product_characteristics[]
+  reviews                 reviews[]
+  brands                  brands                    @relation(fields: [brand_id], references: [brand_id], onDelete: Restrict, onUpdate: NoAction, map: "fk_products_brand")
+  categories              categories                @relation(fields: [category_id], references: [category_id], onDelete: Restrict, onUpdate: NoAction, map: "fk_products_category")
+
+  @@unique([brand_id, model], map: "uq_products_brand_model")
+}
+
+/// Відгуки покупців про товари (міграція add_reviews_table).
+/// CHECK rating BETWEEN 1 AND 5 додано вручну в SQL міграції.
+model reviews {
+  review_id  Int      @id @default(autoincrement())
+  product_id Int
+  account_id Int
+  rating     Int
+  comment    String?
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  products   products @relation(fields: [product_id], references: [product_id], onDelete: Cascade)
+  accounts   accounts @relation(fields: [account_id], references: [account_id], onDelete: Cascade)
+
+  @@unique([product_id, account_id])
+}
