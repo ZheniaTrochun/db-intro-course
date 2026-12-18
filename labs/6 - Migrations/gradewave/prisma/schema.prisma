@@ -1,0 +1,113 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model assessments {
+  id               BigInt           @id @default(autoincrement())
+  offering_id      BigInt
+  title            String
+  max_points       Decimal          @db.Decimal(6, 2)
+  status           String           @default("draft")
+  course_offerings course_offerings @relation(fields: [offering_id], references: [id], onUpdate: Restrict)
+  grades           grades[]
+
+  @@unique([offering_id, title])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model course_offerings {
+  id            BigInt        @id @default(autoincrement())
+  course_id     BigInt
+  group_id      BigInt
+  teacher_id    BigInt
+  academic_year Int           @db.SmallInt
+  term          Int           @db.SmallInt
+  assessments   assessments[]
+  courses       courses       @relation(fields: [course_id], references: [id], onUpdate: Restrict)
+  groups        groups        @relation(fields: [group_id], references: [id], onUpdate: Restrict)
+  teachers      teachers      @relation(fields: [teacher_id], references: [id], onUpdate: Restrict)
+  enrollments   enrollments[]
+
+  @@unique([course_id, group_id, academic_year, term])
+  @@index([teacher_id, academic_year, term, id], map: "course_offerings_teacher_period_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model courses {
+  id               BigInt             @id @default(autoincrement())
+  code             String             @unique
+  title            String
+  course_offerings course_offerings[]
+}
+
+model enrollments {
+  id               BigInt           @id @default(autoincrement())
+  offering_id      BigInt
+  student_id       BigInt
+  enrolled_at      DateTime         @default(now()) @db.Timestamptz(6)
+  course_offerings course_offerings @relation(fields: [offering_id], references: [id], onUpdate: Restrict)
+  students         students         @relation(fields: [student_id], references: [id], onUpdate: Restrict)
+  grades           grades[]
+
+  @@unique([offering_id, student_id])
+  @@index([student_id, offering_id], map: "enrollments_student_offering_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model grades {
+  enrollment_id  BigInt
+  assessment_id  BigInt
+  points         Decimal          @db.Decimal(6, 2)
+  updated_at     DateTime         @default(now()) @db.Timestamptz(6)
+  version        Int              @default(1)
+  grade_feedback grade_feedback[]
+  assessments    assessments      @relation(fields: [assessment_id], references: [id], onUpdate: Restrict)
+  enrollments    enrollments      @relation(fields: [enrollment_id], references: [id], onUpdate: Restrict)
+
+  @@id([enrollment_id, assessment_id])
+  @@index([assessment_id, enrollment_id], map: "grades_assessment_enrollment_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model groups {
+  id               BigInt             @id @default(autoincrement())
+  code             String             @unique
+  course_offerings course_offerings[]
+  students         students[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model students {
+  id             BigInt        @id @default(autoincrement())
+  group_id       BigInt
+  student_number String        @unique
+  full_name      String
+  enrollments    enrollments[]
+  groups         groups        @relation(fields: [group_id], references: [id], onUpdate: Restrict)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model teachers {
+  id               BigInt             @id @default(autoincrement())
+  full_name        String
+  email            String             @unique
+  course_offerings course_offerings[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model grade_feedback {
+  id            BigInt    @id @default(autoincrement())
+  enrollment_id BigInt
+  assessment_id BigInt
+  body          String
+  created_at    DateTime? @default(now()) @db.Timestamptz(6)
+  grades        grades    @relation(fields: [enrollment_id, assessment_id], references: [enrollment_id, assessment_id], onUpdate: Restrict)
+
+  @@index([enrollment_id, assessment_id, id], map: "grade_feedback_grade_idx")
+}
