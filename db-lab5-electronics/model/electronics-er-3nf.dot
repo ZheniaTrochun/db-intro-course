@@ -1,0 +1,28 @@
+digraph NormalizedER {
+  graph [rankdir=LR, bgcolor="white", pad="0.3", nodesep="0.5", ranksep="1.0", splines=polyline, fontname="Segoe UI", labelloc="t", label="Схема інтернет-магазину електроніки після нормалізації (3НФ)\nзелений — нові таблиці, жовтий — змінені", fontsize=18];
+  node [shape=plain, fontname="Segoe UI", fontsize=10];
+  edge [color="#52657A", penwidth=1.2, arrowhead=crow, arrowtail=tee, dir=both, fontname="Segoe UI", fontsize=9];
+  accounts [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#426A8C"><TR><TD BGCOLOR="#DCEAF5"><B>ACCOUNTS / Акаунти</B></TD></TR><TR><TD ALIGN="LEFT">PK account_id : int</TD></TR><TR><TD ALIGN="LEFT">full_name : varchar(120)</TD></TR><TR><TD ALIGN="LEFT">email : varchar(254) UQ</TD></TR><TR><TD ALIGN="LEFT">password_hash : varchar(255)</TD></TR><TR><TD ALIGN="LEFT">role : varchar(20)</TD></TR></TABLE>>];
+  categories [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#426A8C"><TR><TD BGCOLOR="#DCEAF5"><B>CATEGORIES / Категорії</B></TD></TR><TR><TD ALIGN="LEFT">PK category_id : int</TD></TR><TR><TD ALIGN="LEFT">name : varchar(80) UQ</TD></TR></TABLE>>];
+  brands [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#426A8C"><TR><TD BGCOLOR="#D7F0D2"><B>BRANDS / Бренди (нова)</B></TD></TR><TR><TD ALIGN="LEFT">PK brand_id : int</TD></TR><TR><TD ALIGN="LEFT">name : varchar(80) UQ</TD></TR></TABLE>>];
+  products [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#426A8C"><TR><TD BGCOLOR="#FFF1C2"><B>PRODUCTS / Товари (змінена)</B></TD></TR><TR><TD ALIGN="LEFT">PK product_id : int</TD></TR><TR><TD ALIGN="LEFT">FK category_id : int</TD></TR><TR><TD ALIGN="LEFT">FK brand_id : int</TD></TR><TR><TD ALIGN="LEFT">name : varchar(160)</TD></TR><TR><TD ALIGN="LEFT">model : varchar(80)</TD></TR><TR><TD ALIGN="LEFT">price : numeric(10,2)</TD></TR><TR><TD ALIGN="LEFT">stock_quantity : int</TD></TR><TR><TD ALIGN="LEFT">UQ (brand_id, model)</TD></TR></TABLE>>];
+  attributes [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#426A8C"><TR><TD BGCOLOR="#D7F0D2"><B>ATTRIBUTES / Довідник характеристик (нова)</B></TD></TR><TR><TD ALIGN="LEFT">PK attribute_id : int</TD></TR><TR><TD ALIGN="LEFT">name : varchar(80) UQ</TD></TR><TR><TD ALIGN="LEFT">value_type : varchar(20)</TD></TR><TR><TD ALIGN="LEFT">unit : varchar(20)</TD></TR></TABLE>>];
+  characteristics [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#426A8C"><TR><TD BGCOLOR="#FFF1C2"><B>CHARACTERISTICS / Характеристики категорії (змінена)</B></TD></TR><TR><TD ALIGN="LEFT">PK characteristic_id : int</TD></TR><TR><TD ALIGN="LEFT">FK category_id : int</TD></TR><TR><TD ALIGN="LEFT">FK attribute_id : int</TD></TR><TR><TD ALIGN="LEFT">UQ (category_id, attribute_id)</TD></TR></TABLE>>];
+  product_characteristics [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#426A8C"><TR><TD BGCOLOR="#DCEAF5"><B>PRODUCT_CHARACTERISTICS / Значення</B></TD></TR><TR><TD ALIGN="LEFT">PK,FK product_id : int</TD></TR><TR><TD ALIGN="LEFT">PK,FK characteristic_id : int</TD></TR><TR><TD ALIGN="LEFT">value : varchar(255)</TD></TR></TABLE>>];
+  carts [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#426A8C"><TR><TD BGCOLOR="#DCEAF5"><B>CARTS / Кошики</B></TD></TR><TR><TD ALIGN="LEFT">PK cart_id : int</TD></TR><TR><TD ALIGN="LEFT">FK account_id : int UQ</TD></TR></TABLE>>];
+  cart_items [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#426A8C"><TR><TD BGCOLOR="#DCEAF5"><B>CART_ITEMS / Позиції кошика</B></TD></TR><TR><TD ALIGN="LEFT">PK,FK cart_id : int</TD></TR><TR><TD ALIGN="LEFT">PK,FK product_id : int</TD></TR><TR><TD ALIGN="LEFT">quantity : int</TD></TR></TABLE>>];
+  customer_orders [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#426A8C"><TR><TD BGCOLOR="#DCEAF5"><B>CUSTOMER_ORDERS / Замовлення</B></TD></TR><TR><TD ALIGN="LEFT">PK order_id : int</TD></TR><TR><TD ALIGN="LEFT">FK account_id : int</TD></TR><TR><TD ALIGN="LEFT">created_at : timestamptz</TD></TR><TR><TD ALIGN="LEFT">status : varchar(20)</TD></TR><TR><TD ALIGN="LEFT">payment_method : varchar(30)</TD></TR><TR><TD ALIGN="LEFT">recipient_name : varchar(120)</TD></TR><TR><TD ALIGN="LEFT">recipient_phone : varchar(30)</TD></TR><TR><TD ALIGN="LEFT">delivery_address : text</TD></TR></TABLE>>];
+  order_items [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#426A8C"><TR><TD BGCOLOR="#DCEAF5"><B>ORDER_ITEMS / Позиції замовлення</B></TD></TR><TR><TD ALIGN="LEFT">PK,FK order_id : int</TD></TR><TR><TD ALIGN="LEFT">PK,FK product_id : int</TD></TR><TR><TD ALIGN="LEFT">quantity : int</TD></TR><TR><TD ALIGN="LEFT">unit_price : numeric(10,2)</TD></TR></TABLE>>];
+  categories -> products [taillabel="1", headlabel="N"];
+  brands -> products [taillabel="1", headlabel="N"];
+  categories -> characteristics [taillabel="1", headlabel="N"];
+  attributes -> characteristics [taillabel="1", headlabel="N"];
+  products -> product_characteristics [taillabel="1", headlabel="N"];
+  characteristics -> product_characteristics [taillabel="1", headlabel="N"];
+  accounts -> carts [taillabel="1", headlabel="0..1"];
+  carts -> cart_items [taillabel="1", headlabel="N"];
+  products -> cart_items [taillabel="1", headlabel="N"];
+  accounts -> customer_orders [taillabel="1", headlabel="N"];
+  customer_orders -> order_items [taillabel="1", headlabel="N"];
+  products -> order_items [taillabel="1", headlabel="N"];
+}
