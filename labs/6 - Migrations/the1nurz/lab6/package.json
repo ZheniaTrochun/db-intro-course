@@ -1,0 +1,25 @@
+{
+  "name": "library-lab6",
+  "version": "1.0.0",
+  "description": "PostgreSQL library schema migrations",
+  "scripts": {
+    "demo": "node demo.cjs"
+  },
+  "author": "the1nurz",
+  "engines": {
+    "node": ">=22.11.0 <23"
+  },
+  "private": true,
+  "dependencies": {
+    "@prisma/client": "6.19.3"
+  },
+  "devDependencies": {
+    "prisma": "6.19.3"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "deepmerge-ts": "8.0.0",
+      "effect": "3.22.1"
+    }
+  }
+}
