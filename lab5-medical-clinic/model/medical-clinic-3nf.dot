@@ -1,0 +1,24 @@
+digraph MedicalClinic3NF {
+  graph [rankdir=TB, splines=polyline, nodesep=0.75, ranksep=0.85, pad=0.25, bgcolor="white", fontname="Arial", label="Реляційна схема бази даних medical_clinic (3НФ)", labelloc="t", fontsize=23];
+  node [shape=record, style="filled", fillcolor="#ffffff", color="#b8c4cf", fontname="Arial", fontsize=10, margin="0.12,0.08"];
+  edge [color="#607487", fontname="Arial", fontsize=9, arrowsize=0.65, penwidth=1.2];
+
+  patients [label="{Пацієнти (patients)|{patient_id (PK)|INTEGER IDENTITY}|{first_name|VARCHAR(80)}|{last_name|VARCHAR(80)}|{date_of_birth|DATE}|{phone|VARCHAR(20)}|{email|VARCHAR(254)}}"];
+  doctors [label="{Лікарі (doctors)|{doctor_id (PK)|INTEGER IDENTITY}|{first_name|VARCHAR(80)}|{last_name|VARCHAR(80)}|{specialization|VARCHAR(100)}|{phone|VARCHAR(20)}|{email|VARCHAR(254)}}"];
+  appointments [label="{Прийоми (appointments)|{appointment_id (PK)|INTEGER IDENTITY}|{patient_id (FK)|INTEGER}|{doctor_id (FK)|INTEGER}|{starts_at|TIMESTAMPTZ}|{ends_at|TIMESTAMPTZ}|{reason|TEXT}|{status (FK)|VARCHAR(20)}|{result|TEXT}}"];
+  statuses [label="{Довідник статусів (appointment_statuses)|{status_code (PK)|VARCHAR(20)}|{display_name (UNIQUE)|VARCHAR(50)}|{description|TEXT}|{is_final|BOOLEAN}}"];
+  prescriptions [label="{Рецепти (prescriptions)|{prescription_id (PK)|INTEGER IDENTITY}|{appointment_id (FK, UNIQUE)|INTEGER}|{created_at|TIMESTAMPTZ}|{notes|TEXT}}"];
+  medications [label="{Медикаменти (medications)|{medication_id (PK)|INTEGER IDENTITY}|{name|VARCHAR(150)}|{active_ingredient|VARCHAR(150)}|{dosage_form|VARCHAR(60)}|{strength|VARCHAR(60)}}"];
+  items [label="{Позиції рецептів (prescription_items)|{prescription_item_id (PK)|INTEGER IDENTITY}|{prescription_id (FK)|INTEGER}|{medication_id (FK)|INTEGER}|{dosage|VARCHAR(100)}|{frequency|VARCHAR(100)}|{duration_days|INTEGER}|{instructions|TEXT}|{UNIQUE (prescription_id, medication_id)}}"];
+
+  { rank=same; patients; doctors; }
+  { rank=same; statuses; appointments; }
+  { rank=same; prescriptions; medications; }
+
+  patients -> appointments [label="1 : N"];
+  doctors -> appointments [label="1 : N"];
+  statuses -> appointments [label="1 : N"];
+  appointments -> prescriptions [label="1 : 0..1"];
+  prescriptions -> items [label="1 : N"];
+  medications -> items [label="1 : N"];
+}
