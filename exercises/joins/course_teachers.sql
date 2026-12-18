@@ -9,3 +9,12 @@
 --          - назвою курсу, потім за роллю викладача
 
 -- Рішення:
+select c.course_name,
+    p.first_name || ' ' || p.last_name as professor_name,
+    ct.professor_role as role
+from course c
+join course_teacher ct on ct.course_id = c.course_id
+join professor prof on prof.professor_id = ct.professor_id
+join person p on p.person_id = prof.person_id
+where c.course_status = 'active'
+order by c.course_name, role;
