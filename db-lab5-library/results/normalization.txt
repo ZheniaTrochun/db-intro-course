@@ -1,0 +1,152 @@
+FILE: db-lab5-library/normalize.sql
+BEGIN: OK
+SELECT: 6
+ALTER: OK
+[
+  {
+    "edition_id": 1,
+    "title": "Лісова пісня",
+    "copies": [
+      101,
+      102
+    ],
+    "authors": [
+      {
+        "pen_name": null,
+        "author_id": 1,
+        "given_name": "Леся",
+        "family_name": "Українка"
+      }
+    ]
+  },
+  {
+    "edition_id": 2,
+    "title": "Захар Беркут",
+    "copies": [
+      201,
+      202
+    ],
+    "authors": [
+      {
+        "pen_name": null,
+        "author_id": 2,
+        "given_name": "Іван",
+        "family_name": "Франко"
+      }
+    ]
+  },
+  {
+    "edition_id": 3,
+    "title": "Кобзар",
+    "copies": [
+      301
+    ],
+    "authors": [
+      {
+        "pen_name": null,
+        "author_id": 3,
+        "given_name": "Тарас",
+        "family_name": "Шевченко"
+      }
+    ]
+  },
+  {
+    "edition_id": 4,
+    "title": "Земля",
+    "copies": [
+      401
+    ],
+    "authors": [
+      {
+        "pen_name": null,
+        "author_id": 4,
+        "given_name": "Ольга",
+        "family_name": "Кобилянська"
+      }
+    ]
+  },
+  {
+    "edition_id": 5,
+    "title": "Дорожні нотатки",
+    "copies": [
+      501
+    ],
+    "authors": [
+      {
+        "pen_name": null,
+        "author_id": 2,
+        "given_name": "Іван",
+        "family_name": "Франко"
+      },
+      {
+        "pen_name": "Мандрівник",
+        "author_id": 5,
+        "given_name": null,
+        "family_name": null
+      }
+    ]
+  },
+  {
+    "edition_id": 6,
+    "title": "Збірник народних казок",
+    "copies": [
+      601
+    ],
+    "authors": []
+  }
+]
+SELECT: 8
+ALTER: OK
+SELECT: 6
+ALTER: OK
+[
+  {
+    "stage": "1NF",
+    "copies": "8",
+    "authorships": "6"
+  }
+]
+SELECT: 5
+ALTER: OK
+SELECT: 6
+ALTER: OK
+ALTER: OK
+ALTER: OK
+ALTER: OK
+[
+  {
+    "stage": "2NF",
+    "authors": "5",
+    "editions": "6"
+  }
+]
+ALTER: OK
+ALTER: OK
+ALTER: OK
+ALTER: OK
+ALTER: OK
+ALTER: OK
+ALTER: OK
+[
+  {
+    "stage": "3NF",
+    "authors": "5",
+    "editions": "6",
+    "authorships": "6",
+    "copies": "8"
+  }
+]
+DO: OK
+[
+  {
+    "result": "PASS: all four catalog relations restored without data loss"
+  }
+]
+[
+  {
+    "result": "reader and loan unchanged",
+    "readers": "6",
+    "loans": "10"
+  }
+]
+ROLLBACK: OK
