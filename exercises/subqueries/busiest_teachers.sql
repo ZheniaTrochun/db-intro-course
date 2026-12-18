@@ -8,3 +8,21 @@
 --          - кількістю кредитів (спадання), потім за ім'ям
 
 -- Рішення:
+WITH teacher_credits AS (
+    SELECT
+        prof.professor_id,
+        p.first_name || ' ' || p.last_name AS full_name,
+        SUM(c.credits) AS total_credits
+    FROM professor prof
+    INNER JOIN person p ON p.person_id = prof.person_id
+    INNER JOIN course_teacher ct ON ct.professor_id = prof.professor_id
+    INNER JOIN course c ON c.course_id = ct.course_id
+    GROUP BY prof.professor_id, p.first_name, p.last_name
+)
+SELECT
+    tc.full_name,
+    tc.total_credits,
+    (SELECT ROUND(AVG(total_credits), 2) FROM teacher_credits) AS avg_total_credits
+FROM teacher_credits tc
+ORDER BY tc.total_credits DESC, tc.full_name ASC
+LIMIT 100;
