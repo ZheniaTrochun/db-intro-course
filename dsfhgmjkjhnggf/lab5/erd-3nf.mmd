@@ -1,0 +1,75 @@
+%%{init: {"theme": "neutral"}}%%
+erDiagram
+    countries ||--o{ cities : "містить"
+    cities ||--o{ customers : "місто клієнта"
+    categories ||--o{ books : "класифікує"
+    books ||--o{ book_authors : "має автора"
+    authors ||--o{ book_authors : "написав"
+    customers ||--o{ orders : "оформлює"
+    orders ||--|{ order_items : "містить"
+    books ||--o{ order_items : "входить у"
+    orders ||--o| payments : "оплачується"
+    books |o--o{ promotions : "має акцію"
+
+    countries {
+        char country_iso PK
+        string country_name UK
+    }
+    cities {
+        int city_id PK
+        string city_name
+        string region_name
+    }
+    categories {
+        int category_id PK
+        string name UK
+        string description
+    }
+    authors {
+        int author_id PK
+        string full_name
+        int birth_year
+        string country
+    }
+    books {
+        int book_id PK
+        string isbn UK
+        string title
+        int publication_year
+        numeric price
+        int stock_qty
+        int page_count
+        string warehouse_code
+    }
+    book_authors {
+        int book_id PK
+        int author_id PK
+    }
+    customers {
+        int customer_id PK
+        string full_name
+        string email UK
+        string phone
+        date registered_at
+    }
+    orders {
+        int order_id PK
+        timestamp ordered_at
+        string status
+        string shipping_city
+    }
+    order_items {
+        int quantity
+        numeric unit_price
+    }
+    payments {
+        int payment_id PK
+        numeric amount
+        string method
+        timestamp paid_at
+    }
+    promotions {
+        int promotion_id PK
+        string name
+        numeric discount_percent
+    }
