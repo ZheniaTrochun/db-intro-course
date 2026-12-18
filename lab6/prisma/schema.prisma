@@ -1,0 +1,103 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model ORDER {
+  orderid   Int       @id @default(autoincrement())
+  clientid  Int
+  orderdate DateTime  @default(now()) @db.Timestamp(6)
+  client    client    @relation(fields: [clientid], references: [clientid], onDelete: NoAction, onUpdate: NoAction)
+  payment   payment[]
+  ticket    ticket[]
+}
+
+model client {
+  clientid      Int      @id @default(autoincrement())
+  last_name     String   @db.VarChar(50)
+  first_name    String   @db.VarChar(50)
+  middle_name   String?  @db.VarChar(50)
+  email         String   @unique @db.VarChar(100)
+  phone         String   @db.VarChar(20)
+  registered_at DateTime @default(now()) @db.Timestamp(6)
+  ORDER         ORDER[]
+  is_vip Boolean @default(false)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model hall {
+  hallid       Int       @id @default(autoincrement())
+  hall_type_id Int
+  hallnumber   String    @unique @db.VarChar(50)
+  totalseats   Int
+  hall_type    hall_type @relation(fields: [hall_type_id], references: [hall_type_id], onDelete: NoAction, onUpdate: NoAction)
+  seat         seat[]
+}
+
+model hall_type {
+  hall_type_id Int     @id @default(autoincrement())
+  type_name    String  @unique @db.VarChar(50)
+  description  String?
+  hall         hall[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model movie {
+  movieid     Int      @id @default(autoincrement())
+  title       String   @db.VarChar(150)
+  genre       String   @db.VarChar(100)
+  releaseyear Int?
+  baseprice   Decimal  @db.Decimal(8, 2)
+  ticket      ticket[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model payment {
+  paymentid     Int      @id @default(autoincrement())
+  orderid       Int
+  amount        Decimal  @db.Decimal(10, 2)
+  paymentdate   DateTime @default(now()) @db.Timestamp(6)
+  paymentmethod String   @db.VarChar(50)
+  ORDER         ORDER    @relation(fields: [orderid], references: [orderid], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model seat {
+  seatid     Int      @id @default(autoincrement())
+  hallid     Int
+  rownumber  Int
+  seatnumber Int
+  hall       hall     @relation(fields: [hallid], references: [hallid], onDelete: NoAction, onUpdate: NoAction)
+  ticket     ticket[]
+
+  @@unique([hallid, rownumber, seatnumber], map: "uq_seat_hall_row_num")
+}
+
+model ticket {
+  ticketid         Int               @id @default(autoincrement())
+  orderid          Int
+  movieid          Int
+  seatid           Int
+  showtime         DateTime          @db.Timestamp(6)
+  movie            movie             @relation(fields: [movieid], references: [movieid], onDelete: NoAction, onUpdate: NoAction)
+  ORDER            ORDER             @relation(fields: [orderid], references: [orderid], onDelete: NoAction, onUpdate: NoAction)
+  seat             seat              @relation(fields: [seatid], references: [seatid], onDelete: NoAction, onUpdate: NoAction)
+  screening_review screening_review?
+
+  @@unique([seatid, showtime], map: "uq_ticket_seat_showtime")
+}
+
+
+
+model screening_review {
+  review_id  Int      @id @default(autoincrement())
+  ticketid   Int      @unique
+  rating     Int
+  comment    String?
+  created_at DateTime @default(now()) @db.Timestamp(6)
+  ticket     ticket   @relation(fields: [ticketid], references: [ticketid], onDelete: Cascade)
+}
