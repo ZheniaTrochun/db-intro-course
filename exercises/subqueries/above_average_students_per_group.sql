@@ -50,4 +50,4 @@ join
 avg_group_grade
     on avg_group_grade.group_id = student_group.group_id
 where round(avg_student_grade.avg_student_grade, 2) > round(avg_group_grade.avg_group_grade, 2)
-order by student_group.group_name, avg_student_grade.avg_student_grade desc, person.first_name || ' ' || person.last_name, student.student_id
+order by student_group.group_name, round(avg_student_grade.avg_student_grade, 2) desc, person.first_name || ' ' || person.last_name, student.student_id

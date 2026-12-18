@@ -22,6 +22,6 @@ join
 enrolment
     on enrolment.student_id = student_group_assignment.student_id
 where enrolment.grade is not null
-group by student_group.group_name
+group by student_group.group_id, student_group.group_name
 having avg(enrolment.grade) > 75
 order by avg_grade desc, student_group.group_name
