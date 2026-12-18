@@ -11,7 +11,7 @@
 - `schema_3nf.sql` — повне створення фінальної схеми з нуля.
 - `test_data_3nf.sql` — тестові дані для щойно створеної схеми.
 - `verify.sql` — перевірка структури та зв'язків після міграції або створення.
-- `model/medical-clinic-3nf.dot`, `model/medical-clinic-3nf.svg` і `model/medical-clinic-3nf.png` — ER-діаграма фінальної схеми.
+- `model/medical-clinic-3nf.dot` — вихідний файл діаграми; `model/medical-clinic-3nf.svg` — векторне зображення фінальної схеми.
 - `screenshots/` — папка для скриншотів виконання міграції та перевірок у DBeaver; зображення будуть додані окремо.
 
 ## Середовище
