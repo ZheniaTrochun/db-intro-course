@@ -1,0 +1,12 @@
+{
+  "name": "library-lab6-migrations",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "generate": "prisma generate",
+    "verify": "node verify.cjs",
+    "status": "prisma migrate status"
+  },
+  "dependencies": { "@prisma/client": "6.19.0" },
+  "devDependencies": { "prisma": "6.19.0" }
+}

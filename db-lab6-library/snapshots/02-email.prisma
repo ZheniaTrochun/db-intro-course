@@ -1,0 +1,77 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+model author {
+  author_id   Int          @id @default(autoincrement())
+  given_name  String?
+  family_name String?
+  pen_name    String?
+  authorship  authorship[]
+}
+
+model authorship {
+  author_id  Int
+  edition_id Int
+  author     author  @relation(fields: [author_id], references: [author_id], onUpdate: NoAction)
+  edition    edition @relation(fields: [edition_id], references: [edition_id], onUpdate: NoAction)
+
+  @@id([author_id, edition_id])
+  @@index([edition_id], map: "authorship_edition_idx")
+}
+model copy {
+  inventory_number Int     @id
+  edition_id       Int
+  edition          edition @relation(fields: [edition_id], references: [edition_id], onUpdate: NoAction)
+  loan             loan[]
+
+  @@index([edition_id], map: "copy_edition_idx")
+}
+model edition {
+  reviews          edition_review[]
+  edition_id       Int              @id @default(autoincrement())
+  title            String
+  language         String
+  publication_year Int?
+  publisher_name   String?
+  authorship       authorship[]
+  copy             copy[]
+}
+model loan {
+  loan_id          Int       @id @default(autoincrement())
+  reader_id        Int
+  inventory_number Int
+  issued_on        DateTime  @db.Date
+  due_on           DateTime  @db.Date
+  returned_on      DateTime? @db.Date
+  copy             copy      @relation(fields: [inventory_number], references: [inventory_number], onUpdate: NoAction)
+  reader           reader    @relation(fields: [reader_id], references: [reader_id], onUpdate: NoAction)
+
+  @@index([reader_id], map: "loan_reader_idx")
+}
+model reader {
+  email       String?
+  reviews     edition_review[]
+  reader_id   Int              @id @default(autoincrement())
+  given_name  String
+  family_name String
+  phone       String
+  loan        loan[]
+}
+
+model edition_review {
+  review_id  Int     @id @default(autoincrement())
+  reader_id  Int
+  edition_id Int
+  rating     Int
+  note       String?
+  reader     reader  @relation(fields: [reader_id], references: [reader_id], onDelete: Restrict, onUpdate: NoAction)
+  edition    edition @relation(fields: [edition_id], references: [edition_id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([reader_id, edition_id])
+  @@index([edition_id])
+}

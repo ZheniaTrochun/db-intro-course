@@ -1,0 +1,16 @@
+PASS original row counts and all six publisher values preserved
+PASS old publisher_name column removed
+{
+  "reader": "Олена",
+  "email": "olena@example.test",
+  "title": "Лісова пісня",
+  "publisher": "Навчальна книга",
+  "rating": 5,
+  "note": "Зручне видання для читання."
+}
+PASS Prisma Client INSERT, UPDATE and related SELECT
+PASS demonstration rolled back; original data preserved
+PASS rating outside 1..5
+PASS unknown reader FK
+PASS one review per reader and edition
+ALL PRISMA CHECKS PASSED
