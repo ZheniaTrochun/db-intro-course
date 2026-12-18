@@ -144,6 +144,75 @@ npx prisma migrate status
 
 `prisma validate` підтвердила, що схема Prisma коректна. `prisma migrate status` показала, що база синхронізована з міграціями. Також я перевірив нову таблицю та поле `is_archived` через Prisma Studio.
 
+## Порядок відтворення роботи
+
+Для запуску необхідні PostgreSQL, Node.js та npm.
+
+1. Створити окрему тестову базу даних `taskflow_lab6`.
+2. Перейти до каталогу `Lab6`.
+3. Встановити залежності:
+
+```bash
+npm ci
+```
+
+4. Створити файл `.env` і вказати параметри підключення
+   до PostgreSQL:
+
+```env
+DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/taskflow_lab6"
+```
+
+Замість `USER` і `PASSWORD` потрібно вказати власні
+дані для підключення, за потреби змінити порт.
+
+5. Застосувати міграції до порожньої бази:
+
+```bash
+npx prisma migrate deploy --config prisma7.config.ts
+```
+
+6. Перевірити схему та стан міграцій:
+
+```bash
+npx prisma validate --config prisma7.config.ts
+npx prisma migrate status --config prisma7.config.ts
+```
+
+## Порядок застосування міграцій
+
+| Міграція | Призначення |
+|---|---|
+| `0_init` | Створення початкової схеми з ЛР5 |
+| `20261213160120_add_task_attachments` | Додавання таблиці вкладень |
+| `20261213160924_add_task_is_archived` | Додавання поля архівування |
+| `20261213162113_drop_project_description` | Видалення опису проєкту |
+
+## Очікуваний результат
+
+- Створено 8 таблиць предметної області.
+- Таблиця `task_attachments` пов'язана з таблицею `tasks`.
+- У таблиці `tasks` є поле `is_archived` зі значенням
+  `false` за замовчуванням.
+- У таблиці `projects` відсутнє поле `description`.
+- Усі міграції застосовано успішно.
+
+Для відтворення перевірок із тестовими даними, наведених
+на скріншотах, потрібно спочатку створити початкову схему
+за допомогою `normalized_schema.sql` з ЛР5 та заповнити
+її через `seed.sql` з ЛР2.
+
+У такому випадку перед застосуванням наступних міграцій
+необхідно позначити початкову міграцію як виконану:
+
+```bash
+npx prisma migrate resolve --applied 0_init --config prisma7.config.ts
+npx prisma migrate deploy --config prisma7.config.ts
+```
+
+Цей варіант виконується на окремій базі замість застосування
+всіх міграцій до порожньої бази.
+
 ## Висновок
 
 У цій лабораторній роботі я підключив Prisma до TaskFlow і застосував три міграції: додав таблицю вкладень, поле `is_archived` та видалив `description` із проєктів. Зміни перевірив у Prisma Studio й SQL-запитами, а стан міграцій - командою `prisma migrate status`.
