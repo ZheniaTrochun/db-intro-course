@@ -1,0 +1,96 @@
+generator client {
+  provider = "prisma-client"
+  output   = "./generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  userId      String                    @id @default(dbgenerated("gen_random_uuid()")) @map("user_id") @db.Uuid
+  name        String
+  username    String                    @unique
+  email       String                    @unique
+  createdAt   DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
+  participants ConversationParticipant[]
+  messages    Message[]
+  reactions   Reaction[]
+
+  @@map("users")
+}
+
+model Conversation {
+  conversationId String                    @id @default(dbgenerated("gen_random_uuid()")) @map("conversation_id") @db.Uuid
+  title          String?
+  type           String
+  participants   ConversationParticipant[]
+  messages       Message[]
+
+  @@map("conversations")
+}
+
+model ConversationParticipant {
+  conversationId String       @map("conversation_id") @db.Uuid
+  userId         String       @map("user_id") @db.Uuid
+  role           String
+  joinedAt       DateTime     @default(now()) @map("joined_at") @db.Timestamptz(6)
+  conversation   Conversation @relation(fields: [conversationId], references: [conversationId], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@id([conversationId, userId])
+  @@map("conversation_participants")
+}
+
+model Message {
+  messageId      String       @id @default(dbgenerated("gen_random_uuid()")) @map("message_id") @db.Uuid
+  conversationId String       @map("conversation_id") @db.Uuid
+  senderId       String       @map("sender_id") @db.Uuid
+  content        String
+  sentAt         DateTime     @default(now()) @map("sent_at") @db.Timestamptz(6)
+  editedAt       DateTime?    @map("edited_at") @db.Timestamptz(6)
+  conversation   Conversation @relation(fields: [conversationId], references: [conversationId], onDelete: Cascade)
+  sender         User         @relation(fields: [senderId], references: [userId], onDelete: Restrict)
+  attachments    Attachment[]
+  reactions      Reaction[]
+
+  @@index([conversationId, sentAt])
+  @@index([senderId])
+  @@map("messages")
+}
+
+model Attachment {
+  attachmentId     String         @id @default(dbgenerated("gen_random_uuid()")) @map("attachment_id") @db.Uuid
+  messageId        String         @map("message_id") @db.Uuid
+  attachmentTypeId String         @map("attachment_type_id") @db.Uuid
+  fileName         String         @map("file_name")
+  sizeBytes        BigInt         @map("size_bytes")
+  storageKey       String         @unique @map("storage_key")
+  message          Message        @relation(fields: [messageId], references: [messageId], onDelete: Cascade)
+  type             AttachmentType @relation(fields: [attachmentTypeId], references: [attachmentTypeId], onDelete: Restrict)
+
+  @@index([messageId])
+  @@index([attachmentTypeId])
+  @@map("attachments")
+}
+
+model Reaction {
+  messageId    String   @map("message_id") @db.Uuid
+  userId       String   @map("user_id") @db.Uuid
+  reactionType String   @map("reaction_type")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  message      Message  @relation(fields: [messageId], references: [messageId], onDelete: Cascade)
+  user         User     @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@id([messageId, userId, reactionType])
+  @@map("reactions")
+}
+
+model AttachmentType {
+  attachmentTypeId String       @id @default(dbgenerated("gen_random_uuid()")) @map("attachment_type_id") @db.Uuid
+  mimeType         String       @unique @map("mime_type")
+  description      String
+  attachments      Attachment[]
+
+  @@map("attachment_types")
+}
