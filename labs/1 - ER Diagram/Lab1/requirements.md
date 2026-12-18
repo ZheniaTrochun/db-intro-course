@@ -61,3 +61,11 @@ TaskFlow - система для керування завданнями нев�
 ![ER-діаграма TaskFlow](taskflow-erd.svg)
 
 Поле tasks.assignee_id входить до складеного зовнішнього ключа (tasks.project_id, tasks.assignee_id), який посилається на project_members(project_id, user_id). Тому виконавцем завдання може бути лише учасник відповідного проєкту
+
+## Перегляд діаграми
+
+ER-діаграму можна переглянути у файлі [taskflow-erd.svg](taskflow-erd.svg)
+або відкрити [taskflow-erd.drawio](taskflow-erd.drawio) у draw.io.
+
+На діаграмі представлено 7 сутностей, їхні атрибути, первинні
+та зовнішні ключі, зв'язки й кардинальності.
