@@ -26,11 +26,12 @@ model movie {
   release_year      Int                 @db.SmallInt
   duration_minutes  Int?                @db.SmallInt
   synopsis          String?
-  poster_url        String?             @db.VarChar(512)
   movie_genre       movie_genre[]
   movie_person      movie_person[]
   rating            rating[]
   user_movie_status user_movie_status[]
+  review            review[]
+  is_featured      Boolean             @default(false)
 }
 
 model movie_genre {
@@ -81,6 +82,7 @@ model user {
   registration_date DateTime            @default(now()) @db.Timestamp(6)
   rating            rating[]
   user_movie_status user_movie_status[]
+  review            review[]
 }
 
 model user_movie_status {
@@ -101,4 +103,15 @@ model watch_status {
   code              String              @unique @db.VarChar(50)
   label             String              @db.VarChar(100)
   user_movie_status user_movie_status[]
+}
+
+model review {
+  review_id  BigInt   @id @default(autoincrement())
+  user_id    String   @db.Uuid
+  movie_id   String   @db.Uuid
+  title      String   @db.VarChar(200)
+  body       String
+  created_at DateTime @default(now()) @db.Timestamp(6)
+  user       user     @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
+  movie      movie    @relation(fields: [movie_id], references: [movie_id], onDelete: Cascade, onUpdate: NoAction)
 }
