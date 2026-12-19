@@ -1,0 +1,116 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model category {
+  categoryid         Int                  @id @default(autoincrement())
+  name               String               @db.VarChar(100)
+  unitid             Int
+  unit               unit                 @relation(fields: [unitid], references: [unitid], onDelete: NoAction, onUpdate: NoAction)
+  ingredient         ingredient[]
+  recipeitemquantity recipeitemquantity[]
+}
+
+model customer {
+  customerid  Int      @id @default(autoincrement())
+  username    String   @db.VarChar(50)
+  city        String   @db.VarChar(50)
+  street      String   @db.VarChar(100)
+  building    String   @db.VarChar(10)
+  phonenumber String   @db.VarChar(20)
+  orders      orders[]
+  reviews     review[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model ingredient {
+  ingredientid Int            @id @default(autoincrement())
+  categoryid   Int
+  name         String         @db.VarChar(50)
+  price        Decimal        @db.Decimal(8, 2)
+  packsize     Decimal        @db.Decimal(8, 3)
+  category     category       @relation(fields: [categoryid], references: [categoryid], onDelete: NoAction, onUpdate: NoAction)
+  itemquantity itemquantity[]
+  reviews      review[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model itemquantity {
+  itemquantityid Int        @id @default(autoincrement())
+  orderid        Int
+  ingredientid   Int
+  quantity       Int
+  priceatorder   Decimal    @db.Decimal(8, 2)
+  ingredient     ingredient @relation(fields: [ingredientid], references: [ingredientid], onDelete: NoAction, onUpdate: NoAction)
+  orders         orders     @relation(fields: [orderid], references: [orderid], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([orderid, ingredientid])
+}
+
+model orders {
+  orderid      Int            @id @default(autoincrement())
+  customerid   Int
+  orderdate    DateTime       @db.Date
+  itemquantity itemquantity[]
+  customer     customer       @relation(fields: [customerid], references: [customerid], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model recipe {
+  recipeid           Int                  @id @default(autoincrement())
+  name               String               @db.VarChar(100)
+  equipmentnote      String?              @db.VarChar(100)
+  recipeitemquantity recipeitemquantity[]
+  recipetaste        recipetaste[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model recipeitemquantity {
+  recipeitemquantityid Int      @id @default(autoincrement())
+  recipeid             Int
+  categoryid           Int
+  recipeitemamount     Decimal  @db.Decimal(8, 3)
+  category             category @relation(fields: [categoryid], references: [categoryid], onDelete: NoAction, onUpdate: NoAction)
+  recipe               recipe   @relation(fields: [recipeid], references: [recipeid], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([recipeid, categoryid])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model recipetaste {
+  recipetasteid Int    @id @default(autoincrement())
+  recipeid      Int
+  tasteid       Int
+  intensity     String @db.VarChar(10)
+  recipe        recipe @relation(fields: [recipeid], references: [recipeid], onDelete: NoAction, onUpdate: NoAction)
+  taste         taste  @relation(fields: [tasteid], references: [tasteid], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([recipeid, tasteid])
+}
+
+model taste {
+  tasteid     Int           @id @default(autoincrement())
+  name        String        @db.VarChar(100)
+  recipetaste recipetaste[]
+}
+
+model unit {
+  unitid   Int        @id @default(autoincrement())
+  unitname String     @unique @db.VarChar(20)
+  category category[]
+}
+
+model review {
+  reviewid     Int        @id @default(autoincrement())
+  ingredientid Int
+  customerid   Int
+  rating       Int
+  comment      String?
+  createdate   DateTime   @default(now())
+  ingredient   ingredient @relation(fields: [ingredientid], references: [ingredientid])
+  customer     customer   @relation(fields: [customerid], references: [customerid])
+}
