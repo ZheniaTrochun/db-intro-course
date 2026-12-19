@@ -21,4 +21,4 @@ from student s
 where e.grade is not null
 group by sg.group_id
 having round(avg(e.grade), 2) > 75
-order by avg_grade DESC, group_name
+order by avg_grade DESC, group_name collate "C" ASC
