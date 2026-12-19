@@ -8,3 +8,14 @@
 --          - мінімальним роком (зростання), потім за назвою курсу
 
 -- Рішення:
+SELECT
+    c.course_id,
+    c.name,
+    (
+        SELECT MIN(s.course)
+        FROM enrolment e
+        JOIN student s ON e.student_id = s.student_id
+        WHERE e.course_id = c.course_id
+    ) AS min_year
+FROM course c
+ORDER BY min_year ASC, c.name ASC;
