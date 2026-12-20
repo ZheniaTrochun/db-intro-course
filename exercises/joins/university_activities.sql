@@ -21,7 +21,7 @@ JOIN student s ON e.student_id = s.student_id
 JOIN person p ON s.person_id = p.person_id
 WHERE c.status = 'активний'
 
-UNION
+UNION ALL
 
 SELECT
     p.first_name || ' ' || p.last_name AS full_name,

@@ -30,4 +30,4 @@ SELECT
     group_name,
     ROUND(AVG(avg_student_grade) OVER (PARTITION BY group_id), 2) AS avg_group_grade
 FROM student_avgs
-ORDER BY group_name ASC, full_name ASC;
+ORDER BY group_name ASC, full_name ASC, student_id ASC;

@@ -12,11 +12,11 @@ WITH teacher_credits AS (
     SELECT
         pr.professor_id,
         p.first_name || ' ' || p.last_name AS full_name,
-        COALESCE(SUM(c.credits), 0) AS total_credits
+        SUM(c.credits) AS total_credits
     FROM professor pr
     JOIN person p ON pr.person_id = p.person_id
-    LEFT JOIN course_teacher ct ON pr.professor_id = ct.professor_id
-    LEFT JOIN course c ON ct.course_id = c.course_id
+    JOIN course_teacher ct ON pr.professor_id = ct.professor_id
+    JOIN course c ON ct.course_id = c.course_id
     GROUP BY pr.professor_id, p.first_name, p.last_name
 )
 SELECT
