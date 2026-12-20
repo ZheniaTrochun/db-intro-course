@@ -9,10 +9,12 @@
 
 -- Рішення:
 SELECT
-    g.start_year,
+    g.group_name,
+    COUNT(DISTINCT a.student_id) AS student_count,
     ROUND(AVG(e.grade), 2) AS avg_grade
 FROM student_group g
 JOIN student_group_assignment a ON g.group_id = a.group_id
-JOIN enrolment e ON a.student_id = e.student_id
-GROUP BY g.start_year
-ORDER BY g.start_year ASC;
+LEFT JOIN enrolment e ON a.student_id = e.student_id
+GROUP BY g.group_id, g.group_name
+HAVING AVG(e.grade) > 75
+ORDER BY avg_grade DESC, g.group_name ASC;
