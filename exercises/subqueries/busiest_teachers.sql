@@ -8,7 +8,7 @@
 --          - кількістю кредитів (спадання), потім за ім'ям
 
 -- Рішення:
-SELECT p.first_name  ' '  p.last_name AS full_name,
+SELECT p.first_name || ' ' || p.last_name AS full_name,
        SUM(c.credits) AS total_credits,
        ROUND(AVG(SUM(c.credits)) OVER ()::numeric, 2) AS avg_total_credits
 FROM professor pr
