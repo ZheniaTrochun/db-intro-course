@@ -26,12 +26,12 @@ model movie {
   release_year      Int                 @db.SmallInt
   duration_minutes  Int?                @db.SmallInt
   synopsis          String?
+  is_featured       Boolean             @default(false)
   movie_genre       movie_genre[]
   movie_person      movie_person[]
   rating            rating[]
-  user_movie_status user_movie_status[]
   review            review[]
-  is_featured      Boolean             @default(false)
+  user_movie_status user_movie_status[]
 }
 
 model movie_genre {
@@ -81,8 +81,8 @@ model user {
   password_hash     String              @db.VarChar(255)
   registration_date DateTime            @default(now()) @db.Timestamp(6)
   rating            rating[]
-  user_movie_status user_movie_status[]
   review            review[]
+  user_movie_status user_movie_status[]
 }
 
 model user_movie_status {
@@ -112,6 +112,6 @@ model review {
   title      String   @db.VarChar(200)
   body       String
   created_at DateTime @default(now()) @db.Timestamp(6)
-  user       user     @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
   movie      movie    @relation(fields: [movie_id], references: [movie_id], onDelete: Cascade, onUpdate: NoAction)
+  user       user     @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
 }
