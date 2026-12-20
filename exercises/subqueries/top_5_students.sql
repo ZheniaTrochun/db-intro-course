@@ -12,7 +12,7 @@
 -- Рішення:
 WITH ranked_students AS (
     SELECT
-        c.name AS course_name,
+        c.course_name,
         s.student_id,
         p.first_name || ' ' || p.last_name AS student_full_name,
         e.grade,

@@ -9,7 +9,7 @@
 
 -- Рішення:
 WITH RECURSIVE course_year AS (
-    SELECT c.course_id, c.name, 1 AS min_year
+    SELECT c.course_id, c.course_name, 1 AS min_year
     FROM course c
     WHERE NOT EXISTS (
         SELECT 1
@@ -17,12 +17,12 @@ WITH RECURSIVE course_year AS (
         WHERE cp.course_id = c.course_id
     )
     UNION ALL
-    SELECT c.course_id, c.name, cy.min_year + 1
+    SELECT c.course_id, c.course_name, cy.min_year + 1
     FROM course_prerequisite cp
     JOIN course c ON c.course_id = cp.course_id
     JOIN course_year cy ON cy.course_id = cp.prerequisite_course_id
 )
-SELECT course_id, name, MAX(min_year) AS min_year
+SELECT course_id, course_name, MAX(min_year) AS min_year
 FROM course_year
-GROUP BY course_id, name
-ORDER BY min_year ASC, name ASC;
+GROUP BY course_id, course_name
+ORDER BY min_year ASC, course_name ASC;

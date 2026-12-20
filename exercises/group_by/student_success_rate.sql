@@ -8,9 +8,12 @@
 
 -- Рішення:
 SELECT
-    e.start_year AS student_year,
-    ROUND(AVG(e.grade), 2) AS avg_year_grade
+    sg.start_year,
+    ROUND(AVG(e.grade), 2) AS avg_grade
 FROM enrolment e
+JOIN student s ON e.student_id = s.student_id
+JOIN student_group_assignment sga ON s.student_id = sga.student_id
+JOIN student_group sg ON sga.group_id = sg.group_id
 WHERE e.grade IS NOT NULL
-GROUP BY e.start_year
-ORDER BY student_year ASC;
+GROUP BY sg.start_year
+ORDER BY sg.start_year ASC;
