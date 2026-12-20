@@ -9,3 +9,10 @@
 --          - роком запису на курс (зростання)
 
 -- Рішення:
+SELECT CAST(DATE_PART('year', enr.created_at) AS INTEGER) AS enrolment_year,
+       COUNT(DISTINCT enr.course_id) AS number_of_courses,
+       COUNT(*) AS number_of_enrolments,
+       COUNT(enr.grade) AS number_of_graded_enrolments
+FROM enrolment enr
+GROUP BY DATE_PART('year', enr.created_at)
+ORDER BY enrolment_year;
