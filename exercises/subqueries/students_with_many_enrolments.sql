@@ -31,4 +31,4 @@ SELECT
 FROM student_courses sc
 CROSS JOIN overall_avg oa
 WHERE sc.course_number > oa.avg_number
-ORDER BY sc.course_number DESC, sc.full_name ASC;
+ORDER BY sc.course_number DESC, sc.full_name ASC, sc.student_id ASC;

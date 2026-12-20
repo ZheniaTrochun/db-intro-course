@@ -46,4 +46,4 @@ SELECT
 FROM student_avg sa
 JOIN group_avg ga ON sa.group_id = ga.group_id
 WHERE sa.avg_student_grade > ga.avg_group_grade
-ORDER BY ga.group_name ASC, sa.raw_student_grade DESC, sa.full_name ASC;
+ORDER BY ga.group_name ASC, sa.avg_student_grade DESC, sa.full_name ASC, sa.student_id ASC;
