@@ -34,6 +34,6 @@ JOIN student_group_assignment a ON s.student_id = a.student_id
 JOIN student_group g ON a.group_id = g.group_id
 JOIN student_grades sg ON s.student_id = sg.student_id
 JOIN group_grades gg ON g.group_id = gg.group_id
-WHERE sg.avg_grade > gg.avg_grade
+WHERE ROUND(sg.avg_grade, 2) > ROUND(gg.avg_grade, 2)
 ORDER BY g.group_name, avg_student_grade DESC,
          full_name, s.student_id;

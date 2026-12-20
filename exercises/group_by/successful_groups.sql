@@ -10,7 +10,8 @@
 -- Рішення:
 SELECT
     g.group_name,
-    COUNT(DISTINCT a.student_id) AS student_count,
+    COUNT(DISTINCT a.student_id) FILTER (WHERE e.grade IS NOT NULL)
+        AS student_count,
     ROUND(AVG(e.grade), 2) AS avg_grade
 FROM student_group g
 JOIN student_group_assignment a ON g.group_id = a.group_id

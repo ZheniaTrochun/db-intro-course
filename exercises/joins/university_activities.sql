@@ -21,7 +21,7 @@ JOIN person p ON s.person_id = p.person_id
 JOIN course c ON e.course_id = c.course_id
 WHERE c.course_status = 'active'
 
-UNION
+UNION ALL
 
 SELECT
     p.first_name || ' ' || p.last_name AS full_name,

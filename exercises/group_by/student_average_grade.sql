@@ -14,7 +14,7 @@ WITH student_grades AS (
     SELECT
         s.student_id,
         p.first_name || ' ' || p.last_name AS full_name,
-        ROUND(AVG(e.grade), 2) AS avg_student_grade,
+        AVG(e.grade) AS avg_student_grade,
         g.group_id,
         g.group_name
     FROM student s
@@ -28,7 +28,7 @@ WITH student_grades AS (
 SELECT
     student_id,
     full_name,
-    avg_student_grade,
+    ROUND(avg_student_grade, 2) AS avg_student_grade,
     group_name,
     ROUND(AVG(avg_student_grade) OVER (PARTITION BY group_id), 2)
         AS avg_group_grade
