@@ -24,9 +24,9 @@ JOIN person sp ON s.person_id = sp.person_id
 JOIN student_group_assignment sga ON s.student_id = sga.student_id
 JOIN student_group sg ON sga.group_id = sg.group_id
 JOIN course c ON e.course_id = c.course_id
-JOIN course_teacher ct ON c.course_id = ct.course_id AND ct.professor_role = 'lecturer'
-JOIN professor pr ON ct.professor_id = pr.professor_id
-JOIN person lp ON pr.person_id = lp.person_id
+LEFT JOIN course_teacher ct ON c.course_id = ct.course_id AND ct.professor_role = 'lecturer'
+LEFT JOIN professor pr ON ct.professor_id = pr.professor_id
+LEFT JOIN person lp ON pr.person_id = lp.person_id
 WHERE e.grade IS NOT NULL
   AND e.grade < 60
 ORDER BY e.grade ASC, sg.group_name ASC, student_name ASC, c.course_name ASC;
