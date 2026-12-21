@@ -1,0 +1,146 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model author {
+  author_id   Int           @id(map: "pk_author") @default(autoincrement())
+  last_name   String        @db.VarChar(100)
+  first_name  String        @db.VarChar(100)
+  middle_name String?       @db.VarChar(100)
+  birth_year  Int?          @db.SmallInt
+  country     String?       @db.VarChar(100)
+  book_author book_author[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model book {
+  book_id      Int           @id(map: "pk_book") @default(autoincrement())
+  title        String        @db.VarChar(255)
+  isbn         String?       @unique(map: "uq_book_isbn") @db.Char(13)
+  publish_year Int           @db.SmallInt
+  publisher_id Int
+  genre_id     Int
+  page_count   Int           @db.SmallInt
+  language     String        @default("українська") @db.VarChar(50)
+  genre        genre         @relation(fields: [genre_id], references: [genre_id], onUpdate: NoAction, map: "fk_book_genre")
+  publisher    publisher     @relation(fields: [publisher_id], references: [publisher_id], onUpdate: NoAction, map: "fk_book_publisher")
+  book_author  book_author[]
+  book_copy    book_copy[]
+  reservation  reservation[]
+
+  @@index([genre_id], map: "idx_book_genre")
+  @@index([publisher_id], map: "idx_book_publisher")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model book_author {
+  book_id      Int
+  author_id    Int
+  author_order Int    @default(1) @db.SmallInt
+  author       author @relation(fields: [author_id], references: [author_id], onUpdate: NoAction, map: "fk_book_author_author")
+  book         book   @relation(fields: [book_id], references: [book_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_book_author_book")
+
+  @@id([book_id, author_id], map: "pk_book_author")
+  @@unique([book_id, author_order], map: "uq_book_author_order")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model book_copy {
+  copy_id          Int      @id(map: "pk_book_copy") @default(autoincrement())
+  book_id          Int
+  inventory_number String   @unique(map: "uq_book_copy_inventory") @db.VarChar(20)
+  acquisition_date DateTime @default(dbgenerated("CURRENT_DATE")) @db.Date
+  condition        String   @default("NEW") @db.VarChar(12)
+  shelf_location   String?  @db.VarChar(50)
+  book             book     @relation(fields: [book_id], references: [book_id], onUpdate: NoAction, map: "fk_book_copy_book")
+  loan             loan[]
+
+  @@index([book_id], map: "idx_book_copy_book")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model fine_payment {
+  payment_id Int      @id(map: "pk_fine_payment") @default(autoincrement())
+  loan_id    BigInt
+  amount     Decimal  @db.Decimal(8, 2)
+  paid_on    DateTime @default(dbgenerated("CURRENT_DATE")) @db.Date
+  loan       loan     @relation(fields: [loan_id], references: [loan_id], onUpdate: NoAction, map: "fk_fine_payment_loan")
+}
+
+model genre {
+  genre_id Int    @id(map: "pk_genre") @default(autoincrement())
+  name     String @unique(map: "uq_genre_name") @db.VarChar(50)
+  book     book[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model librarian {
+  librarian_id Int      @id(map: "pk_librarian") @default(autoincrement())
+  last_name    String   @db.VarChar(100)
+  first_name   String   @db.VarChar(100)
+  position     String   @default("LIBRARIAN") @db.VarChar(10)
+  hire_date    DateTime @db.Date
+  phone        String?  @db.VarChar(20)
+  loan         loan[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model loan {
+  loan_id       BigInt         @id(map: "pk_loan") @default(autoincrement())
+  copy_id       Int
+  member_id     Int
+  librarian_id  Int
+  loan_date     DateTime       @default(dbgenerated("CURRENT_DATE")) @db.Date
+  due_date      DateTime       @default(dbgenerated("(CURRENT_DATE + 14)")) @db.Date
+  return_date   DateTime?      @db.Date
+  renewal_count Int            @default(0) @db.SmallInt
+  fine_payment  fine_payment[]
+  book_copy     book_copy      @relation(fields: [copy_id], references: [copy_id], onUpdate: NoAction, map: "fk_loan_copy")
+  librarian     librarian      @relation(fields: [librarian_id], references: [librarian_id], onUpdate: NoAction, map: "fk_loan_librarian")
+  member        member         @relation(fields: [member_id], references: [member_id], onUpdate: NoAction, map: "fk_loan_member")
+
+  @@index([member_id], map: "idx_loan_member")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model member {
+  member_id           Int           @id(map: "pk_member") @default(autoincrement())
+  card_number         String        @unique(map: "uq_member_card") @db.VarChar(20)
+  last_name           String        @db.VarChar(100)
+  first_name          String        @db.VarChar(100)
+  birth_date          DateTime      @db.Date
+  phone               String        @db.VarChar(20)
+  email               String?       @unique(map: "uq_member_email") @db.VarChar(255)
+  registration_date   DateTime      @default(dbgenerated("CURRENT_DATE")) @db.Date
+  status              String        @default("ACTIVE") @db.VarChar(10)
+  email_notifications Boolean       @default(true)
+  loan                loan[]
+  reservation         reservation[]
+}
+
+model reservation {
+  reservation_id Int      @id @default(autoincrement())
+  member_id      Int
+  book_id        Int
+  reserved_at    DateTime @default(now())
+  expires_on     DateTime @db.Date
+  status         String   @default("ACTIVE") @db.VarChar(10)
+  member         member   @relation(fields: [member_id], references: [member_id], onDelete: Cascade)
+  book           book     @relation(fields: [book_id], references: [book_id], onDelete: Cascade)
+
+  @@index([member_id])
+  @@index([book_id])
+}
+
+model publisher {
+  publisher_id Int     @id(map: "pk_publisher") @default(autoincrement())
+  name         String  @unique(map: "uq_publisher_name") @db.VarChar(150)
+  city         String? @db.VarChar(100)
+  book         book[]
+}
