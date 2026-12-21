@@ -1,0 +1,117 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model credit_role {
+  role_id      Int            @id @default(autoincrement())
+  name         String         @unique @db.VarChar(50)
+  movie_person movie_person[]
+}
+
+model genre {
+  genre_id    Int           @id @default(autoincrement())
+  name        String        @unique @db.VarChar(100)
+  movie_genre movie_genre[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model movie {
+  movie_id          String              @id @db.Uuid
+  title             String              @db.VarChar(255)
+  release_year      Int                 @db.SmallInt
+  duration_minutes  Int?                @db.SmallInt
+  synopsis          String?
+  is_featured       Boolean             @default(false)
+  movie_genre       movie_genre[]
+  movie_person      movie_person[]
+  rating            rating[]
+  review            review[]
+  user_movie_status user_movie_status[]
+}
+
+model movie_genre {
+  movie_id String @db.Uuid
+  genre_id Int
+  genre    genre  @relation(fields: [genre_id], references: [genre_id], onDelete: Cascade, onUpdate: NoAction)
+  movie    movie  @relation(fields: [movie_id], references: [movie_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([movie_id, genre_id])
+}
+
+model movie_person {
+  movie_id    String      @db.Uuid
+  person_id   Int
+  role_id     Int
+  movie       movie       @relation(fields: [movie_id], references: [movie_id], onDelete: Cascade, onUpdate: NoAction)
+  person      person      @relation(fields: [person_id], references: [person_id], onDelete: Cascade, onUpdate: NoAction)
+  credit_role credit_role @relation(fields: [role_id], references: [role_id], onUpdate: NoAction)
+
+  @@id([movie_id, person_id, role_id])
+}
+
+model person {
+  person_id    Int            @id @default(autoincrement())
+  first_name   String         @db.VarChar(120)
+  last_name    String         @db.VarChar(120)
+  movie_person movie_person[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model rating {
+  rating_id BigInt   @id @default(autoincrement())
+  user_id   String   @db.Uuid
+  movie_id  String   @db.Uuid
+  score     Int      @db.SmallInt
+  rated_at  DateTime @default(now()) @db.Timestamp(6)
+  movie     movie    @relation(fields: [movie_id], references: [movie_id], onDelete: Cascade, onUpdate: NoAction)
+  user      user     @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([user_id, movie_id], map: "unique_user_movie_rating")
+}
+
+model user {
+  user_id           String              @id @db.Uuid
+  username          String              @unique @db.VarChar(100)
+  email             String              @unique @db.VarChar(255)
+  password_hash     String              @db.VarChar(255)
+  registration_date DateTime            @default(now()) @db.Timestamp(6)
+  rating            rating[]
+  review            review[]
+  user_movie_status user_movie_status[]
+}
+
+model user_movie_status {
+  status_id       BigInt       @id @default(autoincrement())
+  user_id         String       @db.Uuid
+  movie_id        String       @db.Uuid
+  watch_status_id Int
+  updated_at      DateTime     @default(now()) @db.Timestamp(6)
+  movie           movie        @relation(fields: [movie_id], references: [movie_id], onDelete: Cascade, onUpdate: NoAction)
+  user            user         @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
+  watch_status    watch_status @relation(fields: [watch_status_id], references: [watch_status_id], onUpdate: NoAction)
+
+  @@unique([user_id, movie_id], map: "unique_user_movie_status")
+}
+
+model watch_status {
+  watch_status_id   Int                 @id @default(autoincrement())
+  code              String              @unique @db.VarChar(50)
+  label             String              @db.VarChar(100)
+  user_movie_status user_movie_status[]
+}
+
+model review {
+  review_id  BigInt   @id @default(autoincrement())
+  user_id    String   @db.Uuid
+  movie_id   String   @db.Uuid
+  title      String   @db.VarChar(200)
+  body       String
+  created_at DateTime @default(now()) @db.Timestamp(6)
+  movie      movie    @relation(fields: [movie_id], references: [movie_id], onDelete: Cascade, onUpdate: NoAction)
+  user       user     @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
+}
