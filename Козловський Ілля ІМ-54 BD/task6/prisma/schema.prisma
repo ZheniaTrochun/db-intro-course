@@ -1,0 +1,139 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model copy {
+  copy_id          Int         @id @default(autoincrement())
+  film_id          Int
+  inventory_number String      @unique @db.VarChar(20)
+  format           copy_format
+  status           copy_status @default(in_service)
+  film             film        @relation(fields: [film_id], references: [film_id], onDelete: NoAction, onUpdate: NoAction)
+  rental           rental[]
+}
+
+model customer {
+  customer_id   Int      @id @default(autoincrement())
+  first_name    String   @db.VarChar(50)
+  last_name     String   @db.VarChar(50)
+  phone         String   @unique @db.Char(13)
+  email         String?  @unique @db.VarChar(100)
+  registered_at DateTime @default(now()) @db.Timestamp(6)
+  rental        rental[]
+  review        review[]
+}
+
+model director {
+  director_id   Int             @id @default(autoincrement())
+  full_name     String          @unique @db.VarChar(100)
+  film_director film_director[]
+}
+
+model film {
+  film_id       Int             @id @default(autoincrement())
+  title         String          @db.VarChar(200)
+  release_year  Int             @db.SmallInt
+  duration_min  Int             @db.SmallInt
+  age_rating    Int             @default(0) @db.SmallInt
+  daily_rate    Decimal         @db.Decimal(8, 2)
+  studio_id     Int
+  is_active     Boolean         @default(true)
+  copy          copy[]
+  studio        studio          @relation(fields: [studio_id], references: [studio_id], onDelete: NoAction, onUpdate: NoAction)
+  film_director film_director[]
+  film_genre    film_genre[]
+  review        review[]
+}
+
+model film_director {
+  film_id     Int
+  director_id Int
+  director    director @relation(fields: [director_id], references: [director_id], onDelete: NoAction, onUpdate: NoAction)
+  film        film     @relation(fields: [film_id], references: [film_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([film_id, director_id])
+}
+
+model film_genre {
+  film_id  Int
+  genre_id Int
+  film     film  @relation(fields: [film_id], references: [film_id], onDelete: Cascade, onUpdate: NoAction)
+  genre    genre @relation(fields: [genre_id], references: [genre_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([film_id, genre_id])
+}
+
+model genre {
+  genre_id   Int          @id @default(autoincrement())
+  name       String       @unique @db.VarChar(50)
+  film_genre film_genre[]
+}
+
+model payment {
+  payment_id Int            @id @default(autoincrement())
+  rental_id  Int
+  amount     Decimal        @db.Decimal(8, 2)
+  type       payment_type   @default(rent)
+  method     payment_method
+  paid_at    DateTime       @default(now()) @db.Timestamp(6)
+  rental     rental         @relation(fields: [rental_id], references: [rental_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model rental {
+  rental_id   Int       @id @default(autoincrement())
+  customer_id Int
+  copy_id     Int
+  rented_at   DateTime  @default(now()) @db.Timestamp(6)
+  due_at      DateTime  @db.Timestamp(6)
+  returned_at DateTime? @db.Timestamp(6)
+  daily_rate  Decimal   @db.Decimal(8, 2)
+  payment     payment[]
+  copy        copy      @relation(fields: [copy_id], references: [copy_id], onDelete: NoAction, onUpdate: NoAction)
+  customer    customer  @relation(fields: [customer_id], references: [customer_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model review {
+  review_id   Int      @id @default(autoincrement())
+  customer_id Int
+  film_id     Int
+  rating      Int      @db.SmallInt
+  comment     String?  @db.VarChar(500)
+  created_at  DateTime @default(now()) @db.Timestamp(6)
+  customer    customer @relation(fields: [customer_id], references: [customer_id], onDelete: Cascade, onUpdate: NoAction)
+  film        film     @relation(fields: [film_id], references: [film_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([customer_id, film_id])
+}
+
+model studio {
+  studio_id Int    @id @default(autoincrement())
+  name      String @unique @db.VarChar(100)
+  country   String @db.VarChar(50)
+  film      film[]
+}
+
+enum copy_format {
+  DVD
+  Blu_ray @map("Blu-ray")
+}
+
+enum copy_status {
+  in_service  @map("у роботі")
+  damaged     @map("пошкоджена")
+  written_off @map("списана")
+}
+
+enum payment_method {
+  cash @map("готівка")
+  card @map("картка")
+}
+
+enum payment_type {
+  rent @map("прокат")
+  fine @map("штраф")
+}
